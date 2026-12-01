@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+/*
+ * Design system Care4All (Direction A) — palette officielle.
+ * Mêmes valeurs que src/theme/theme.ts : modifier les deux ensemble.
+ * Utilitaires générés : bg-cream, text-ink, text-muted, bg-violet-c4a, bg-turquoise, font-display…
+ */
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+
+  --color-violet-c4a: #673AB7;
+  --color-violet-c4a-hover: #56309A;
+  --color-turquoise: #16B5B5;
+  --color-rose-c4a: #E94E91;
+  --color-orange-c4a: #F39924;
+  --color-jaune: #F5C84B;
+  --color-cream: #FAF6EE;
+  --color-ink: #25232B;
+  --color-muted: #625C6B;
+  --color-line: #E6DFD3;
+  --color-tint-violet: #F2ECFA;
+  --color-tint-turquoise: #DDF5F2;
+  --color-tint-rose: #FCE5EF;
+  --color-tint-orange: #FFF0DA;
+  --color-tint-jaune: #FDF3D6;
+
+  --ease-c4a: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background-color: var(--color-cream);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Les ancres de la vitrine ne doivent pas passer sous l'en-tête collant */
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-violet-c4a);
+    outline-offset: 2px;
+  }
+}
+
+/* Typographie fluide responsive (320px -> 1920px) */
+.text-hero-fluid {
+  font-size: clamp(1.75rem, 4vw + 0.75rem, 3.5rem);
+  line-height: 1.05;
+}
+
+.text-h1-fluid {
+  font-size: clamp(1.5rem, 2.5vw + 0.7rem, 2.5rem);
+  line-height: 1.1;
+}
+
+.text-h2-fluid {
+  font-size: clamp(1.25rem, 2vw + 0.6rem, 2rem);
+  line-height: 1.15;
+}
+
+.text-body-fluid {
+  font-size: clamp(0.875rem, 0.3vw + 0.8rem, 1rem);
+  line-height: 1.6;
+}
+
+.text-stat-fluid {
+  font-size: clamp(1rem, 1.2vw + 0.7rem, 1.5rem);
+  line-height: 1.15;
+}
+
+/* Safe area support for mobile devices */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Ensure no horizontal overflow */
+* {
+  max-width: 100%;
+}
+
+/* Touch-friendly tap targets */
+button, a, input, select, textarea {
+  min-height: 44px;
+}
+
+button, a {
+  min-width: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

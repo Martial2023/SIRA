@@ -1,11 +1,42 @@
-export type SpaceId = 'vitrine' | 'pwa' | 'studio';
+export type SpaceId = 'vitrine' | 'pwa' | 'entree' | 'studio' | 'catalogue';
 
-export type PwaTabId = 'accueil' | 'apprendre' | 'sira' | 'activites' | 'profil' | 'annuaire' | 'protection';
+/** Modules de l'espace professionnel Studio (/studio/espace/…) */
+export type EspaceModuleId =
+  | 'accueil'
+  | 'page'
+  | 'campagnes'
+  | 'publications'
+  | 'lives'
+  | 'equipe'
+  | 'inscriptions'
+  | 'galerie'
+  | 'notifications'
+  | 'parametres';
+
+/** Écrans d'entrée de la PWA (publics) */
+export type EntreeId = 'onboarding' | 'connexion' | 'inscription' | 'oubli';
+
+export type PwaTabId =
+  | 'accueil'
+  | 'apprendre'
+  | 'sira'
+  | 'activites'
+  | 'profil'
+  | 'annuaire'
+  | 'protection'
+  | 'explorer'
+  | 'lives'
+  | 'communaute'
+  | 'parametres';
 
 export type StudioEntityType = 'ong' | 'expert' | 'structure';
 
 export type StudioRoleId =
   | 'presentation'
+  | 'inscription'
+  | 'connexion'
+  | 'suivi'
+  | 'espace'
   | 'ong'
   | 'expert'
   | 'structure'
@@ -24,24 +55,6 @@ export type VerificationStatus =
   | 'suspendu';
 
 export type SiraLanguageId = 'fr' | 'fon' | 'yoruba' | 'goun' | 'adja' | 'bariba';
-
-export interface PwaDemoUser {
-  id: string;
-  name: string;
-  contact: string;
-}
-
-export interface StudioSessionUser {
-  id: string;
-  name: string;
-  email: string;
-  role: 'utilisateur' | StudioEntityType;
-  verificationStatus: VerificationStatus;
-  organizationOrSpecialty: string;
-  submittedAt: string;
-  ownDocuments: string[];
-  reviewNote: string;
-}
 
 export interface LearnSlide {
   title: string;

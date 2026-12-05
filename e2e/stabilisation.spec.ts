@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { elementsDebordants } from './outils';
 
 /** Largeurs exigées par le cahier des charges (§13). */
 const WIDTHS = [320, 360, 390, 430, 768, 1024, 1440, 1920];
@@ -25,7 +26,7 @@ test.describe('Démarrage', () => {
 test.describe('Navigation', () => {
   test('chaque écran a sa propre URL', async ({ page }) => {
     await page.goto('/app');
-    await page.getByRole('button', { name: 'Capsules Apprendre →' }).click();
+    await page.locator('main').getByRole('button', { name: /^Conseils Comprendre/ }).click();
     await expect(page).toHaveURL('/app/sante-conseils');
   });
 
@@ -39,9 +40,9 @@ test.describe('Navigation', () => {
     // Navigation par clics (comme un utilisateur) : Accueil → Santé & Conseils → Campagnes.
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/app');
-    await page.getByRole('button', { name: 'Capsules Apprendre →' }).click();
+    await page.locator('main').getByRole('button', { name: /^Conseils Comprendre/ }).click();
     await expect(page).toHaveURL('/app/sante-conseils');
-    await page.locator('aside').getByRole('button', { name: 'Activités' }).click();
+    await page.locator('aside').getByRole('button', { name: 'Campagnes & Soins' }).click();
     await expect(page).toHaveURL('/app/campagnes');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await expect(page).toHaveURL('/app/sante-conseils');
@@ -91,6 +92,7 @@ test.describe('Responsive', () => {
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth
         );
         expect(overflow, `débordement sur ${path}`).toBeLessThanOrEqual(0);
+        expect(await elementsDebordants(page), `contenu coupé sur ${path}`).toEqual([]);
       }
     });
   }
@@ -114,7 +116,8 @@ test.describe('Responsive', () => {
             navTop: nav.getBoundingClientRect().top,
           };
         });
-        expect(contentBottom, `contenu masqué sur ${path}`).toBeLessThanOrEqual(navTop);
+        // Tolérance d'un pixel : arrondis sous-pixel du navigateur
+        expect(contentBottom, `contenu masqué sur ${path}`).toBeLessThanOrEqual(navTop + 1);
       }
     });
 

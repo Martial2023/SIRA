@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Calendar, CheckCircle2, MapPin, ShieldCheck, Users } from 'lucide-react';
 import { ActivityItem } from '../../types/care4all';
 import { SIMULATED_ACTIVITIES } from '../../data/mockData';
@@ -61,20 +62,29 @@ export const PwaActivitiesView: React.FC<PwaActivitiesViewProps> = ({
       {/* Filtres */}
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
-          <button
+          <motion.button
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
-            className="px-3.5 py-1.5 text-xs font-bold border transition-all"
+            whileTap={{ scale: 0.95 }}
+            aria-pressed={filter === f.id}
+            className="relative px-3.5 py-1.5 text-sm font-bold border rounded-lg transition-colors duration-200"
             style={{
-              borderRadius: '8px',
               borderColor: filter === f.id ? p.primary : p.border,
-              backgroundColor: filter === f.id ? p.primary : p.surface,
+              backgroundColor: p.surface,
               color: filter === f.id ? '#FFFFFF' : p.ink,
             }}
           >
-            {f.label}
-          </button>
+            {filter === f.id && (
+              <motion.span
+                layoutId="filtre-activite-actif"
+                className="absolute inset-0 rounded-[7px]"
+                style={{ backgroundColor: p.primary }}
+                transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+              />
+            )}
+            <span className="relative">{f.label}</span>
+          </motion.button>
         ))}
       </div>
 
@@ -178,11 +188,20 @@ export const PwaActivitiesView: React.FC<PwaActivitiesViewProps> = ({
       )}
 
       {/* Liste des activités */}
-      <div className="grid md:grid-cols-2 gap-4">
+      <motion.div layout className="grid md:grid-cols-2 gap-4">
+        <AnimatePresence mode="popLayout" initial={false}>
         {filtered.map((act) => {
           const isReg = registeredIds.includes(act.id);
           return (
-            <div key={act.id} className={`${theme.styles.cardInteractive} p-5 flex flex-col justify-between`}>
+            <motion.div
+              key={act.id}
+              layout
+              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.3, ease: theme.motion.ease }}
+              className={`${theme.styles.cardInteractive} p-5 flex flex-col justify-between`}
+            >
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className={theme.styles.badge} style={{ backgroundColor: p.surfaceAlt }}>
@@ -230,10 +249,11 @@ export const PwaActivitiesView: React.FC<PwaActivitiesViewProps> = ({
                   Voir & s’inscrire
                 </button>
               </div>
-            </div>
+            </motion.div>
           );
         })}
-      </div>
+        </AnimatePresence>
+      </motion.div>
     </div>
   );
 };

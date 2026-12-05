@@ -1,9 +1,12 @@
 import React from 'react';
-import { theme } from '../theme/theme';
+import { motion } from 'motion/react';
+import { motionTokens, theme } from '../theme/theme';
 
 interface IllustrationProps {
   variant: 'hero' | 'blood' | 'learn' | 'protection' | 'studio';
   className?: string;
+  /** Animation d'entrée des formes (Hero uniquement) */
+  animated?: boolean;
 }
 
 /**
@@ -13,6 +16,7 @@ interface IllustrationProps {
 export const EditorialIllustration: React.FC<IllustrationProps> = ({
   variant,
   className = 'w-full h-auto',
+  animated = false,
 }) => {
   const stroke = theme.palette.ink;
   const sw = 2;
@@ -20,34 +24,60 @@ export const EditorialIllustration: React.FC<IllustrationProps> = ({
     theme.palette;
 
   if (variant === 'hero') {
+    // Animation d'entrée (si `animated`) : les blocs se posent, puis le cœur, la croix et la bulle apparaissent.
+    // Uniquement transform + opacity ; aucune boucle permanente.
+    const box = { transformBox: 'fill-box' as const, transformOrigin: 'center' };
+    const pop = (delay: number, from: { scale?: number; y?: number; x?: number; rotate?: number } = { scale: 0.6 }) =>
+      animated
+        ? {
+            initial: { opacity: 0, ...from },
+            animate: { opacity: 1, scale: 1, x: 0, y: 0, rotate: 0 },
+            transition: { duration: 0.6, ease: motionTokens.ease, delay },
+            style: box,
+          }
+        : {};
     return (
       <svg viewBox="0 0 420 320" fill="none" className={className} aria-hidden="true">
         {/* Blocs géométriques éditoriaux en aplats */}
-        <rect x="24" y="28" width="180" height="190" rx={36} fill={tintTurquoise} stroke={stroke} strokeWidth={sw} />
-        <rect x="180" y="64" width="210" height="210" rx={44} fill={tintYellow} stroke={stroke} strokeWidth={sw} />
-        <circle cx="330" cy="84" r="46" fill={rose} stroke={stroke} strokeWidth={sw} />
-        <rect x="52" y="168" width="144" height="118" rx={28} fill={primary} stroke={stroke} strokeWidth={sw} />
+        <motion.rect {...pop(0.2, { y: 30 })} x="24" y="28" width="180" height="190" rx={36} fill={tintTurquoise} stroke={stroke} strokeWidth={sw} />
+        <motion.rect {...pop(0.3, { y: 30 })} x="180" y="64" width="210" height="210" rx={44} fill={tintYellow} stroke={stroke} strokeWidth={sw} />
+        <motion.circle {...pop(0.55, { scale: 0 })} cx="330" cy="84" r="46" fill={rose} stroke={stroke} strokeWidth={sw} />
+        <motion.rect {...pop(0.45, { x: -30, rotate: -6 })} x="52" y="168" width="144" height="118" rx={28} fill={primary} stroke={stroke} strokeWidth={sw} />
 
         {/* Cœur communautaire & croix de santé stylisée */}
-        <path
+        <motion.path
+          {...(animated
+            ? {
+                initial: { opacity: 0, scale: 0.3 },
+                animate: { opacity: 1, scale: [0.3, 1.12, 1] },
+                transition: { duration: 0.8, ease: motionTokens.ease, delay: 0.7, times: [0, 0.6, 1] },
+                style: box,
+              }
+            : {})}
           d="M285 135c-11-12-30-10-39 3-9-13-28-15-39-3-12 13-11 33 2 45l37 34 37-34c13-12 14-32 2-45z"
           fill={orange}
           stroke={stroke}
           strokeWidth={sw}
           strokeLinejoin="round"
         />
-        <rect x="106" y="196" width="36" height="14" rx="4" fill="#FFFFFF" />
-        <rect x="117" y="185" width="14" height="36" rx="4" fill="#FFFFFF" />
+        <motion.g {...pop(0.8, { scale: 0, rotate: -90 })}>
+          <rect x="106" y="196" width="36" height="14" rx="4" fill="#FFFFFF" />
+          <rect x="117" y="185" width="14" height="36" rx="4" fill="#FFFFFF" />
+        </motion.g>
 
         {/* Bulle de dialogue / écoute */}
-        <rect x="220" y="220" width="146" height="44" rx="22" fill="#FFFFFF" stroke={stroke} strokeWidth={sw} />
-        <circle cx="250" cy="242" r="7" fill={secondary} />
-        <rect x="268" y="236" width="76" height="12" rx="6" fill={tintViolet} />
+        <motion.g {...pop(0.95, { y: 16, scale: 0.9 })}>
+          <rect x="220" y="220" width="146" height="44" rx="22" fill="#FFFFFF" stroke={stroke} strokeWidth={sw} />
+          <circle cx="250" cy="242" r="7" fill={secondary} />
+          <rect x="268" y="236" width="76" height="12" rx="6" fill={tintViolet} />
+        </motion.g>
 
         {/* Éléments rythmiques */}
-        <circle cx="72" cy="76" r="18" fill={yellow} stroke={stroke} strokeWidth={sw} />
-        <rect x="104" y="66" width="54" height="14" rx="7" fill={secondary} />
-        <rect x="104" y="90" width="38" height="10" rx="5" fill={stroke} opacity="0.25" />
+        <motion.circle {...pop(0.6, { scale: 0 })} cx="72" cy="76" r="18" fill={yellow} stroke={stroke} strokeWidth={sw} />
+        <motion.g {...pop(0.65, { x: -20 })}>
+          <rect x="104" y="66" width="54" height="14" rx="7" fill={secondary} />
+          <rect x="104" y="90" width="38" height="10" rx="5" fill={stroke} opacity="0.25" />
+        </motion.g>
       </svg>
     );
   }

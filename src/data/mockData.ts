@@ -416,7 +416,7 @@ export const SIMULATED_ADMIN_REVIEWS: AdminReviewItem[] = [
 export const VITRINE_FAQ = [
   {
     q: 'Faut-il créer un compte pour utiliser Care4All ?',
-    a: 'Non. Les fiches éducatives Apprendre, la recherche de campagnes et les premières interactions avec Sira sont accessibles librement sans inscription, pour lever toute barrière à l’information.',
+    a: 'La présentation de Care4All et de Sira sur ce site est libre. L’application nécessite un compte gratuit. L’espace Aide & Protection reste accessible sans compte, à tout moment.',
   },
   {
     q: 'Sira remplace-t-elle un médecin ou une sage-femme ?',

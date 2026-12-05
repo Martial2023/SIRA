@@ -88,3 +88,170 @@ Sauvegarde `D:\Care4All-SAUVEGARDE` vérifiée avant de commencer (7 657 fichier
 - `tsc -b` : 0 erreur. Vitest : 17/17. Playwright : 51/51 (20 nouveaux tests `e2e/vitrine-lot3.spec.ts`).
 - Deux tests du Lot 2 ont été fiabilisés : le test de masquage attend maintenant les polices web (`document.fonts.ready`) et défile de façon instantanée, et le délai par test passe à 60 s. Sans ces corrections, le test de masquage échouait par intermittence, et l'un des tests à 9 pages échouait par délai dépassé.
 - Bundle JS : 531 Ko (160 Ko gzip). CSS : 33 Ko.
+
+## Lot 4 — Lisibilité, animations réelles et parcours d'accès (01/12/2026)
+
+### Animations : cause du problème « animations absentes »
+
+`AnimatePresence initial={false}` (ajouté au Lot 3 dans `App.tsx`) bloquait l'état initial de **tous** les composants Motion de la page. Les éléments apparaissaient donc directement, sans animation. Le blocage est retiré et le piège est documenté dans le code.
+
+Vérification dans Chrome, en enregistrant chaque image :
+- les mots du titre passent de l'opacité 0 à 1 et remontent de 18 px, en cascade ;
+- les sections partent de l'opacité 0 avant le défilement et arrivent à 1 après ;
+- les cartes se soulèvent de 6 px au survol.
+
+Ces vérifications sont automatisées dans `e2e/animations.spec.ts`, qui couvre aussi `prefers-reduced-motion` (aucun déplacement).
+
+### Vitrine
+
+- Le Hero apparaît en cascade (badge, titre mot par mot, sous-titre, boutons). L'illustration se construit pièce par pièce (`EditorialIllustration animated`).
+- Sections : révélations plus marquées (32 px, 0,6 s) et cartes en cascade.
+- Survol : les icônes des cartes s'animent ; flèches et pression sur les boutons.
+- FAQ : chevron et contenu animés.
+- En-tête : la marque se réduit au défilement.
+- Badges harmonisés : 13 px sur mobile et 14 px à partir de 640 px, hauteur d'environ 30 px, bordure. Plus aucun texte de 10 ou 11 px (sauf les libellés de la barre de navigation mobile).
+- Liens : « Découvrir Care4All Studio » mène à `/studio` ; « Rejoindre Studio » à `/studio/inscription` ; « Accéder à Sira » à `/app/sira`, via l'authentification.
+
+### Parcours d'accès (aucune connexion simulée)
+
+- `src/lib/auth.ts` : la session est toujours « anonyme » dans la version publique. Les appels au service attendent puis échouent avec `ServiceNonConnecteError` : rien n'est envoyé. La page de retour après connexion est contrôlée, pour empêcher toute redirection vers un autre site.
+- PWA : `/app/onboarding` (4 écrans, glisser possible, « Passer », progression animée), puis `/app/connexion` ou `/app/inscription` (validation animée, chargement, message honnête). Tous les écrans `/app/*` exigent une session, sauf **`/app/aide`, qui reste public**.
+- Studio :
+  - `/studio` : présentation publique ;
+  - `/studio/inscription[/ong|/expert|/structure]` : 5 étapes interactives (Profil, Compte, Dossier, Justificatifs, Soumission) plus 3 étapes verrouillées côté serveur ;
+  - `/studio/connexion` ;
+  - `/studio/suivi` et `/studio/espace/*` : protégés.
+  - L'ancien `/studio/apercu/*` n'existe plus.
+- Mode aperçu développeur (`npm run dev:apercu`, `npm run build:apercu`) : écrans protégés visibles avec une bannière permanente. Ce mode n'est jamais utilisé par `npm run build`.
+- Espaces chargés à la demande : écran de chargement réel. Le fichier JS principal passe de 531 à 469 Ko.
+
+### Correction CSS importante
+
+`* { max-width: 100% }` et les tailles tactiles minimales étaient écrits hors couche CSS. Ils annulaient donc toutes les classes `max-w-*` et `min-h-*` de Tailwind : contenus étirés sur toute la largeur en desktop, cases à cocher de 44 px. Ces règles sont déplacées dans `@layer base`, avec un test de non-régression.
+
+### Résultats
+
+- `tsc -b` : 0 erreur. Vitest : 19/19.
+- Playwright : 79/79, sur 2 versions : la version publique (vitrine, parcours, animations, responsive) et la version aperçu (tests de stabilisation des écrans PWA).
+
+## Lot Studio 1 — Landing fidèle à la maquette, espace ONG, éditeur de page (02/12/2026)
+
+### Livré
+
+- **`/studio`** (public), `components/studio/StudioLanding.tsx` et `StudioHeader.tsx` : en-tête de la maquette (logo + pastille « Studio », Accueil, Studio, Profils, Fonctionnement, Avantages, FAQ, Se connecter, Rejoindre Studio) et menu mobile animé. Contenu de la page :
+  - Hero : photographie des trois profils, étiquettes HTML positionnées en % de l'image ;
+  - bandeau des atouts ; « Pourquoi devenir partenaire ? » ; profils (vers `/studio/inscription/{ong|expert|structure}`) ; 5 étapes ; FAQ ; appel final ; carte « Une question ? ».
+- **`/studio/espace`** (protégé) : en-tête (organisation, notifications, menu du membre), barre latérale avec indicateur animé, tiroir mobile.
+  - Accueil (maquette mobile) : bannière, carte « Votre page publique » (Modifier ma page, Prévisualiser), 4 modules (campagnes, publications, lives, équipe) et 4 liens secondaires.
+  - Modules `/studio/espace/{campagnes|publications|lives|equipe|inscriptions|galerie|notifications|parametres}` : pages « Module en préparation ».
+- **`/studio/espace/page`** : éditeur à onglets (Identité, Présentation, Localisation, Contacts, Galerie) avec aperçu en direct mobile/ordinateur (bascule animée). Enregistrer et Soumettre appellent l'API et affichent un message honnête.
+- **`OrganisationPublicPage`** : page publique réutilisable, prévue pour la PWA. Badge « Vérifiée » uniquement si `verifiee` vaut vrai (backend) ; états vides explicites.
+- **Contrats NestJS** : `src/api/studio/contrats.ts` (DTO, statuts, cycle brouillon → soumis → approuvé → publié, endpoints), `src/api/studio/client.ts`, `src/api/http.ts`. `VITE_API_URL` n'est pas défini : aucune réponse n'est inventée.
+- **`RouteProtegee`** (`src/components/RouteProtegee.tsx`) : protection placée autour des transitions animées.
+- Les anciennes routes `/studio/espace/{ong,expert,structure,opportunites}` sont supprimées. `StudioView.tsx` (anciens aperçus) n'est plus routé.
+
+### Visuels provisoires
+
+Les photographies et le bâtiment du dashboard sont **extraits de la maquette** (basse résolution, agrandis ×2). Voir `public/assets/studio/LISEZMOI.md`. Pour passer en HD, il suffit de déposer les originaux sous le même nom.
+
+### Tests
+
+- `tsc -b` : 0 erreur. Vitest : 20/20.
+- Playwright : 109/109. Nouveaux fichiers : `e2e/studio.spec.ts` (version publique) et `e2e/espace.spec.ts` (version aperçu).
+- Une régression a été trouvée et corrigée pendant le lot : la protection de route, placée dans l'écran animé, se relançait pendant l'animation de sortie.
+
+## Lot Studio 1 bis — Fidélité, éditeur, nettoyage, documentation (03/12/2026)
+
+### Fidélité à la maquette (sans refonte)
+
+- **Densité à 1440 px** : conteneur de la maquette (86rem, marges ≈ 64 px), titres latéraux à l'échelle (26 px), espacements resserrés. Page complète : 2 509 → 2 212 px, FAQ comprise.
+- **Hero** : coupures du titre identiques à la maquette ; photo proportionnée selon la largeur (50 vw à 1024 px, 56 vw à partir de 1280 px) sans chevaucher le texte.
+- **« Comment ça fonctionne ? »** sur deux lignes à 1440 px (vérifié par un test).
+- **Étiquettes du Hero sur mobile** : sous 640 px, la photo est cadrée sur sa partie haute et les étiquettes (13 px) se posent dessous. Au-delà, elles restent dans la photo comme sur la maquette.
+- **Images** : emplacements à proportions fixes (Hero 845:370, profils 140:139, 142:139 et 192:103, bâtiment 564:480). Un original HD de même nom et même proportion se place sans modifier le CSS (vérifié par un test).
+
+### Éditeur et aperçu
+
+- Indicateur permanent « Brouillon non enregistré » dès la première saisie, toujours affiché après un échec d'enregistrement, et avertissement avant de quitter la page.
+- Aperçu en direct marqué « données non enregistrées » ; note équivalente dans la fenêtre d'aperçu.
+- Validation des contacts (e-mail, téléphone, liens en https). Champs requis contrôlés avant la soumission, avec ouverture de l'onglet concerné.
+- Correctifs : sur mobile, la barre d'onglets forçait la largeur de la carte (contenu coupé à 390 px) ; dans l'aperçu « Ordinateur », le nom de l'organisation passait sous la bannière.
+
+### Nettoyage
+
+- `StudioView.tsx`, son test et `AuthContext.tsx` (connexions de démonstration attribuant des profils « approuvés ») ne sont plus importés nulle part : ils ont été retirés, ainsi que les types `PwaDemoUser` et `StudioSessionUser`.
+- Copies identiques (vérifiées par comparaison) dans `D:\Care4All-SAUVEGARDE\archives\2026-12-03-nettoyage-studio\`, avec un LISEZMOI. Ils restent aussi dans le premier commit Git.
+
+### Documentation
+
+- `rapport-architecture-care4all.md` v3 : NestJS + PostgreSQL et API commune dans les §8, 10, 12, 13 et 17.8 ; nouvelle **§18** (décision, historique de l'ancienne recommandation Django, conséquences, points ouverts).
+- Nouveaux documents : `docs/cahier-des-charges-technique.md` et `docs/DEVELOPPEMENT.md`.
+
+### Tests
+
+- `tsc -b` : 0 erreur. Vitest : 19/19 (le test de `StudioView` a été retiré avec le composant).
+- Playwright : 112/112.
+- Nouveau contrôle `e2e/outils.ts` : il détecte le contenu coupé par `overflow-x: clip`, que `scrollWidth` ne voit pas (vérifié avec un débordement simulé). Il s'applique à la vitrine, à la PWA, à Studio et à l'espace ONG aux 8 largeurs.
+
+## Vitrine — amélioration des sections 03, 04, partenaires et 05 (04/12/2026)
+
+- **Badges numérotés 01 à 06** : composant `SectionBadge` et style `badgeSection` (14 px gras, numéro en extra-gras, bordure renforcée), toujours bien plus petits que les titres.
+- **Titres de section** : classe `.titre-section` (30 px sur mobile, environ 40 px sur tablette, 48 px sur bureau), césure française et lignes équilibrées.
+- **Cause CSS corrigée** : 7 grilles n'avaient pas de colonnes définies sur mobile (`grid lg:grid-cols-12`, dont celle de la section Studio). La colonne implicite pouvait prendre la largeur minimale de son contenu et dépasser l'écran ; elles ont maintenant `grid-cols-1` (colonne rétrécissable). Aucun contenu n'est masqué par `overflow: hidden`.
+- **03** : « Apprendre et comprendre sa santé, sans tabou. » ; 4 cartes de thèmes, dont « Autres contenus prévus » ; mention « en cours de préparation » ; bouton « Découvrir les conseils ». Plus de durées ni de diapositives fictives.
+- **04** : « Des initiatives de santé plus proches de vous. » ; 4 catégories (dépistage, sensibilisation, don de sang, consultations gratuites ou à tarif réduit) ; bouton « Découvrir les campagnes ». Les campagnes datées de démonstration sont retirées. Les vraies campagnes publiées viendront de NestJS (`src/api/campagnes.ts`, `GET /public/campagnes?statut=publie`) et remplaceront automatiquement les cartes de présentation.
+- **Partenaires** : les noms fictifs sont remplacés par les 3 catégories d'acteurs, avec la mention « Les premiers partenaires seront présentés ici après vérification ».
+- **05** : « Un espace pour les acteurs qui font avancer la santé. » et nouveau sous-titre. Les 3 catégories et un bouton unique « Découvrir Care4All Studio » mènent tous à `/studio`.
+- **Tests** : nouveau fichier `e2e/vitrine-sections.spec.ts` (contenus, liens, absence de contenu fictif, badges, tailles de titres aux 8 largeurs, texte hors écran, y compris avec le texte agrandi à 130 %). Le test d'animation du Hero attend désormais la fin de l'animation, au lieu d'un délai fixe qui échouait par moments.
+- **Résultats** : `tsc -b` 0 erreur ; Vitest 19/19 ; Playwright 125/125.
+
+## PWA — Lot A : design system, navigation, onboarding (04/12/2026)
+
+- **Audit et carte des parcours** : `docs/pwa-audit-et-parcours.md` (écrans existants et décisions, parcours de A à Z, flux Studio → PWA, analyse des références, visuels à fournir, endpoints NestJS par lot, plan A à H).
+- **Design system** (`src/components/ui/`) : Bouton et BoutonIcone (6 variantes, 3 tailles, désactivé, chargement), Badge, Carte et CarteIllustree, BarreRecherche, PucesFiltre, Onglets (navigation clavier), Accordeon, Modale (focus piégé, Échap, retour du focus, feuille sur mobile), toasts (le succès n'est affiché qu'après confirmation réelle), EtatVide, EtatErreur, BandeauHorsLigne, squelettes, Illustration et CompositionPictos (remplacement sans personnage inventé).
+- **Catalogue** `/catalogue` : mode aperçu uniquement.
+- **Système de couleurs** (`theme/rubriques.ts`) : violet pour Care4All, jaune pour Comprendre, turquoise pour Se soigner, orange pour Participer, rose pour Se protéger, neutre pour Personnel.
+- **Navigation** (`pwa/PwaNavigation.tsx`) :
+  - barre mobile flottante à 5 entrées (Accueil, Conseils, Sira au centre, Explorer, Profil), zones sûres respectées ;
+  - barre latérale à 9 rubriques groupées, avec Aide & Protection et Sortie rapide toujours visibles ;
+  - en-tête mobile avec retour, aide et sortie rapide.
+- **Nouvelles routes** `/app/explorer`, `/app/lives`, `/app/communaute`, `/app/parametres` : état « Rubrique en préparation ».
+- **Onboarding** : les 4 écrans du cahier ; panneau coloré par famille, séparation courbe, badge d'étape, bouton rond ; glisser, flèches du clavier, reprise de l'étape dans la session ; version bureau en deux colonnes ; illustration officielle de Sira pour l'écran 4. Les écrans 1 à 3 attendent leurs illustrations (`src/assets-registre.ts`).
+- **Écran de lancement** : « La santé plus proche de chacun », affiché seulement pendant le chargement réel.
+- **Résultats** : `tsc -b` 0 erreur ; Vitest 19/19 ; Playwright 144/144. Correction après captures : marque sur pastille blanche dans l'onboarding (le « 4 » turquoise était invisible sur le panneau turquoise).
+
+## PWA — Lot B : authentification et accueil éditorial (05/12/2026)
+
+- **API d'authentification** (`src/api/auth.ts`) : inscription, connexion, déconnexion, mot de passe oublié, `GET /moi`. Messages d'erreur distincts : service non connecté, réseau, identifiants incorrects, e-mail non vérifié, compte existant, trop de tentatives, erreur serveur (testés).
+- **Session** (`src/lib/session.tsx`) : vérifiée auprès de NestJS à l'ouverture (états vérification, connecté, expirée, anonyme, aperçu). L'écran de lancement s'affiche pendant la vérification ; une session expirée mène à la connexion avec un message, la destination étant conservée. Aucune session n'est simulée.
+- **Connexion** : e-mail, mot de passe avec bouton afficher / masquer, lien « Mot de passe oublié ? », message de session expirée.
+- **Inscription** : prénom, nom, e-mail, mot de passe robuste et confirmation, deux consentements distincts (conditions, confidentialité). Documents ouverts dans une fenêtre sans perdre la saisie. Écran « Vérifiez votre adresse e-mail » après une création réelle. Aucune donnée de santé demandée.
+- **Mot de passe oublié** (`/app/mot-de-passe-oublie`) : réponse identique que l'adresse existe ou non.
+- **Accueil éditorial** (`pwa/PwaAccueil.tsx`) :
+  - salutation (prénom réel uniquement), notifications (aucune notification inventée), avatar, recherche ;
+  - Hero violet et jaune ; accès rapides asymétriques ;
+  - À la une ; Près de vous (localité choisie, aucune géolocalisation automatique) ; carte Sira ; initiatives à venir en cartes de jour colorées ; À découvrir ; acteurs de santé.
+- **Données** (`src/api/pwa.ts`, `useDonnees`) : API NestJS d'abord. Sinon, données de démonstration marquées « Démonstration » en mode aperçu uniquement (`src/data/demo-pwa.ts`, acteurs génériques « … exemple »), et états vides en version publique.
+- **Design system** : les visuels des cartes illustrées se placent en bas à gauche (ils recouvraient les titres sur mobile) ; la consigne d'un champ disparaît quand une erreur s'affiche.
+- **Tests** : Vitest 25/25 (6 nouveaux sur les erreurs d'authentification). Nouveau fichier `e2e/pwa-lot-b.spec.ts` ; tests d'authentification réécrits. Délai des vérifications Playwright porté à 10 s (chargement à la demande sous charge).
+
+## PWA — Lot C : Explorer et Santé & Conseils (05/12/2026)
+
+- **Explorer** (`pwa/PwaExplorer.tsx`) :
+  - 5 rubriques en « tickets » colorés qui se chevauchent sur mobile, et en grille éditoriale asymétrique sur ordinateur (Santé & Conseils en grande carte) ;
+  - couleurs des familles ; illustrations originales par rubrique (`IllustrationsRubriques.tsx`, sans personnage), entrée en cascade et réaction au survol ;
+  - Lives et Communauté marqués « En préparation ».
+- **Contrats NestJS** (`src/api/contenus.ts`) : liste filtrée des contenus publiés (`q`, `theme`, `type`), fiche par slug, favoris (`/moi/favoris/contenus`). Champ `relecture` : un contenu n'est présenté comme relu que si le serveur le dit. Thèmes et teintes dans `theme/themes-sante.ts`.
+- **Bibliothèque** (`/app/sante-conseils`) :
+  - recherche fonctionnelle (insensible aux accents, mots-clés, tous les mots exigés), tuiles de thèmes, onglets de type, compteur annoncé aux lecteurs d'écran ;
+  - cartes illustrées, états vide, d'erreur et de chargement.
+- **Fiche** (`/app/sante-conseils/:slug`) : en-tête illustré, type, durée, date de mise à jour, relecture ou avertissement de démonstration, sections d'article ou programme de la capsule, sources, mention « ne remplace pas un avis médical », contenus du même thème, état introuvable.
+- **Lecteur de capsules** (`…/:slug/lecture`) :
+  - plein écran façon stories : barres de progression, boutons Précédent / Suivant, flèches du clavier, zones tactiles, balayage ;
+  - sources dans une fenêtre, écran de fin (Relire, Retour à la bibliothèque) ;
+  - pas de défilement automatique.
+- **Favoris** : l'état ne change qu'après confirmation du serveur ; sinon un message honnête s'affiche (rien n'est enregistré).
+- **Démonstration** (`src/data/demo-contenus.ts`) : 9 contenus sur 8 thèmes, mode aperçu uniquement, sans relecture, sources « à confirmer », signalés comme non relus partout.
+- **Défaut corrigé** : un appui sur Échap pour fermer la fenêtre des sources fermait aussi le lecteur. La modale marque maintenant la touche comme traitée.
+- **Nettoyage** : `PwaLearnView.tsx` remplacé, archivé dans `D:\Care4All-SAUVEGARDE\archives\2026-12-05-lot-c\`.
+- **Tests** : Vitest 31/31 (recherche, filtres, requêtes, routes). Playwright 173/173 sur la suite complète. Après la retouche d'Explorer sur mobile, les tests des Lots C et A (25/25) ont été relancés.

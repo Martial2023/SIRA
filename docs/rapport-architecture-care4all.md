@@ -1,8 +1,8 @@
 # Care4All — Rapport de diagnostic, architecture cible et plan de développement
 
-*Version 2 — 1er décembre 2026 • Base analysée : copie locale `d:\Care4All` (prototype React/Vite Phase 1) • Aucune modification de code effectuée.*
+*Version 3 — 3 décembre 2026 • Base analysée : copie locale `d:\Care4All` (prototype React/Vite Phase 1). Le code a depuis évolué par lots : voir `docs/journal-des-lots.md`.*
 
-> **Historique** — v1 (30/11) : diagnostic et architecture cible. v2 (01/12) : intégration du **cadrage définitif** (Direction A, nettoyage, parcours Vitrine/PWA/Studio, routes, animations). En cas de divergence, **la section 17 fait foi** ; les sections 6, 15 et 16 ont été mises à jour en conséquence.
+> **Historique** — v1 (30/11) : diagnostic et architecture cible. v2 (01/12) : intégration du **cadrage définitif** (Direction A, nettoyage, parcours Vitrine/PWA/Studio, routes, animations). v3 (03/12) : **décision backend — NestJS + PostgreSQL remplace Django REST**, API commune Studio/PWA, développement local uniquement (voir **§18**). En cas de divergence, **la section 18 fait foi pour le backend, la section 17 pour le reste** ; les sections 8, 10, 12, 13 et 17.8 ont été mises à jour en conséquence.
 
 **Légende des statuts utilisée dans tout le document**
 
@@ -43,7 +43,7 @@ Le principe structurant est la **confiance** : rien n'est présenté comme réel
 | **Sira** | Utilisateurs connectés (PWA), WhatsApp à terme | Agent IA : expliquer, rechercher, présenter, préparer des actions confirmées | Diagnostiquer, prescrire, agir sans confirmation, décider sur mots-clés | 🎭 Simulation par mots-clés ; 🤝 vrai agent développé par un collaborateur |
 | **WhatsApp** | Population | Canal supplémentaire vers la même intelligence Sira | Être présenté comme opérationnel ; être assimilé à un compte Care4All | 🤝 Développé par un collaborateur ; **la vitrine le présente déjà comme « connecté »** |
 
-**Règle d'architecture qui en découle** : vitrine, PWA, Studio et admin sont des *interfaces* ; le backend Django est la *seule source de vérité* pour les droits ; Sira est un *service* consommé par les canaux (PWA, WhatsApp), jamais dupliqué.
+**Règle d'architecture qui en découle** : vitrine, PWA, Studio et admin sont des *interfaces* ; le backend NestJS est la *seule source de vérité* pour les droits ; Sira est un *service* consommé par les canaux (PWA, WhatsApp), jamais dupliqué.
 
 ---
 
@@ -221,9 +221,9 @@ Authentification, onboarding réel, Lives & Vidéos, Communauté, Paramètres, p
                 ┌───────────── Canaux ─────────────┐
  Vitrine (SSG)  PWA (SPA)   Studio (SPA)   Admin (SPA, domaine séparé, MFA)   WhatsApp 🤝
       │             │            │               │                              │
-      └─────────────┴──── HTTPS / REST (DRF) ────┴──────────────┐               │
+      └─────────────┴── HTTPS / REST (NestJS) ───┴──────────────┐               │
                                                                  ▼               ▼
-                                   ┌──────────── Backend Django REST ───────────────┐
+                                   ┌────── Backend NestJS — API REST commune ───────┐
                                    │ Identité & sessions • Autorisations (RBAC)     │
                                    │ Organisations • Candidatures • Documents privés│
                                    │ Contenus • Campagnes • Inscriptions • Lives    │
@@ -232,7 +232,7 @@ Authentification, onboarding réel, Lives & Vidéos, Communauté, Paramètres, p
                                    │ Passerelle canaux (PWA / WhatsApp)             │
                                    └───────┬───────────────────────┬────────────────┘
                                            ▼                       ▼
-                                     PostgreSQL           Service Sira (Python) 🤝
+                                     PostgreSQL           Service Sira 🤝 (stack de l’équipe IA)
                                      Stockage objets      Orchestrateur (Qwen ?) + outils
                                      privé (justificatifs) spécialisés (MedGemma ?) + garde-fous
 ```
@@ -242,6 +242,7 @@ Principes :
 2. **Sira n'accède jamais à la base directement** : elle appelle des *outils* exposés par le backend, avec le jeton de l'utilisateur, donc limités à ses droits.
 3. **Les canaux sont des adaptateurs** : PWA et WhatsApp envoient/reçoivent des messages normalisés ; la logique est unique.
 4. **Couche de sécurité avant le modèle** : classification des situations sensibles (urgence, VBG, santé mentale, mineurs) par un composant dédié, testé, et non par un ordre de mots-clés.
+5. **Une seule API pour tous les canaux** : PWA, Studio et Admin consomment la même API NestJS (`/api/v1`) ; seuls les rôles et autorisations diffèrent (voir §18).
 
 ### 8.2. Frontends
 
@@ -252,7 +253,7 @@ Principes :
 | Studio | SPA React | Outil de travail authentifié |
 | Admin | SPA React **déployée séparément** (sous-domaine dédié, accès restreint, MFA) | Isolation exigée §2.4 |
 
-Toutes partagent un paquet **`@care4all/ui`** (tokens validés, `SiraPortrait`, illustrations, composants de base) et un paquet **`@care4all/api-client`** (types générés depuis le schéma OpenAPI du backend).
+Toutes partagent un paquet **`@care4all/ui`** (tokens validés, `SiraPortrait`, illustrations, composants de base) et un paquet **`@care4all/api-client`** (types générés depuis le schéma OpenAPI exposé par NestJS ; amorce actuelle : `src/api/` du prototype).
 
 ### 8.3. Structure de dépôt proposée (monorepo pnpm) — 🤝 à confronter au dépôt réel
 
@@ -267,7 +268,7 @@ care4all/
 │  ├─ ui/            # design system direction A
 │  ├─ api-client/    # client typé généré (OpenAPI)
 │  └─ config/        # tsconfig, eslint, tailwind partagés
-├─ backend/          # Django REST + PostgreSQL
+├─ backend/          # NestJS + PostgreSQL — API commune PWA / Studio / Admin
 ├─ services/
 │  ├─ sira-agent/    # 🤝 code du collaborateur IA, intégré tel quel
 │  └─ whatsapp/      # 🤝 code du collaborateur WhatsApp, intégré tel quel
@@ -332,7 +333,7 @@ Un acteur (Organization ou ExpertProfile) apparaît dans l'annuaire, sur ses cam
 
 ## 10. API et contrats entre modules
 
-### 10.1. API REST publique et authentifiée (DRF, versionnée `/api/v1`, schéma OpenAPI)
+### 10.1. API REST publique et authentifiée (NestJS, versionnée `/api/v1`, schéma OpenAPI généré par `@nestjs/swagger`)
 
 | Domaine | Exemples d'endpoints | Accès |
 |---|---|---|
@@ -395,7 +396,7 @@ Sortie  : { messages: [ { type: "text"|"cards"|"action_proposal"|"safety_notice"
 - Branches courtes : `feat/…`, `fix/…`, `chore/…`, `docs/…` (une fonctionnalité = une branche).
 - Branches longues tolérées pour les modules collaborateurs (`feat/sira-agent`, `feat/whatsapp`) avec rebase régulier.
 - `CODEOWNERS` : `services/sira-agent/` → développeur IA ; `services/whatsapp/` → développeur WhatsApp ; `packages/ui/` → responsable design. Toute PR touchant ces dossiers requiert leur revue.
-- CI GitHub Actions : typecheck, lint, tests unitaires, build de chaque app ; Playwright sur les parcours clés à partir de la Phase 2 ; tests Python (pytest) pour le backend.
+- CI GitHub Actions : typecheck, lint, tests unitaires, build de chaque app ; Playwright sur les parcours clés à partir de la Phase 2 ; tests du backend NestJS (Jest + Supertest sur une base PostgreSQL de test). *Phase actuelle : développement local uniquement ; la CI sera activée lorsque le porteur du projet ouvrira le dépôt commun.*
 - Messages de commit conventionnels ; `docs/adr/` pour chaque décision d'architecture.
 - `.gitignore` : `node_modules/`, `dist/`, `*.tsbuildinfo`, `.env*`, fichiers de justificatifs de test.
 
@@ -411,7 +412,7 @@ Ordre du cahier des charges **conservé**, avec deux ajustements justifiés :
 | Phase | Contenu |
 |---|---|
 | **1 — Audit, stabilisation, architecture, vitrine** | Rattachement au dépôt Git ; corrections P0/P1 ; retrait B/C et comparateur ; palette validée ; React Router ; vitrine conforme §2.1 (slogan, écosystème, plus d'accès privés, plus de fictif présenté comme réel) ; admin retiré du bundle public ; sortie rapide sûre ; Sira simulée étiquetée ; manifest + icônes ; polices/images ; ESLint/Vitest/CI ; ADR d'architecture ; contrats §10 en brouillon |
-| **2 — Comptes et PWA publique** | Backend Django (User, Profile, Consent, auth, OTP 🤝) ; onboarding ; navigation mobile validée (Accueil/Conseils/Sira/Explorer/Profil) et sidebar desktop ; Accueil ; Profil & Paramètres réels ; service worker ; responsive 320→1920 |
+| **2 — Comptes et PWA publique** | Backend NestJS + PostgreSQL (User, Profile, Consent, auth, OTP 🤝) ; onboarding ; navigation mobile validée (Accueil/Conseils/Sira/Explorer/Profil) et sidebar desktop ; Accueil ; Profil & Paramètres réels ; service worker ; responsive 320→1920 |
 | **3 — Services publics** | Santé & Conseils (recherche, filtres, capsules, sources, favoris) ; Campagnes & Soins (catégories, localité, dates, tarifs, inscriptions) ; Annuaire et pages publiques d'acteurs |
 | **4 — Studio et validation** | Page publique Studio ; candidatures ONG/Expert/Structure ; documents privés ; app Admin séparée avec MFA ; décisions et audit ; dashboards ; publication campagnes et contenus avec circuit de validation |
 | **5 — Sira, Lives, communauté** | Intégration de l'agent de l'équipe via les contrats ; interface conversationnelle réelle ; ActionIntents ; Lives (fournisseur de diffusion 🤝), replays ; communauté + modération + signalements ; canal WhatsApp 🤝 |
@@ -660,14 +661,14 @@ Chaque lot = une branche, une ou plusieurs PR vers une branche d'intégration (`
 | **3 — Nettoyage et Direction A** | `refactor/lot3-direction-a` | Suppression barre de démo, B/C, sélecteurs, 36 branches conditionnelles, prop `direction` ; tokens `@theme` (palette validée + règle de contraste) ; 2 polices ; images et icônes PWA optimisées ; manifest ; ESLint + Vitest + CI | Lot 2 | Aucune trace de B/C (`grep`) ; contrastes AA ; budgets mesurés |
 | **4 — Routes et parcours d'entrée** | `feat/lot4-routes`, `feat/lot4-vitrine`, `feat/lot4-studio-landing`, `feat/lot4-onboarding` | React Router (§17.5) ; vitrine conforme (nouvelles sections, slogan, 2 CTA) ; landing Studio ; onboarding 4 écrans ; écrans connexion/inscription (UI en attente du backend) ; nouvelle navigation PWA ; 404 | Lot 3 ; maquettes et illustrations (§17.9) | Toutes les URL fonctionnent ; retour navigateur correct ; aucun lien vers un espace privé depuis `/` |
 | **5 — Système d'animations** | `feat/lot5-motion` | Tokens et primitives `ui/motion` ; `LazyMotion` ; application à la vitrine, puis à la PWA et à Studio au fil des pages | Lot 4 (vitrine) | Critères §17.10 validés sur la vitrine, puis sur chaque page livrée |
-| **6 — Fonctionnalités, intégrations, qualité** | Une branche par fonctionnalité | Backend Django et authentification ; Santé & Conseils, Campagnes & Soins, Annuaire, pages d'acteurs ; candidatures ONG/Expert/Structure, suivi, espaces pro ; admin séparée ; Lives, Communauté ; intégration Sira et WhatsApp **avec leurs auteurs** ; tests E2E, responsive, performance, accessibilité | Lots 1-5 ; contrats §10 validés | Critères §14 par phase |
+| **6 — Fonctionnalités, intégrations, qualité** | Une branche par fonctionnalité | Backend NestJS + PostgreSQL et authentification ; Santé & Conseils, Campagnes & Soins, Annuaire, pages d'acteurs ; candidatures ONG/Expert/Structure, suivi, espaces pro ; admin séparée ; Lives, Communauté ; intégration Sira et WhatsApp **avec leurs auteurs** ; tests E2E, responsive, performance, accessibilité | Lots 1-5 ; contrats §10 validés | Critères §14 par phase |
 
 Correspondance avec les phases du §13 : Lots 1 à 5 ≈ Phase 1 (+ amorce de la navigation de la Phase 2) ; Lot 6 = Phases 2 à 6.
 
 ### 17.9. Questions encore ouvertes
 
-1. ⏳ **Dépôt GitHub** : URL et accès (bloquant pour le Lot 1). La copie `d:\Care4All` n'est toujours pas un dépôt Git au 01/12.
-2. ⏳ **Maquettes validées** (Studio, onboarding, vitrine) : le cadrage demande une fidélité « à la maquette validée », mais aucune maquette n'est présente dans le projet (seuls le logo et 3 visuels de Sira existent). Fichiers Figma, PNG ou PDF à fournir.
+1. ⏳ **Dépôt GitHub** : URL et accès (bloquant pour le Lot 1). *Mise à jour 03/12 : dépôt Git local initialisé par le porteur, qui gère lui-même les push.*
+2. ⏳ **Maquettes validées** (Studio, onboarding, vitrine) — *mise à jour 03/12 : maquettes de la landing Studio et du dashboard ONG reçues et intégrées ; photographies HD originales encore attendues* : le cadrage demande une fidélité « à la maquette validée », mais aucune maquette n'est présente dans le projet (seuls le logo et 3 visuels de Sira existent). Fichiers Figma, PNG ou PDF à fournir.
 3. ⏳ **Illustrations de l'onboarding et du hero Studio** : illustrations officielles à venir (personnages africains représentatifs), ou illustrations éditoriales SVG existantes en attendant ?
 4. ⏳ **Mode visiteur** dans la PWA au MVP (consultation sans compte de Santé & Conseils, Campagnes, Annuaire) ? *Recommandé : oui — conforme au cas V2 et à l'accès libre à l'information.*
 5. ⏳ **Connexion/inscription avant le backend** : formulaires visibles mais désactivés (« Ouverture prochaine »), ou masqués ?
@@ -690,3 +691,49 @@ Correspondance avec les phases du §13 : Lots 1 à 5 ≈ Phase 1 (+ amorce de la
 | 8 | Direction A respectée | Revue design : palette, typographies, aplats, aucun dégradé |
 
 **Définition de « terminé » pour une page** : fonctionnelle **et** conforme visuellement **et** transitions validées (critères 1-8) **et** responsive aux 8 largeurs (320, 360, 390, 430, 768, 1024, 1440, 1920) **et** accessible (clavier, contrastes, labels, mouvement réduit) **et** acceptable en connexion lente.
+
+---
+
+## 18. Décision d'architecture backend — NestJS + PostgreSQL (03/12/2026) 🔒
+
+### 18.1. Décision
+
+| Élément | Choix retenu |
+|---|---|
+| Frontend | **React + TypeScript + Vite** (Tailwind CSS, Motion for React, React Router) — prototype actuel conservé, **pas de migration vers Next.js** |
+| Backend métier | **NestJS** (TypeScript) |
+| Base de données | **PostgreSQL** |
+| API | **Une API REST commune** (`/api/v1`) pour la PWA, Studio et l'Admin ; schéma OpenAPI généré par `@nestjs/swagger` |
+| Authentification | Sessions par cookies HTTP-only posés par NestJS ; rôles et autorisations vérifiés côté serveur (RBAC + appartenance à une organisation) ; MFA obligatoire pour l'Admin |
+| Fichiers privés (justificatifs) | Stockage objet privé, accès par URL signée de courte durée, jamais exposés dans une page publique |
+| Environnement | **Développement local uniquement** (VS Code + Claude Code). Aucun déploiement ; push GitHub effectués par le porteur du projet |
+
+### 18.2. Historique de la décision
+
+- **v1 et v2 du rapport (30/11 et 01/12/2026)** : le backend recommandé était **Django REST Framework + PostgreSQL**, avec des tests `pytest`.
+- **02/12/2026** : le porteur du projet a fixé **NestJS + PostgreSQL** comme backend métier, en écartant explicitement Django et Next.js.
+- Les sections 8, 10, 12, 13 et 17.8 ont été mises à jour. Le modèle de données (§9), les endpoints (§10.1) et les principes d'architecture (§8.1) restent valables : seul le framework change.
+
+### 18.3. Conséquences
+
+1. **Langage unique TypeScript** côté frontend et backend : les DTO pourront être partagés (paquet `@care4all/contrats` ou génération depuis l'OpenAPI). Amorce actuelle : `src/api/studio/contrats.ts`.
+2. **ORM à choisir** 🤝 : Prisma ou TypeORM. À décider avant la création du module `backend/`.
+3. **Tests backend** : Jest + Supertest sur une base PostgreSQL de test.
+4. **Sira et WhatsApp** : aucun changement pour les collaborateurs. Le backend expose les « outils Sira » (§10.2) et la passerelle de canaux (§10.3) ; la technologie du service Sira reste celle de l'équipe IA.
+5. **Cycle de publication Studio → PWA**, porté par l'API commune :
+   - l'organisation crée un **brouillon** dans Studio ;
+   - elle le **soumet** ;
+   - un administrateur habilité l'**approuve** ou le **refuse** (avec audit) ;
+   - le contenu **publié** apparaît automatiquement dans Campagnes & Soins, sur la page publique de l'organisation et dans la recherche.
+6. **Frontend prêt** :
+   - client `src/api/http.ts` : `VITE_API_URL`, cookies, erreurs typées ;
+   - contrats Studio ;
+   - protection des routes (`RouteProtegee`).
+   - Sans `VITE_API_URL`, chaque appel échoue explicitement (`ServiceNonConnecteError`) : aucune réponse ni connexion n'est simulée.
+
+### 18.4. Points ouverts
+
+- 🤝 ORM (Prisma ou TypeORM), hébergement futur de PostgreSQL et du stockage objet.
+- 🤝 Fournisseur OTP (SMS) et d'e-mails transactionnels.
+- 🤝 Structure définitive du dépôt (monorepo §8.3 ou dépôts séparés), à décider avec le porteur.
+

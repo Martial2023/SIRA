@@ -55,6 +55,24 @@
   }
 }
 
+/*
+ * Titres de section de la vitrine : 30 px (mobile) → 40 px (tablette) → 48 px (bureau).
+ * Les mots trop longs se coupent (césure française) au lieu de sortir de l'écran,
+ * et les lignes sont équilibrées pour éviter un mot isolé.
+ */
+@layer components {
+  .titre-section {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.875rem, 1.3rem + 2.6vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    text-wrap: balance;
+  }
+}
+
 /* Typographie fluide responsive (320px -> 1920px) */
 .text-hero-fluid {
   font-size: clamp(1.75rem, 4vw + 0.75rem, 3.5rem);
@@ -90,18 +108,29 @@
   padding-top: max(0.5rem, env(safe-area-inset-top));
 }
 
-/* Ensure no horizontal overflow */
-* {
-  max-width: 100%;
-}
+/*
+ * Garde-fous mobiles, placés dans la couche `base` : hors couche, ils l'emportaient sur toutes les
+ * classes Tailwind (`max-w-lg`, `max-w-7xl`, `min-h-0`…), qui étaient alors ignorées.
+ */
+@layer base {
+  /* Aucun débordement horizontal */
+  * {
+    max-width: 100%;
+  }
 
-/* Touch-friendly tap targets */
-button, a, input, select, textarea {
-  min-height: 44px;
-}
+  /* Zones tactiles d'au moins 44 px (hors cases à cocher et boutons radio natifs) */
+  button,
+  a,
+  select,
+  textarea,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: 44px;
+  }
 
-button, a {
-  min-width: 44px;
+  button,
+  a {
+    min-width: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

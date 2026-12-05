@@ -1,0 +1,78 @@
+"""Configuration du service, lue dans `.env` et dans l'environnement."""
+
+from dataclasses import dataclass
+
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class ConfigError(Exception):
+    """Configuration incomplète pour démarrer le serveur."""
+
+
+@dataclass(frozen=True)
+class EmergencyNumber:
+    label: str
+    number: str
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", case_sensitive=False, extra="ignore")
+
+    evolution_api_url: str = ""
+    evolution_api_key: SecretStr = SecretStr("")
+    evolution_instance: str = "sira"
+    webhook_secret: SecretStr = SecretStr("")
+    conversation_secret: SecretStr = SecretStr("")
+    sira_brain_url: str | None = None
+    sira_brain_api_key: SecretStr | None = None
+    sira_app_url: str | None = None
+    emergency_numbers: str = ""
+
+    @field_validator("sira_brain_url", "sira_app_url", mode="before")
+    @classmethod
+    def _empty_to_none(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = str(value).strip()
+        return value or None
+
+    @field_validator("sira_app_url")
+    @classmethod
+    def _strip_trailing_slash(cls, value: str | None) -> str | None:
+        return value.rstrip("/") or None if value else None
+
+    @field_validator("sira_brain_api_key", mode="before")
+    @classmethod
+    def _empty_key_to_none(cls, value):
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return None
+        return value
+
+    def numbers(self) -> list[EmergencyNumber]:
+        """Analyse `"Libellé:numéro,Libellé:numéro"`. Lève ValueError si un élément est mal formé."""
+        result: list[EmergencyNumber] = []
+        for item in self.emergency_numbers.split(","):
+            item = item.strip()
+            if not item:
+                continue
+            label, sep, number = item.rpartition(":")
+            label, number = label.strip(), number.strip()
+            if not sep or not label or not number:
+                raise ValueError("EMERGENCY_NUMBERS mal formé : attendu « Libellé:numéro,Libellé:numéro »")
+            result.append(EmergencyNumber(label, number))
+        return result
+
+    def require_server_secrets(self) -> None:
+        missing = [
+            name
+            for name, value in [
+                ("EVOLUTION_API_URL", self.evolution_api_url),
+                ("EVOLUTION_API_KEY", self.evolution_api_key.get_secret_value()),
+                ("WEBHOOK_SECRET", self.webhook_secret.get_secret_value()),
+                ("CONVERSATION_SECRET", self.conversation_secret.get_secret_value()),
+            ]
+            if not value.strip()
+        ]
+        if missing:
+            raise ConfigError("Variables obligatoires manquantes : " + ", ".join(missing))

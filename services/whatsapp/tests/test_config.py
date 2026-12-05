@@ -1,0 +1,33 @@
+import pytest
+
+from sira_whatsapp.config import ConfigError, EmergencyNumber, Settings
+
+
+def test_numbers_parsed():
+    s = Settings(_env_file=None, emergency_numbers="SAMU-Bénin:112, Sapeurs-pompiers:118")
+    assert s.numbers() == [EmergencyNumber("SAMU-Bénin", "112"), EmergencyNumber("Sapeurs-pompiers", "118")]
+
+
+def test_numbers_empty():
+    assert Settings(_env_file=None, emergency_numbers="").numbers() == []
+
+
+def test_numbers_malformed():
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, emergency_numbers="SAMU112").numbers()
+
+
+def test_app_url_trailing_slash_removed():
+    assert Settings(_env_file=None, sira_app_url="http://localhost:5173/").sira_app_url == "http://localhost:5173"
+
+
+def test_empty_app_url_is_none():
+    assert Settings(_env_file=None, sira_app_url="").sira_app_url is None
+
+
+def test_missing_server_secrets_named():
+    with pytest.raises(ConfigError) as e:
+        Settings(_env_file=None, evolution_api_url="http://x").require_server_secrets()
+    for name in ["EVOLUTION_API_KEY", "WEBHOOK_SECRET", "CONVERSATION_SECRET"]:
+        assert name in str(e.value)
+    assert "EVOLUTION_API_URL" not in str(e.value)

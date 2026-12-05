@@ -222,3 +222,14 @@ async def test_logs_have_no_content(caplog):
 def test_log_event_rejects_unknown_fields():
     with pytest.raises(ValueError):
         log_event("reply", text="contenu")
+
+
+class CrashingBrain:
+    async def reply(self, req):
+        raise RuntimeError("bogue imprévu")
+
+
+async def test_unexpected_brain_crash_gets_fallback():
+    p, _, sender, _ = make(brain=CrashingBrain())
+    assert (await p.handle(msg("question"))) == fallback_reply(NUMBERS)
+    assert len(sender.sent) == 1

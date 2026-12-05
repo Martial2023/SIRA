@@ -84,6 +84,9 @@ class Pipeline:
             response = await self._brain.reply(request)
         except BrainError:
             return "fallback", fallback_reply(self._numbers)
+        except Exception as exc:  # un bogue ne doit jamais laisser la personne sans réponse
+            log_event("brain_crash", kind=type(exc).__name__)
+            return "fallback", fallback_reply(self._numbers)
         conv.conversation_id = response.conversation_id
         if has_safety_notice(response):
             return "safety", emergency_reply("general", self._numbers, app_url)

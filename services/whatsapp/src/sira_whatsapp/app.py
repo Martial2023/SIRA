@@ -1,21 +1,90 @@
 """Application FastAPI : santé du service et webhook Evolution."""
 
-from fastapi import FastAPI
+import asyncio
+import hmac
+from contextlib import asynccontextmanager
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
+import httpx
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from sira_whatsapp.brains.base import Brain
+from sira_whatsapp.brains.http import HttpBrain
+from sira_whatsapp.brains.mechanical import MechanicalBrain
+from sira_whatsapp.catalog import Catalog
 from sira_whatsapp.config import Settings
+from sira_whatsapp.evolution import EvolutionClient, IncomingMessage, parse_webhook
+from sira_whatsapp.logs import log_event
+from sira_whatsapp.pipeline import Pipeline, Sender
 
 # Aucune mesure OpenTelemetry de FastAPI : rien ne doit décrire les requêtes reçues.
 _NO_TELEMETRY = {"tracing": False, "metrics": False, "logs": False}
+_TZ = ZoneInfo("Africa/Porto-Novo")
+_SHUTDOWN_GRACE_SECONDS = 25
 
 
-def create_app(settings: Settings, **deps) -> FastAPI:
+def today_in_benin():
+    return datetime.now(_TZ).date()
+
+
+def build_brain(settings: Settings, client: httpx.AsyncClient) -> Brain:
+    if settings.sira_brain_url:
+        return HttpBrain(settings.sira_brain_url, settings.sira_brain_api_key, client)
+    return MechanicalBrain(Catalog.load(), today_in_benin)
+
+
+def create_app(settings: Settings, *, brain: Brain | None = None, sender: Sender | None = None) -> FastAPI:
     settings.require_server_secrets()
-    settings.numbers()  # échoue au démarrage si EMERGENCY_NUMBERS est mal formé
+    client = httpx.AsyncClient()
+    brain = brain or build_brain(settings, client)
+    sender = sender or EvolutionClient(
+        settings.evolution_api_url, settings.evolution_api_key, settings.evolution_instance, client
+    )
+    pipeline = Pipeline(settings, brain, sender)
+    tasks: set[asyncio.Task] = set()
+    expected_secret = settings.webhook_secret.get_secret_value().encode()
 
-    app = FastAPI(title="Sira WhatsApp", docs_url=None, redoc_url=None, openapi_url=None, telemetry=_NO_TELEMETRY)
+    async def process(msg: IncomingMessage) -> None:
+        try:
+            await pipeline.handle(msg)
+        except Exception as exc:  # jamais de contenu dans les logs, seulement le type d'erreur
+            log_event("error", kind=type(exc).__name__)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        log_event("startup", kind="http" if isinstance(brain, HttpBrain) else "mechanical")
+        yield
+        if tasks:  # laisser finir les réponses en cours avant l'arrêt
+            await asyncio.wait(tasks, timeout=_SHUTDOWN_GRACE_SECONDS)
+        await client.aclose()
+
+    app = FastAPI(
+        title="Sira WhatsApp", docs_url=None, redoc_url=None, openapi_url=None,
+        telemetry=_NO_TELEMETRY, lifespan=lifespan,
+    )
+    app.state.brain = brain
 
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.post("/webhooks/evolution")
+    async def webhook(request: Request) -> JSONResponse:
+        given = request.headers.get("x-webhook-secret", "").encode()
+        if not hmac.compare_digest(given, expected_secret):
+            return JSONResponse({"status": "unauthorized"}, status_code=401)
+        try:
+            payload = await request.json()
+        except ValueError:
+            return JSONResponse({"status": "invalid_json"}, status_code=422)
+        msg = parse_webhook(payload, settings.evolution_instance)
+        if msg is None:
+            return JSONResponse({"status": "ignored"})
+        task = asyncio.create_task(process(msg))
+        tasks.add(task)
+        task.add_done_callback(tasks.discard)
+        return JSONResponse({"status": "accepted"})
 
     return app

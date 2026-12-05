@@ -31,3 +31,13 @@ def test_missing_server_secrets_named():
     for name in ["EVOLUTION_API_KEY", "WEBHOOK_SECRET", "CONVERSATION_SECRET"]:
         assert name in str(e.value)
     assert "EVOLUTION_API_URL" not in str(e.value)
+
+
+@pytest.mark.parametrize("bad", ["# vide = réponses mécaniques", "brain:8000/v1", "ftp://brain"])
+def test_invalid_brain_url_refused(bad):
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, sira_brain_url=bad)
+
+
+def test_valid_brain_url_kept():
+    assert Settings(_env_file=None, sira_brain_url="https://brain.test/v1/chat").sira_brain_url == "https://brain.test/v1/chat"

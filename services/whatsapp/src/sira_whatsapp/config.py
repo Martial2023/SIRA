@@ -37,6 +37,13 @@ class Settings(BaseSettings):
         value = str(value).strip()
         return value or None
 
+    @field_validator("sira_brain_url")
+    @classmethod
+    def _brain_url_is_http(cls, value: str | None) -> str | None:
+        if value and not value.startswith(("http://", "https://")):
+            raise ValueError("SIRA_BRAIN_URL doit commencer par http:// ou https:// (ou rester vide)")
+        return value
+
     @field_validator("sira_app_url")
     @classmethod
     def _strip_trailing_slash(cls, value: str | None) -> str | None:

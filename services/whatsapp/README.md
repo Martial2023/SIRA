@@ -66,7 +66,7 @@ La discussion utilise exactement le même traitement que WhatsApp : urgences, ac
 
 7. Depuis **un autre téléphone**, écrivez « Bonjour » au numéro dédié.
 
-Les ports ne sont ouverts que sur `127.0.0.1`. Si le port 8000 ou 8080 est déjà utilisé sur votre Mac, changez `WHATSAPP_PORT` ou `EVOLUTION_PORT` dans `.env`.
+Les ports ne sont ouverts que sur `127.0.0.1`. Si le port 8000 ou 8080 est déjà utilisé sur votre Mac, changez `WHATSAPP_PORT` ou `EVOLUTION_PORT` dans `.env`. Si vous changez `EVOLUTION_PORT`, mettez aussi à jour `EVOLUTION_HOST_URL` et utilisez ce port à l'étape 6.
 
 **Lien de démo :** `https://wa.me/<NUMERO>?text=Bonjour%20Sira`, avec le numéro au format international et sans `+`. Vous pouvez en faire un QR code avec n'importe quel générateur hors ligne.
 

@@ -3,7 +3,7 @@
 import httpx
 from pydantic import SecretStr, ValidationError
 
-from sira_whatsapp.brains.base import BrainError
+from sira_whatsapp.brains.base import BrainError, BrainSafetyNotice
 from sira_whatsapp.contract import BrainRequest, BrainResponse
 
 
@@ -26,6 +26,19 @@ class HttpBrain:
         if response.status_code != 200:
             raise BrainError(f"service d'intelligence : statut {response.status_code}")
         try:
-            return BrainResponse.model_validate(response.json())
-        except (ValueError, ValidationError):
+            data = response.json()
+        except ValueError:
             raise BrainError("service d'intelligence : réponse invalide") from None
+        try:
+            return BrainResponse.model_validate(data)
+        except ValidationError:
+            # Spec §3.2 : un safety_notice l'emporte sur tout le reste, même si le reste est invalide.
+            if _mentions_safety_notice(data):
+                raise BrainSafetyNotice("service d'intelligence : réponse invalide avec safety_notice") from None
+            raise BrainError("service d'intelligence : réponse invalide") from None
+
+
+def _mentions_safety_notice(data: object) -> bool:
+    messages = data.get("messages") if isinstance(data, dict) else None
+    return isinstance(messages, list) and any(
+        isinstance(m, dict) and m.get("type") == "safety_notice" for m in messages)

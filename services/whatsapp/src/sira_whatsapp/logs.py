@@ -7,6 +7,13 @@ logger = logging.getLogger("sira_whatsapp")
 _ALLOWED = frozenset({"result", "duration_ms", "kind", "request_id"})
 
 
+def configure_logging() -> None:
+    """Configure les logs du serveur. httpx/httpcore écriraient chaque URL appelée (jetons compris) : coupés."""
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
 def log_event(event: str, **fields) -> None:
     unknown = set(fields) - _ALLOWED
     if unknown:

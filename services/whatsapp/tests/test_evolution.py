@@ -161,3 +161,23 @@ async def test_http_error_status_raises_without_content():
     with pytest.raises(SendError) as e:
         await client_with(lambda req: httpx.Response(400, text="numéro 22900000000 invalide")).send_text("n", "t")
     assert "22900000000" not in str(e.value)
+
+
+@pytest.mark.parametrize("wrapper", ["viewOnceMessage", "viewOnceMessageV2", "documentWithCaptionMessage"])
+def test_wrapped_caption_read(wrapper):
+    inner = {"documentMessage": {"caption": "voici mon ordonnance"}} if wrapper == "documentWithCaptionMessage" \
+        else {"imageMessage": {"caption": "regarde"}}
+    msg = parse_webhook(payload({wrapper: {"message": inner}}), "sira")
+    assert msg.kind == "text" and msg.text in {"voici mon ordonnance", "regarde"}
+
+
+@pytest.mark.parametrize("message", [
+    {"viewOnceMessageV2": {"message": {"imageMessage": {}}}},
+    {"locationMessage": {"degreesLatitude": 6.4}},
+    {"liveLocationMessage": {}},
+    {"contactMessage": {"displayName": "x"}},
+    {"contactsArrayMessage": {}},
+    {"pollCreationMessage": {}},
+])
+def test_other_user_content_gets_media_reply(message):
+    assert parse_webhook(payload(message), "sira").kind == "media"

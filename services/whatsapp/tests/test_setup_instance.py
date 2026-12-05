@@ -31,7 +31,7 @@ def recorder(create_status=201, connect_json=None):
 
 async def test_full_sequence_and_qr_written(tmp_path, capsys):
     calls, client = recorder()
-    path = await setup(make_settings(), "http://localhost:8080", client, tmp_path)
+    path = await setup(make_settings(), client, tmp_path)
     assert [(m, p) for m, p, *_ in calls] == [
         ("POST", "/instance/create"), ("POST", "/webhook/set/sira"), ("GET", "/instance/connect/sira")]
     assert all(key == "evo-key-test" for _, _, key, _ in calls)
@@ -47,18 +47,40 @@ async def test_full_sequence_and_qr_written(tmp_path, capsys):
 @pytest.mark.parametrize("status", [403, 409])
 async def test_existing_instance_accepted(tmp_path, status):
     calls, client = recorder(create_status=status)
-    assert await setup(make_settings(), "http://localhost:8080", client, tmp_path)
+    assert await setup(make_settings(), client, tmp_path)
     assert len(calls) == 3
 
 
 async def test_other_create_error_stops(tmp_path):
     calls, client = recorder(create_status=401)
     with pytest.raises(SystemExit):
-        await setup(make_settings(), "http://localhost:8080", client, tmp_path)
+        await setup(make_settings(), client, tmp_path)
     assert len(calls) == 1
 
 
 async def test_already_connected_returns_none(tmp_path, capsys):
     _, client = recorder(connect_json={"instance": {"instanceName": "sira", "state": "open"}})
-    assert await setup(make_settings(), "http://localhost:8080", client, tmp_path) is None
+    assert await setup(make_settings(), client, tmp_path) is None
     assert "déjà connectée" in capsys.readouterr().out
+
+
+async def test_host_and_webhook_urls_come_from_settings(tmp_path):
+    seen = []
+
+    def handler(req):
+        seen.append(str(req.url))
+        return httpx.Response(200, json={"instance": {"state": "open"}})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    settings = make_settings(evolution_host_url="http://localhost:9090", sira_webhook_url="http://autre:8000/webhooks/evolution")
+    await setup(settings, client, tmp_path)
+    assert all(u.startswith("http://localhost:9090/") for u in seen)
+
+
+def test_host_url_read_from_env_file(tmp_path):
+    from sira_whatsapp.config import Settings
+
+    env = tmp_path / ".env"
+    env.write_text("EVOLUTION_HOST_URL=http://localhost:9090\n")
+    assert Settings(_env_file=env).evolution_host_url == "http://localhost:9090"
+    assert Settings(_env_file=None).evolution_host_url == "http://localhost:8080"

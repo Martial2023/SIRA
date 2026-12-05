@@ -8,7 +8,13 @@ from pydantic import SecretStr
 
 _DIRECT_CHAT_SUFFIXES = ("@s.whatsapp.net", "@lid")
 _MEDIA_KEYS = ("audioMessage", "imageMessage", "videoMessage", "documentMessage", "stickerMessage")
-_CAPTION_KEYS = ("imageMessage", "videoMessage")
+_CAPTION_KEYS = ("imageMessage", "videoMessage", "documentMessage")
+# Enveloppes qui contiennent un autre message (éphémère, vue unique, document avec légende).
+_WRAPPERS = ("ephemeralMessage", "viewOnceMessage", "viewOnceMessageV2", "viewOnceMessageV2Extension",
+             "documentWithCaptionMessage")
+# Contenus envoyés par la personne qu'on ne sait pas lire : on répond quand même (media_reply).
+_OTHER_CONTENT_KEYS = ("locationMessage", "liveLocationMessage", "contactMessage", "contactsArrayMessage",
+                       "pollCreationMessage", "pollCreationMessageV2", "pollCreationMessageV3", "ptvMessage")
 
 
 class SendError(Exception):
@@ -36,15 +42,17 @@ def _timestamp(value: Any) -> int | None:
 
 
 def _content(message: dict) -> tuple[Literal["text", "media"], str | None] | None:
-    inner = _dict(_dict(message.get("ephemeralMessage")).get("message"))
-    if inner:
+    for _ in range(3):  # enveloppes imbriquées (ex. éphémère + vue unique)
+        inner = next((_dict(_dict(message.get(w)).get("message")) for w in _WRAPPERS if message.get(w)), {})
+        if not inner:
+            break
         message = inner
     candidates = [message.get("conversation"), _dict(message.get("extendedTextMessage")).get("text")]
     candidates += [_dict(message.get(k)).get("caption") for k in _CAPTION_KEYS]
     for text in candidates:
         if isinstance(text, str) and text.strip():
             return "text", text
-    if any(k in message for k in _MEDIA_KEYS):
+    if any(k in message for k in _MEDIA_KEYS + _OTHER_CONTENT_KEYS):
         return "media", None
     return None  # réaction, message technique ou contenu vide
 

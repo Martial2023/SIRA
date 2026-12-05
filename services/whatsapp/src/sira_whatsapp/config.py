@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     sira_brain_api_key: SecretStr | None = None
     sira_app_url: str | None = None
     emergency_numbers: str = ""
+    # Utilisés seulement par setup_instance (lancé depuis le Mac, hors Docker).
+    evolution_host_url: str = "http://localhost:8080"
+    sira_webhook_url: str = "http://whatsapp:8000/webhooks/evolution"
 
     @field_validator("sira_brain_url", "sira_app_url", mode="before")
     @classmethod

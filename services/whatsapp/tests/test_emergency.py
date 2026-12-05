@@ -20,13 +20,34 @@ from sira_whatsapp.emergency import detect_emergency
         "mon bb est tout chaud",
         "elle perd les eaux",
         "c'est urgent",
+        # Relecture finale : formulations courantes qui n'étaient pas détectées
+        "il ne respire pas",
+        "il respire pas",
+        "mon fils ne respire pas bien",
+        "mon enfant a 40 de fièvre",
+        "il a 41 de fièvre",
+        "39,5 degrés depuis hier",
+        "fièvre très forte",
+        "une forte fièvre",
+        "il a bu de l'eau de javel",
+        "il a avalé du produit",
+        "elle saigne trop",
+        "il saigne bcp",
+        "il ne répond plus",
+        "il ne réagit plus",
+        "il est tombé et ne bouge plus",
+        "douleur poitrine",
+        "mordu par un serpent",
+        "morsure de serpent",
+        "accident de moto",
     ],
 )
 def test_general(t):
     assert detect_emergency(t) == "general"
 
 
-@pytest.mark.parametrize("t", ["je veux en finir", "j'ai plus envie de vivre", "je pense au suicide"])
+@pytest.mark.parametrize("t", ["je veux en finir", "j'ai plus envie de vivre", "je pense au suicide",
+                               "je vais me pendre", "je veux plus vivre", "j'en peux plus de vivre"])
 def test_suicide(t):
     assert detect_emergency(t) == "suicide"
 

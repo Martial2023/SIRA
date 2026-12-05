@@ -6,7 +6,6 @@ N'affiche jamais de clé ni de secret.
 
 import asyncio
 import base64
-import os
 import sys
 from pathlib import Path
 
@@ -15,12 +14,12 @@ import httpx
 from sira_whatsapp.config import Settings
 
 # Adresse du service vue depuis le conteneur Evolution (réseau Docker Compose).
-WEBHOOK_URL = "http://whatsapp:8000/webhooks/evolution"
+WEBHOOK_URL = Settings.model_fields["sira_webhook_url"].default
 
 
-async def setup(settings: Settings, host_url: str, client: httpx.AsyncClient, qr_dir: Path,
-                webhook_url: str = WEBHOOK_URL) -> Path | None:
-    base = host_url.rstrip("/")
+async def setup(settings: Settings, client: httpx.AsyncClient, qr_dir: Path) -> Path | None:
+    base = settings.evolution_host_url.rstrip("/")
+    webhook_url = settings.sira_webhook_url
     instance = settings.evolution_instance
     headers = {"apikey": settings.evolution_api_key.get_secret_value()}
 
@@ -68,12 +67,10 @@ def main() -> None:
     settings = Settings()
     if not settings.evolution_api_key.get_secret_value() or not settings.webhook_secret.get_secret_value():
         sys.exit("EVOLUTION_API_KEY et WEBHOOK_SECRET doivent être renseignés dans .env.")
-    host_url = os.environ.get("EVOLUTION_HOST_URL", "http://localhost:8080")
-    webhook_url = os.environ.get("SIRA_WEBHOOK_URL", WEBHOOK_URL)
 
     async def run() -> None:
         async with httpx.AsyncClient(timeout=30) as client:
-            await setup(settings, host_url, client, Path("qrcode"), webhook_url)
+            await setup(settings, client, Path("qrcode"))
 
     asyncio.run(run())
 

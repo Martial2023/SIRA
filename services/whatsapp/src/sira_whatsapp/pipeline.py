@@ -4,7 +4,7 @@ import time
 from collections.abc import Callable
 from typing import Protocol
 
-from sira_whatsapp.brains.base import Brain, BrainError
+from sira_whatsapp.brains.base import Brain, BrainError, BrainSafetyNotice
 from sira_whatsapp.config import Settings
 from sira_whatsapp.contract import BrainRequest, InMessage
 from sira_whatsapp.emergency import detect_emergency
@@ -82,6 +82,8 @@ class Pipeline:
         )
         try:
             response = await self._brain.reply(request)
+        except BrainSafetyNotice:
+            return "safety", emergency_reply("general", self._numbers, app_url)
         except BrainError:
             return "fallback", fallback_reply(self._numbers)
         except Exception as exc:  # un bogue ne doit jamais laisser la personne sans réponse

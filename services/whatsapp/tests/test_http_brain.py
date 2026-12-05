@@ -87,3 +87,19 @@ async def test_timeout_is_20_seconds():
 
     await make_brain(handler).reply(REQ)
     assert seen["timeout"]["read"] == 20.0 and seen["timeout"]["connect"] == 20.0
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"conversation_id": "c", "messages": [{"type": "safety_notice", "content": ""}]},
+        {"conversation_id": "c", "messages": [{"type": "safety_notice", "content": "!"}] + [{"type": "text", "content": "x"}] * 5},
+        {"conversation_id": "c", "messages": [{"type": "safety_notice", "content": "!"}, {"type": "cards", "content": "invalide"}]},
+        {"messages": [{"type": "safety_notice"}]},
+    ],
+)
+async def test_safety_notice_survives_invalid_reply(payload):
+    from sira_whatsapp.brains.base import BrainSafetyNotice
+
+    with pytest.raises(BrainSafetyNotice):
+        await make_brain(lambda req: httpx.Response(200, json=payload)).reply(REQ)

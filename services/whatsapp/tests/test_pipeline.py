@@ -233,3 +233,39 @@ async def test_unexpected_brain_crash_gets_fallback():
     p, _, sender, _ = make(brain=CrashingBrain())
     assert (await p.handle(msg("question"))) == fallback_reply(NUMBERS)
     assert len(sender.sent) == 1
+
+
+class SafetyRaisingBrain:
+    async def reply(self, req):
+        from sira_whatsapp.brains.base import BrainSafetyNotice
+
+        raise BrainSafetyNotice("réponse invalide avec safety_notice")
+
+
+async def test_safety_notice_in_invalid_reply_gives_emergency():
+    p, *_ = make(brain=SafetyRaisingBrain())
+    assert (await p.handle(msg("question"))) == emergency_reply("general", NUMBERS, "https://app.test")
+
+
+async def test_real_http_clients_do_not_log_urls(caplog):
+    import httpx
+    from pydantic import SecretStr
+
+    from sira_whatsapp.brains.http import HttpBrain
+    from sira_whatsapp.evolution import EvolutionClient
+    from sira_whatsapp.logs import configure_logging
+
+    configure_logging()
+    caplog.set_level(logging.INFO)
+
+    def handler(req):
+        if "brain" in str(req.url):
+            return httpx.Response(200, json={"conversation_id": "c", "messages": [{"type": "text", "content": "ok"}]})
+        return httpx.Response(201, json={})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    brain = HttpBrain("http://brain.test/v1?token=SECRETTOKEN", None, client)
+    sender = EvolutionClient("http://evolution.test", SecretStr("k"), "sira", client)
+    p = Pipeline(SETTINGS, brain, sender, clock=Clock())
+    assert await p.handle(msg("question"))
+    assert "SECRETTOKEN" not in caplog.text and "evolution.test" not in caplog.text and "HTTP Request" not in caplog.text

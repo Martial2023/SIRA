@@ -55,6 +55,12 @@ export const styles = {
    */
   badge:
     'inline-flex items-center gap-1.5 rounded-full border border-[#E6DFD3] px-3.5 py-1.5 text-[0.8125rem] sm:text-sm leading-tight font-semibold',
+  /**
+   * Badge éditorial numéroté des sections de la vitrine (01, 02…) : 14 px gras, contraste renforcé
+   * (texte #25232B ou violet sur teinte claire), toujours plus petit que le titre qu'il annonce.
+   */
+  badgeSection:
+    'inline-flex items-center gap-1.5 rounded-full border border-[rgba(37,35,43,0.12)] px-4 py-1.5 text-sm font-bold leading-tight',
   buttonPrimary:
     'bg-[#673AB7] text-white hover:bg-[#56309A] rounded-xl font-semibold border border-[#56309A] shadow-[0_2px_0_#3F2373] transition-colors',
   buttonSecondary:

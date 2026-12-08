@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence, useMotionValueEvent, useScroll, type Variants } from 'motion/react';
+import { motion, AnimatePresence, useMotionValueEvent, useReducedMotion, useScroll, type Variants } from 'motion/react';
 import {
   ArrowRight,
   BookOpen,
@@ -11,6 +11,11 @@ import {
   Droplets,
   HandHeart,
   HeartHandshake,
+  HeartPulse,
+  Microscope,
+  Megaphone,
+  Sparkles,
+  Sprout,
   Lightbulb,
   Menu,
   MessageCircle,
@@ -18,11 +23,12 @@ import {
   ShieldCheck,
   Smartphone,
   Stethoscope,
-  Users,
   X,
 } from 'lucide-react';
 import { SpaceId, PwaTabId, StudioRoleId } from '../types/care4all';
-import { LEARN_CATEGORIES, SIMULATED_ACTIVITIES, VITRINE_FAQ } from '../data/mockData';
+import { campagnesApi } from '../api/campagnes';
+import { CampagneResume } from '../api/studio/contrats';
+import { VITRINE_FAQ } from '../data/mockData';
 import { SiraPortrait } from './SiraPortrait';
 import { EditorialIllustration } from './EditorialIllustrations';
 import { Care4AllBrand } from './brand/Care4AllBrand';
@@ -70,6 +76,38 @@ const SIRA_FUNCTIONS = [
   },
 ];
 
+/** 03 — Thèmes de santé (présentation des contenus prévus, sans capsule présentée comme publiée). */
+const THEMES_SANTE = [
+  { icon: Sprout, titre: 'Puberté & croissance', texte: 'Comprendre les changements du corps, sans gêne ni culpabilité.', fond: theme.palette.tintYellow, couleur: theme.palette.ink },
+  { icon: HeartPulse, titre: 'Santé sexuelle & reproductive', texte: 'Des informations claires sur la contraception, le consentement et les choix éclairés.', fond: theme.palette.tintTurquoise, couleur: theme.palette.ink },
+  { icon: Microscope, titre: 'IST & dépistage VIH', texte: 'Connaître les risques, se protéger et savoir où se faire dépister.', fond: theme.palette.tintViolet, couleur: theme.palette.primary },
+  { icon: Sparkles, titre: 'Autres contenus prévus', texte: 'De nouveaux thèmes viendront enrichir les conseils de santé.', fond: theme.palette.tintRose, couleur: theme.palette.ink, prevus: ['Santé mentale', 'Don de sang', 'Prévention des VBG'] },
+];
+
+/** 04 — Catégories d'initiatives (présentation des fonctionnalités tant qu'aucune campagne n'est publiée). */
+const CATEGORIES_CAMPAGNES = [
+  { icon: Microscope, titre: 'Dépistage', texte: 'Repérer les dépistages proposés près de chez soi, avec leurs dates et conditions d’accès.', fond: theme.palette.tintTurquoise, couleur: theme.palette.ink },
+  { icon: Megaphone, titre: 'Sensibilisation', texte: 'Participer à des séances d’information et des Lives éducatifs animés par des acteurs vérifiés.', fond: theme.palette.tintYellow, couleur: theme.palette.ink },
+  { icon: Droplets, titre: 'Don de sang', texte: 'Trouver une collecte, vérifier les critères pour donner et réserver un créneau.', fond: theme.palette.tintRose, couleur: theme.palette.rose },
+  { icon: Stethoscope, titre: 'Consultations gratuites ou à tarif réduit', texte: 'Identifier les consultations solidaires organisées par des structures sanitaires.', fond: theme.palette.tintViolet, couleur: theme.palette.primary },
+];
+
+/** Catégories d'acteurs de l'écosystème (aucune organisation citée tant qu'aucun partenariat n'est conclu). */
+const ACTEURS = [
+  { icon: HeartHandshake, titre: 'ONG & Associations', texte: 'Campagnes et mobilisation', fond: theme.palette.tintViolet },
+  { icon: Stethoscope, titre: 'Experts de santé', texte: 'Expertise et contenus fiables', fond: theme.palette.tintTurquoise },
+  { icon: Building2, titre: 'Structures sanitaires', texte: 'Services et soins de proximité', fond: theme.palette.tintOrange },
+];
+
+/** Badge éditorial numéroté (01, 02…) : petit, lisible, jamais un titre. */
+const SectionBadge: React.FC<{ numero: string; fond: string; couleur?: string; children: React.ReactNode }> = ({ numero, fond, couleur = theme.palette.ink, children }) => (
+  <span className={theme.styles.badgeSection} style={{ backgroundColor: fond, color: couleur }}>
+    <span className="font-extrabold tabular-nums">{numero}</span>
+    <span aria-hidden="true" className="opacity-60">•</span>
+    <span>{children}</span>
+  </span>
+);
+
 const { ease, base } = motionTokens;
 
 const heroContainer: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.14, delayChildren: 0.05 } } };
@@ -103,6 +141,19 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const reduceMotion = useReducedMotion();
+  /** Campagnes publiées (API NestJS). `null` : aucune disponible ou service non connecté. */
+  const [campagnes, setCampagnes] = useState<CampagneResume[] | null>(null);
+  useEffect(() => {
+    let actif = true;
+    campagnesApi
+      .publiees(3)
+      .then((liste) => actif && setCampagnes(liste.filter((c) => c.statut === 'publie')))
+      .catch(() => actif && setCampagnes(null));
+    return () => {
+      actif = false;
+    };
+  }, []);
   const p = theme.palette;
 
   // En-tête : ombre et fond légèrement translucide dès que la page défile
@@ -146,7 +197,13 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
             className="inline-flex items-center rounded-lg"
             aria-label="Care4All — retour en haut de la page"
           >
-            <Care4AllBrand size="md" />
+            <motion.span
+              className="inline-flex origin-left"
+              animate={{ scale: scrolled ? 0.92 : 1 }}
+              transition={{ duration: base, ease }}
+            >
+              <Care4AllBrand size="md" />
+            </motion.span>
           </a>
 
           <nav aria-label="Sections de la page" className="hidden lg:flex items-center gap-1 text-sm font-semibold" style={{ color: p.muted }}>
@@ -164,7 +221,7 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
           <div className="flex items-center gap-2">
             <motion.button
               type="button"
-              onClick={() => onNavigateSpace('studio', { studioRole: 'presentation' })}
+              onClick={() => onNavigateSpace('studio', { studioRole: 'inscription' })}
               className={`hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 text-sm ${theme.styles.buttonSecondary}`}
               {...pressable}
             >
@@ -236,7 +293,7 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
                     <ArrowRight className="w-4 h-4" style={{ color: p.muted }} />
                   </motion.a>
                 ))}
-                <div className="pt-4 pb-1 grid gap-2 sm:grid-cols-2">
+                <div className="pt-4 pb-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -252,7 +309,7 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
                     type="button"
                     onClick={() => {
                       setMobileMenuOpen(false);
-                      onNavigateSpace('studio', { studioRole: 'presentation' });
+                      onNavigateSpace('studio', { studioRole: 'inscription' });
                     }}
                     className={`w-full inline-flex items-center justify-center px-4 py-3 text-sm ${theme.styles.buttonSecondary}`}
                   >
@@ -267,13 +324,13 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
 
       {/* HERO */}
       <section id="top" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-14 lg:pb-20">
-        <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           {/*
             Textes du Hero : apparition orchestrée au chargement (badge → titre mot par mot → sous-titre → boutons).
             Les états de départ sont courts (< 1 s au total) et désactivés par prefers-reduced-motion.
           */}
           <motion.div
-            initial="hidden"
+            initial={reduceMotion ? 'visible' : 'hidden'}
             animate="visible"
             variants={heroContainer}
             className="lg:col-span-7 space-y-5 sm:space-y-6"
@@ -360,13 +417,13 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
 
           {/* Composition éditoriale : illustration + présentation de Sira */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 32, rotate: -1.5 }}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.92, y: 32, rotate: -1.5 }}
             animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
             transition={{ duration: 0.8, ease, delay: 0.1 }}
             className="lg:col-span-5 order-first lg:order-last"
           >
             <div className={`${theme.styles.card} p-4 sm:p-5`} style={{ backgroundColor: p.surface }}>
-              <EditorialIllustration variant="hero" animated />
+              <EditorialIllustration variant="hero" animated={!reduceMotion} />
               <a
                 href="#sira"
                 className="group mt-4 flex items-center gap-3 sm:gap-4 p-3 sm:p-3.5 rounded-xl border transition-colors hover:border-[#673AB7]"
@@ -395,15 +452,13 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
       <section id="mission" className={`py-14 ${theme.styles.editorialDivider}`} style={{ backgroundColor: p.surface }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-2xl mb-10">
-            <span className={theme.styles.badge} style={{ backgroundColor: p.tintOrange, color: p.ink, borderColor: p.border }}>
-              01 • Mission, Problème & Solution
-            </span>
-            <h2 className={`mt-3 text-3xl sm:text-4xl ${theme.styles.sectionTitle}`}>
+            <SectionBadge numero="01" fond={p.tintOrange}>Mission, problème &amp; solution</SectionBadge>
+            <h2 className="mt-3 titre-section">
               Combler le fossé entre l’information fiable et le terrain
             </h2>
           </Reveal>
 
-          <Stagger className="grid md:grid-cols-3 gap-6">
+          <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <StaggerItem className={`${theme.styles.card} p-6`} style={{ backgroundColor: p.tintRose }}>
               <div className="text-xs font-extrabold uppercase tracking-wider" style={{ color: p.ink }}>
                 Le Problème
@@ -432,8 +487,8 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
               </div>
               <h3 className="mt-2 font-display font-bold text-xl">Application + Sira + Studio</h3>
               <p className="mt-2 text-sm leading-relaxed" style={{ color: p.ink }}>
-                Une application web légère, ouverte sans compte pour les ressources libres, Sira pour comprendre et
-                s’orienter, et Care4All Studio pour outiller les acteurs de terrain vérifiés.
+                Une application web légère et gratuite, Sira pour comprendre et s’orienter, et Care4All Studio pour
+                outiller les acteurs de terrain vérifiés.
               </p>
             </StaggerItem>
           </Stagger>
@@ -442,9 +497,9 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
 
       {/* SIRA — L'AGENT IA DE CARE4ALL */}
       <section id="sira" aria-labelledby="sira-titre" className="py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Illustration officielle */}
-          <Reveal className="lg:col-span-5" y={24}>
+          <Reveal className="lg:col-span-5" y={48}>
             <div className="relative mx-auto max-w-[15rem] sm:max-w-[20rem] lg:max-w-none">
               <div
                 aria-hidden="true"
@@ -468,10 +523,8 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
           {/* Présentation éditoriale */}
           <div className="lg:col-span-7 space-y-6">
             <Reveal>
-              <span className={theme.styles.badge} style={{ backgroundColor: p.tintViolet, color: p.primary, borderColor: p.border }}>
-                02 • Sira, l’agent IA de Care4All
-              </span>
-              <h2 id="sira-titre" className={`mt-3 text-3xl sm:text-4xl ${theme.styles.sectionTitle}`}>
+              <SectionBadge numero="02" fond={p.tintViolet} couleur={p.primary}>Sira, l’agent IA de Care4All</SectionBadge>
+              <h2 id="sira-titre" className="mt-3 titre-section">
                 Une alliée claire, bienveillante et encadrée
               </h2>
               <p className="mt-4 text-base leading-relaxed max-w-2xl" style={{ color: p.muted }}>
@@ -481,16 +534,18 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
               </p>
             </Reveal>
 
-            <Stagger className="grid sm:grid-cols-3 gap-4">
+            <Stagger className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {SIRA_FUNCTIONS.map((fn, i) => (
                 <StaggerItem key={fn.title}>
                   <motion.div
                     {...liftable}
-                    className={`${theme.styles.card} h-full p-5 flex flex-col gap-3`}
+                    className={`${theme.styles.card} h-full p-5 flex flex-col gap-3 transition-shadow duration-200 hover:shadow-[0_14px_30px_-14px_rgba(103,58,183,0.35)]`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl" style={{ backgroundColor: fn.tint }}>
-                        <fn.icon className="w-5 h-5" style={{ color: fn.iconColor }} aria-hidden="true" />
+                        <motion.span variants={iconHover} className="inline-flex">
+                          <fn.icon className="w-5 h-5" style={{ color: fn.iconColor }} aria-hidden="true" />
+                        </motion.span>
                       </span>
                       <span className="font-display font-extrabold text-2xl" style={{ color: p.border }} aria-hidden="true">
                         0{i + 1}
@@ -514,17 +569,17 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
                   <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" style={{ color: p.primary }} aria-hidden="true" />
                   <p className="text-sm leading-relaxed" style={{ color: p.ink }}>
                     <strong>Sira est en cours d’intégration.</strong> La conversation n’est pas encore ouverte : en
-                    attendant, les ressources, les campagnes et l’aide sont accessibles dans l’application.
+                    attendant, son espace est accessible dans l’application, avec un compte Care4All.
                   </p>
                 </div>
                 <motion.button
                   type="button"
-                  onClick={() => onNavigateSpace('pwa', { pwaTab: 'accueil' })}
-                  className={`shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm ${theme.styles.buttonPrimary}`}
+                  onClick={() => onNavigateSpace('pwa', { pwaTab: 'sira' })}
+                  className={`group shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm ${theme.styles.buttonPrimary}`}
                   {...pressable}
                 >
-                  Ouvrir Care4All
-                  <ArrowRight className="w-4 h-4" />
+                  Accéder à Sira
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </motion.button>
               </div>
             </Reveal>
@@ -532,7 +587,7 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
         </div>
 
         {/* Application & WhatsApp */}
-        <Stagger className="mt-12 grid md:grid-cols-2 gap-6">
+        <Stagger className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
           <StaggerItem className={`${theme.styles.card} p-6`} style={{ backgroundColor: p.surface }}>
             <div className="flex items-center gap-2.5">
               <div className="p-2.5 rounded-xl" style={{ backgroundColor: p.tintTurquoise, color: p.ink }}>
@@ -541,8 +596,8 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
               <h3 className="font-display font-bold text-xl">Une application pour tous les écrans</h3>
             </div>
             <p className="mt-3 text-sm leading-relaxed" style={{ color: p.muted }}>
-              Accessible immédiatement sur mobile, tablette et ordinateur, sans inscription pour les ressources libres
-              et sans stocker automatiquement vos données sensibles hors ligne.
+              Accessible sur mobile, tablette et ordinateur avec un compte gratuit, sans stocker automatiquement vos
+              données sensibles hors ligne. L’espace Aide & Protection reste ouvert sans compte.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button
@@ -583,250 +638,237 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
         </Stagger>
       </section>
 
-      {/* APPRENDRE */}
-      <section id="apprendre" className={`py-14 ${theme.styles.editorialDivider}`} style={{ backgroundColor: p.surface }}>
+      {/* 03 — SANTÉ & APPRENTISSAGE */}
+      <section id="apprendre" className={`py-14 sm:py-16 ${theme.styles.editorialDivider}`} style={{ backgroundColor: p.surface }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="flex flex-wrap items-end justify-between gap-4 mb-8">
-            <div>
-              <span className={theme.styles.badge} style={{ backgroundColor: p.tintYellow, color: p.ink, borderColor: p.border }}>
-                03 • Apprendre sans tabou
-              </span>
-              <h2 className={`mt-3 text-3xl sm:text-4xl ${theme.styles.sectionTitle}`}>
-                Capsules visuelles courtes, sourcées & audio-prêtes
-              </h2>
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end mb-8 sm:mb-10">
+            <div className="min-w-0 lg:col-span-8">
+              <SectionBadge numero="03" fond={p.tintYellow}>Santé &amp; apprentissage</SectionBadge>
+              <h2 className="mt-3 titre-section">Apprendre et comprendre sa santé, sans tabou.</h2>
+              <p className="mt-3 text-base sm:text-lg leading-relaxed max-w-2xl" style={{ color: p.muted }}>
+                Des contenus accessibles pour mieux connaître son corps, prévenir les risques et faire des choix éclairés.
+              </p>
             </div>
-            <motion.button
-              type="button"
-              onClick={() => onNavigateSpace('pwa', { pwaTab: 'apprendre' })}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm ${theme.styles.buttonPrimary}`}
-              {...pressable}
-            >
-              <BookOpen className="w-4 h-4" />
-              Explorer Apprendre
-            </motion.button>
+            <div className="min-w-0 lg:col-span-4 lg:flex lg:justify-end">
+              <motion.button
+                type="button"
+                onClick={() => onNavigateSpace('pwa', { pwaTab: 'apprendre' })}
+                className={`group inline-flex items-center justify-center gap-2 px-5 py-3 text-sm sm:text-base w-full sm:w-auto ${theme.styles.buttonPrimary}`}
+                {...pressable}
+              >
+                <BookOpen className="w-4 h-4" />
+                Découvrir les conseils
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </motion.button>
+            </div>
           </Reveal>
 
-          <Stagger className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {LEARN_CATEGORIES.map((cat) => {
-              const tintMap = {
-                violet: p.tintViolet,
-                turquoise: p.tintTurquoise,
-                rose: p.tintRose,
-                orange: p.tintOrange,
-                yellow: p.tintYellow,
-              };
-              return (
-                <StaggerItem key={cat.id}>
-                  <motion.button
-                    type="button"
-                    onClick={() => onNavigateSpace('pwa', { pwaTab: 'apprendre' })}
-                    className={`${theme.styles.cardInteractive} w-full h-full p-5 text-left`}
-                    style={{ backgroundColor: tintMap[cat.accent] }}
-                    {...liftable}
-                  >
-                    <span className="flex items-center justify-between text-xs font-bold" style={{ color: p.muted }}>
-                      <span>{cat.duration}</span>
-                      <span>Diapositives →</span>
-                    </span>
-                    <span className="block mt-2 font-display font-bold text-xl">{cat.title}</span>
-                    <span className="block mt-1.5 text-sm" style={{ color: p.ink }}>
-                      {cat.subtitle}
-                    </span>
-                  </motion.button>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* CAMPAGNES • DONS DE SANG • PRÉVENTION VBG */}
-      <section id="campagnes" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div>
-          <Reveal className="flex flex-wrap items-end justify-between gap-4 mb-6">
-            <div>
-              <span className={theme.styles.badge} style={{ backgroundColor: p.tintTurquoise, color: p.ink, borderColor: p.border }}>
-                04 • Campagnes & Activités (aperçu simulé)
-              </span>
-              <h2 className={`mt-3 text-3xl sm:text-4xl ${theme.styles.sectionTitle}`}>
-                Dépistages, sensibilisations & Lives près de chez vous
-              </h2>
-            </div>
-            <motion.button
-              type="button"
-              onClick={() => onNavigateSpace('pwa', { pwaTab: 'activites' })}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm ${theme.styles.buttonSecondary}`}
-              {...pressable}
-            >
-              <Calendar className="w-4 h-4" />
-              Voir le calendrier
-            </motion.button>
-          </Reveal>
-
-          <Stagger className="grid md:grid-cols-3 gap-5">
-            {SIMULATED_ACTIVITIES.slice(0, 3).map((act) => (
-              <StaggerItem key={act.id} className={`${theme.styles.card} p-5 flex flex-col justify-between`}>
-                <div>
-                  <span className={theme.styles.badge} style={{ backgroundColor: p.surfaceAlt, borderColor: p.border }}>
-                    {act.typeLabel} • Démo
-                  </span>
-                  <h3 className="mt-3 font-display font-bold text-lg">{act.title}</h3>
-                  <p className="mt-1 text-xs font-semibold" style={{ color: p.muted }}>
-                    {act.dateLabel} • {act.city}
-                  </p>
-                  <p className="mt-2 text-sm" style={{ color: p.muted }}>
-                    {act.description}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigateSpace('pwa', { pwaTab: 'activites' })}
-                  className="group mt-4 text-sm font-bold inline-flex items-center gap-1 self-start"
-                  style={{ color: p.primary }}
+          <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {THEMES_SANTE.map((t) => (
+              <StaggerItem key={t.titre} className="min-w-0">
+                <motion.article
+                  {...liftable}
+                  className="h-full rounded-2xl border p-5 flex flex-col gap-3"
+                  style={{ backgroundColor: t.fond, borderColor: 'transparent' }}
                 >
-                  Ouvrir la fiche activité <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                </button>
+                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white">
+                    <motion.span variants={iconHover} className="inline-flex">
+                      <t.icon className="w-6 h-6" style={{ color: t.couleur }} aria-hidden="true" />
+                    </motion.span>
+                  </span>
+                  <h3 className="font-display font-bold text-xl leading-tight">{t.titre}</h3>
+                  <p className="text-[0.9375rem] leading-relaxed">{t.texte}</p>
+                  {t.prevus && (
+                    <ul className="mt-auto flex flex-wrap gap-1.5" aria-label="Thèmes prévus">
+                      {t.prevus.map((x) => (
+                        <li key={x} className="text-sm font-semibold px-2.5 py-1 rounded-full bg-white">{x}</li>
+                      ))}
+                    </ul>
+                  )}
+                </motion.article>
               </StaggerItem>
             ))}
           </Stagger>
+          <p className="mt-5 text-sm" style={{ color: p.muted }}>
+            Les fiches sont en cours de préparation et seront relues par des professionnels de santé avant publication.
+          </p>
         </div>
+      </section>
 
-        {/* Dons de sang + Prévention VBG */}
-        <Stagger className="grid lg:grid-cols-2 gap-6">
-          <StaggerItem className={`${theme.styles.card} p-6 grid sm:grid-cols-5 gap-5 items-center`} style={{ backgroundColor: p.tintRose }}>
-            <div className="sm:col-span-2">
-              <EditorialIllustration variant="blood" />
-            </div>
-            <div className="sm:col-span-3 space-y-3">
-              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider" style={{ color: p.ink }}>
-                <Droplets className="w-4 h-4" style={{ color: p.rose }} /> Dons de sang
-              </div>
-              <h3 className="font-display font-bold text-2xl">Mobiliser des donneurs volontaires</h3>
-              <p className="text-sm leading-relaxed">
-                Repérez les collectes officielles, vérifiez les critères d’aptitude et réservez un créneau de passage
-                en toute simplicité.
+      {/* 04 — CAMPAGNES & ACTIVITÉS */}
+      <section id="campagnes" className="py-14 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div>
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end mb-8 sm:mb-10">
+            <div className="min-w-0 lg:col-span-8">
+              <SectionBadge numero="04" fond={p.tintTurquoise}>Campagnes &amp; activités</SectionBadge>
+              <h2 className="mt-3 titre-section">Des initiatives de santé plus proches de vous.</h2>
+              <p className="mt-3 text-base sm:text-lg leading-relaxed max-w-2xl" style={{ color: p.muted }}>
+                Retrouvez les actions de santé organisées par des acteurs vérifiés, près de chez vous, et inscrivez-vous en
+                quelques étapes.
               </p>
-              <button
+            </div>
+            <div className="min-w-0 lg:col-span-4 lg:flex lg:justify-end">
+              <motion.button
                 type="button"
                 onClick={() => onNavigateSpace('pwa', { pwaTab: 'activites' })}
-                className={`px-4 py-2 text-sm ${theme.styles.buttonAccent}`}
+                className={`group inline-flex items-center justify-center gap-2 px-5 py-3 text-sm sm:text-base w-full sm:w-auto ${theme.styles.buttonSecondary}`}
+                {...pressable}
               >
-                Trouver une collecte (démo)
-              </button>
+                <Calendar className="w-4 h-4" />
+                Découvrir les campagnes
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </motion.button>
+            </div>
+          </Reveal>
+
+          {campagnes && campagnes.length > 0 ? (
+            // Campagnes réellement publiées (API NestJS) — affichées seulement si le serveur en renvoie
+            <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {campagnes.map((c) => (
+                <StaggerItem key={c.id} className={`${theme.styles.card} min-w-0 p-5`}>
+                  <h3 className="font-display font-bold text-lg">{c.titre}</h3>
+                  <p className="mt-1 text-sm font-semibold" style={{ color: p.muted }}>
+                    {new Date(c.debut).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} • {c.ville}
+                  </p>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          ) : (
+            // Aucune campagne publiée disponible : présentation des fonctionnalités, sans événement inventé
+            <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {CATEGORIES_CAMPAGNES.map((c) => (
+                <StaggerItem key={c.titre} className="min-w-0">
+                  <motion.article {...liftable} className={`${theme.styles.card} h-full p-5 flex flex-col gap-3`}>
+                    <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl" style={{ backgroundColor: c.fond }}>
+                      <motion.span variants={iconHover} className="inline-flex">
+                        <c.icon className="w-6 h-6" style={{ color: c.couleur }} aria-hidden="true" />
+                      </motion.span>
+                    </span>
+                    <h3 className="font-display font-bold text-xl leading-tight">{c.titre}</h3>
+                    <p className="text-[0.9375rem] leading-relaxed" style={{ color: p.muted }}>{c.texte}</p>
+                  </motion.article>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          )}
+          <p className="mt-5 text-sm" style={{ color: p.muted }}>
+            Les campagnes publiées par les acteurs de Care4All Studio apparaîtront ici après validation par notre équipe.
+          </p>
+        </div>
+
+        {/* Don de sang + Prévention VBG */}
+        <Stagger className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <StaggerItem className={`${theme.styles.card} min-w-0 p-6 grid grid-cols-1 sm:grid-cols-5 gap-5 items-center`} style={{ backgroundColor: p.tintRose }}>
+            <div className="sm:col-span-2 max-w-[16rem] sm:max-w-none">
+              <EditorialIllustration variant="blood" />
+            </div>
+            <div className="min-w-0 sm:col-span-3 space-y-3">
+              <div className="inline-flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wider" style={{ color: p.ink }}>
+                <Droplets className="w-4 h-4" style={{ color: p.rose }} aria-hidden="true" /> Don de sang
+              </div>
+              <h3 className="font-display font-bold text-2xl leading-tight">Mobiliser des donneurs volontaires</h3>
+              <p className="text-[0.9375rem] leading-relaxed">
+                Care4All référencera les collectes organisées par des structures vérifiées, les critères pour donner et
+                la possibilité de s’inscrire à un créneau.
+              </p>
             </div>
           </StaggerItem>
 
-          <StaggerItem className={`${theme.styles.card} p-6 grid sm:grid-cols-5 gap-5 items-center`} style={{ backgroundColor: p.tintViolet }}>
-            <div className="sm:col-span-2">
+          <StaggerItem className={`${theme.styles.card} min-w-0 p-6 grid grid-cols-1 sm:grid-cols-5 gap-5 items-center`} style={{ backgroundColor: p.tintViolet }}>
+            <div className="sm:col-span-2 max-w-[16rem] sm:max-w-none">
               <EditorialIllustration variant="protection" />
             </div>
-            <div className="sm:col-span-3 space-y-3">
-              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider" style={{ color: p.primary }}>
-                <ShieldAlert className="w-4 h-4" /> Prévention VBG & Sextorsion
+            <div className="min-w-0 sm:col-span-3 space-y-3">
+              <div className="inline-flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wider" style={{ color: p.primary }}>
+                <ShieldAlert className="w-4 h-4" aria-hidden="true" /> Prévention VBG &amp; sextorsion
               </div>
-              <h3 className="font-display font-bold text-2xl">Écoute discrète & sortie rapide</h3>
-              <p className="text-sm leading-relaxed">
-                Fiches d’aide face au harcèlement et au chantage intime, contacts officiels vérifiés et bouton Sortie
-                rapide immédiat. Aucun signalement automatique.
+              <h3 className="font-display font-bold text-2xl leading-tight">Écoute discrète &amp; sortie rapide</h3>
+              <p className="text-[0.9375rem] leading-relaxed">
+                Fiches d’aide face au harcèlement et au chantage intime, et bouton de sortie rapide immédiat. Aucun
+                signalement automatique.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigateSpace('pwa', { pwaTab: 'protection' })}
-                className={`px-4 py-2 text-sm ${theme.styles.buttonPrimary}`}
+                className={`px-4 py-2.5 text-sm ${theme.styles.buttonPrimary}`}
               >
-                Accéder à Aide & Protection
+                Accéder à Aide &amp; Protection
               </button>
             </div>
           </StaggerItem>
         </Stagger>
       </section>
 
-      {/* PARTENAIRES & CARE4ALL STUDIO */}
-      <section id="studio" className={`py-14 ${theme.styles.editorialDivider}`} style={{ backgroundColor: p.surface }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          {/* Partenaires (données simulées) */}
-          <Reveal className={`${theme.styles.card} p-6`} style={{ backgroundColor: p.bg }}>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h3 className="font-display font-bold text-lg">Partenaires & écosystème santé</h3>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white border" style={{ borderColor: p.border }}>
-                Exemples simulés — aucune affiliation réelle revendiquée
-              </span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[
-                'ONG Santé Jeunes [Démo]',
-                'Réseau Transfusion [Démo]',
-                'Cliniques Partenaires [Démo]',
-                'Collectif Écoute VBG [Démo]',
-              ].map((partner) => (
-                <div key={partner} className="bg-white border p-3.5 text-center text-xs font-bold rounded-xl" style={{ borderColor: p.border }}>
-                  {partner}
-                </div>
-              ))}
+      {/* PARTENAIRES & ÉCOSYSTÈME + 05 — CARE4ALL STUDIO */}
+      <section id="studio" className={`py-14 sm:py-16 ${theme.styles.editorialDivider}`} style={{ backgroundColor: p.surface }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-14">
+          {/* Partenaires : catégories d'acteurs, sans organisation ni partenariat inventés */}
+          <Reveal className={`${theme.styles.card} p-5 sm:p-7`} style={{ backgroundColor: p.bg }}>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+              <div className="min-w-0 lg:col-span-5">
+                <h3 className="font-display font-extrabold text-2xl leading-tight">Partenaires &amp; écosystème santé</h3>
+                <p className="mt-2 text-[0.9375rem] leading-relaxed" style={{ color: p.muted }}>
+                  Care4All s’ouvre aux acteurs de santé qui souhaitent rejoindre l’écosystème. Les premiers partenaires
+                  seront présentés ici après vérification.
+                </p>
+              </div>
+              <ul className="min-w-0 lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {ACTEURS.map((a) => (
+                  <li key={a.titre} className="flex items-center gap-3 bg-white border rounded-xl px-4 py-3" style={{ borderColor: p.border }}>
+                    <a.icon className="w-5 h-5 shrink-0" style={{ color: p.primary }} aria-hidden="true" />
+                    <span className="font-display font-bold text-[0.9375rem] leading-tight">{a.titre}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </Reveal>
 
-          {/* Care4All Studio */}
-          <div className="grid lg:grid-cols-12 gap-8 items-center">
-            <Reveal className="lg:col-span-6 space-y-4">
-              <span className={theme.styles.badge} style={{ backgroundColor: p.tintTurquoise, color: p.ink, borderColor: p.border }}>
-                05 • Care4All Studio
-              </span>
-              <h2 className={`text-3xl sm:text-4xl ${theme.styles.sectionTitle}`}>
-                L’espace dédié aux ONG, Experts et Structures sanitaires
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed" style={{ color: p.muted }}>
-                Publiez vos campagnes, co-produisez des capsules Apprendre, animez des Lives éducatifs et répondez aux
-                appels à projets transparents. Chaque compte professionnel passe par une vérification humaine des
-                justificatifs.
+          {/* 05 — Care4All Studio */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <Reveal className="min-w-0 lg:col-span-6 space-y-5">
+              <SectionBadge numero="05" fond={p.tintTurquoise}>Care4All Studio</SectionBadge>
+              <h2 className="titre-section">Un espace pour les acteurs qui font avancer la santé.</h2>
+              <p className="text-base sm:text-lg leading-relaxed" style={{ color: p.muted }}>
+                ONG, professionnels de santé et structures sanitaires : présentez vos initiatives, partagez vos expertises
+                et participez à l’écosystème Care4All.
               </p>
 
-              <div className="grid sm:grid-cols-3 gap-3 pt-2">
-                {[
-                  // Aucun accès direct à un espace professionnel : on oriente vers la présentation
-                  // Studio (ONG, Structure) ou vers la candidature (Expert, seul parcours existant).
-                  { icon: HeartHandshake, label: 'ONG & Associations', role: 'presentation' as StudioRoleId },
-                  { icon: Stethoscope, label: 'Experts santé', role: 'inscription-expert' as StudioRoleId },
-                  { icon: Building2, label: 'Structures sanitaires', role: 'presentation' as StudioRoleId },
-                ].map((item) => (
-                  <motion.button
-                    key={item.label}
-                    type="button"
-                    onClick={() => onNavigateSpace('studio', { studioRole: item.role })}
-                    className={`${theme.styles.cardInteractive} p-4 text-left`}
-                    {...liftable}
-                  >
-                    <item.icon className="w-5 h-5" style={{ color: p.primary }} />
-                    <span className="block mt-2 font-display font-bold text-sm">{item.label}</span>
-                    <span className="block mt-0.5 text-xs" style={{ color: p.muted }}>
-                      Découvrir →
-                    </span>
-                  </motion.button>
+              <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {ACTEURS.map((a) => (
+                  <li key={a.titre} className="min-w-0">
+                    <motion.button
+                      type="button"
+                      onClick={() => onNavigateSpace('studio', { studioRole: 'presentation' })}
+                      className={`${theme.styles.cardInteractive} w-full h-full p-4 text-left flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2`}
+                      {...liftable}
+                    >
+                      <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl shrink-0" style={{ backgroundColor: a.fond }}>
+                        <motion.span variants={iconHover} className="inline-flex">
+                          <a.icon className="w-5 h-5" style={{ color: p.primary }} aria-hidden="true" />
+                        </motion.span>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display font-bold text-[0.9375rem] leading-tight">{a.titre}</span>
+                        <span className="block mt-0.5 text-sm" style={{ color: p.muted }}>{a.texte}</span>
+                      </span>
+                      <ArrowRight className="w-4 h-4 shrink-0 sm:hidden" style={{ color: p.primary }} aria-hidden="true" />
+                    </motion.button>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
-              <div className="flex flex-wrap gap-3 pt-2">
-                <motion.button
-                  type="button"
-                  onClick={() => onNavigateSpace('studio', { studioRole: 'presentation' })}
-                  className={`inline-flex items-center gap-2 px-5 py-3 text-sm ${theme.styles.buttonPrimary}`}
-                  {...pressable}
-                >
-                  Découvrir Care4All Studio
-                </motion.button>
-                <motion.button
-                  type="button"
-                  onClick={() => onNavigateSpace('studio', { studioRole: 'inscription-expert' })}
-                  className={`inline-flex items-center gap-2 px-5 py-3 text-sm ${theme.styles.buttonSecondary}`}
-                  {...pressable}
-                >
-                  <Users className="w-4 h-4" />
-                  Candidature Expert
-                </motion.button>
-              </div>
+              <motion.button
+                type="button"
+                onClick={() => onNavigateSpace('studio', { studioRole: 'presentation' })}
+                className={`group inline-flex items-center justify-center gap-2 px-5 py-3 text-sm sm:text-base w-full sm:w-auto ${theme.styles.buttonPrimary}`}
+                {...pressable}
+              >
+                Découvrir Care4All Studio
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </motion.button>
             </Reveal>
 
-            <Reveal className="lg:col-span-6" delay={0.1}>
+            <Reveal className="min-w-0 lg:col-span-6" delay={0.1}>
               <div className={`${theme.styles.card} p-6`} style={{ backgroundColor: p.tintYellow }}>
                 <EditorialIllustration variant="studio" />
               </div>
@@ -838,20 +880,18 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
       {/* FAQ */}
       <section id="faq" className="py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center mb-10">
-          <span className={theme.styles.badge} style={{ backgroundColor: p.tintViolet, color: p.primary, borderColor: p.border }}>
-            06 • Questions fréquentes
-          </span>
-          <h2 className={`mt-3 text-3xl sm:text-4xl ${theme.styles.sectionTitle}`}>
+          <SectionBadge numero="06" fond={p.tintViolet} couleur={p.primary}>Questions fréquentes</SectionBadge>
+          <h2 className="mt-3 titre-section">
             Transparence, sécurité & fonctionnement
           </h2>
         </Reveal>
 
-        <div className="space-y-3">
+        <Stagger className="space-y-3">
           {VITRINE_FAQ.map((item, idx) => {
             const isOpen = openFaq === idx;
             const panelId = `faq-reponse-${idx}`;
             return (
-              <div key={item.q} className={`${theme.styles.card} overflow-hidden`}>
+              <StaggerItem key={item.q} className={`${theme.styles.card} overflow-hidden`}>
                 <button
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
@@ -860,10 +900,13 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
                   className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-display font-bold text-base"
                 >
                   <span>{item.q}</span>
-                  <ChevronDown
-                    className={`w-5 h-5 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                    style={{ color: p.primary }}
-                  />
+                  <motion.span
+                    className="inline-flex shrink-0 items-center justify-center w-8 h-8 rounded-full"
+                    animate={{ rotate: isOpen ? 180 : 0, backgroundColor: isOpen ? p.tintViolet : 'rgba(242,236,250,0)' }}
+                    transition={{ duration: base, ease }}
+                  >
+                    <ChevronDown className="w-5 h-5" style={{ color: p.primary }} />
+                  </motion.span>
                 </button>
                 <AnimatePresence initial={false}>
                   {isOpen && (
@@ -875,21 +918,27 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
                       transition={{ duration: base, ease }}
                       className="overflow-hidden"
                     >
-                      <div className="px-5 pb-4 text-sm leading-relaxed" style={{ color: p.muted }}>
+                      <motion.div
+                        initial={{ y: -8 }}
+                        animate={{ y: 0 }}
+                        transition={{ duration: base, ease }}
+                        className="px-5 pb-4 text-sm leading-relaxed"
+                        style={{ color: p.muted }}
+                      >
                         {item.a}
-                      </div>
+                      </motion.div>
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </Stagger>
       </section>
 
       {/* PIED DE PAGE (aucun lien vers l'administration) */}
       <footer className="py-12" style={{ backgroundColor: p.ink, color: '#FFFFFF' }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
           <div className="sm:col-span-2 space-y-4">
             <Care4AllBrand size="lg" tone="dark" />
             <p className="text-sm text-white/75 max-w-md leading-relaxed">

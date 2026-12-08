@@ -1,12 +1,12 @@
 import React from 'react';
-import { motion, type HTMLMotionProps, type Variants } from 'motion/react';
+import { motion, useReducedMotion, type HTMLMotionProps, type Variants } from 'motion/react';
 import { motionTokens } from '../../theme/theme';
 
 /**
  * Primitives d'animation Care4All (rapport §17.6).
  * - Uniquement transform + opacity (aucune propriété qui provoque un recalcul de mise en page).
- * - `prefers-reduced-motion` : géré globalement par <MotionConfig reducedMotion="user"> (App.tsx),
- *   qui supprime les déplacements et ne conserve que les fondus.
+ * - `prefers-reduced-motion` : aucun état de départ (contenu affiché directement) ; en complément,
+ *   <MotionConfig reducedMotion="user"> (App.tsx) supprime les déplacements restants.
  * - Révélations déclenchées une seule fois, dès que 10 % du bloc entre dans la fenêtre.
  */
 
@@ -21,9 +21,11 @@ interface RevealProps extends HTMLMotionProps<'div'> {
 }
 
 /** Apparition d'un bloc à l'entrée dans la fenêtre. */
-export const Reveal: React.FC<RevealProps> = ({ delay = 0, y = 32, children, ...rest }) => (
+export const Reveal: React.FC<RevealProps> = ({ delay = 0, y = 32, children, ...rest }) => {
+  const reduce = useReducedMotion();
+  return (
   <motion.div
-    initial={{ opacity: 0, y }}
+    initial={reduce ? false : { opacity: 0, y }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={VIEWPORT}
     transition={{ duration: REVEAL_DURATION, ease, delay }}
@@ -31,7 +33,8 @@ export const Reveal: React.FC<RevealProps> = ({ delay = 0, y = 32, children, ...
   >
     {children}
   </motion.div>
-);
+  );
+};
 
 const staggerParent: Variants = {
   hidden: {},
@@ -44,11 +47,14 @@ export const staggerItem: Variants = {
 };
 
 /** Conteneur dont les enfants `StaggerItem` apparaissent en cascade. */
-export const Stagger: React.FC<HTMLMotionProps<'div'>> = ({ children, ...rest }) => (
-  <motion.div variants={staggerParent} initial="hidden" whileInView="visible" viewport={VIEWPORT} {...rest}>
-    {children}
-  </motion.div>
-);
+export const Stagger: React.FC<HTMLMotionProps<'div'>> = ({ children, ...rest }) => {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div variants={staggerParent} initial={reduce ? 'visible' : 'hidden'} whileInView="visible" viewport={VIEWPORT} {...rest}>
+      {children}
+    </motion.div>
+  );
+};
 
 export const StaggerItem: React.FC<HTMLMotionProps<'div'>> = ({ children, ...rest }) => (
   <motion.div variants={staggerItem} {...rest}>

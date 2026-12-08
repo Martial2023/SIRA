@@ -1,0 +1,41 @@
+import { ServiceNonConnecteError } from '../lib/auth';
+
+/**
+ * Client HTTP vers l'API NestJS.
+ *
+ * L'URL de base vient de `VITE_API_URL` (ex. `http://localhost:3000/api/v1`). Tant qu'elle n'est pas définie,
+ * chaque appel échoue avec `ServiceNonConnecteError` : aucune réponse n'est inventée.
+ * L'authentification utilisera des cookies HTTP-only posés par NestJS (`credentials: 'include'`).
+ */
+export const API_URL: string | undefined = import.meta.env.VITE_API_URL || undefined;
+
+export class ApiError extends Error {
+  constructor(public readonly status: number, message: string, public readonly details?: unknown) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+export async function apiFetch<T>(chemin: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+  if (!API_URL) {
+    // Délai court pour que les états de chargement restent perceptibles et cohérents avec un vrai appel.
+    await new Promise((r) => setTimeout(r, 500));
+    throw new ServiceNonConnecteError('Care4All (API NestJS)');
+  }
+  const { json, headers, ...rest } = init;
+  const res = await fetch(`${API_URL}${chemin}`, {
+    credentials: 'include',
+    ...rest,
+    headers: {
+      Accept: 'application/json',
+      ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...headers,
+    },
+    body: json !== undefined ? JSON.stringify(json) : rest.body,
+  });
+  if (!res.ok) {
+    const details = await res.json().catch(() => undefined);
+    throw new ApiError(res.status, (details as { message?: string } | undefined)?.message ?? res.statusText, details);
+  }
+  return (res.status === 204 ? undefined : await res.json()) as T;
+}

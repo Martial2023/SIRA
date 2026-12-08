@@ -41,3 +41,13 @@ def test_invalid_brain_url_refused(bad):
 
 def test_valid_brain_url_kept():
     assert Settings(_env_file=None, sira_brain_url="https://brain.test/v1/chat").sira_brain_url == "https://brain.test/v1/chat"
+
+
+def test_brain_format_and_timeout_defaults():
+    s = Settings(_env_file=None)
+    assert s.sira_brain_format == "sira-v1" and s.sira_brain_timeout == 20.0
+
+
+def test_brain_format_validated():
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, sira_brain_format="autre")

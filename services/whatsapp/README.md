@@ -72,35 +72,37 @@ Les ports ne sont ouverts que sur `127.0.0.1`. Si le port 8000 ou 8080 est déj�
 
 ## Passer au service d'intelligence
 
-1. Dans `.env`, renseignez `SIRA_BRAIN_URL` avec l'URL complète de l'endpoint. Ajoutez `SIRA_BRAIN_API_KEY` si le service en demande une.
-   - Pour un service lancé sur le Mac, hors Docker, utilisez `http://host.docker.internal:<port>/...`.
-   - Pour un service hors du réseau local, utilisez une adresse HTTPS.
+L'API Sira de l'équipe IA est documentée sur <https://hjuste-dev--sira-api.us-east.modal.run/docs>.
+
+1. Dans `.env`, renseignez :
+   - `SIRA_BRAIN_URL=https://hjuste-dev--sira-api.us-east.modal.run/v1/chat` ;
+   - `SIRA_BRAIN_API_KEY`, avec la clé fournie par l'équipe IA. Elle est envoyée dans l'en-tête `X-API-Key`.
 2. Relancez seulement notre service :
 
    ```bash
    docker compose up -d whatsapp
    ```
 
-Le format d'échange est décrit au §4 du document de conception. Il reprend le §10.3 du rapport d'architecture.
+   Dans le terminal, `uv run python -m sira_whatsapp.cli` utilise aussi l'API dès que `SIRA_BRAIN_URL` est renseignée.
 
-**Requête envoyée au service**
-
-```json
-{"channel": "whatsapp", "channel_user_ref": "<HMAC anonyme>", "locale": "fr",
- "message": {"type": "text", "content": "..."}, "conversation_id": "<valeur renvoyée par la réponse précédente, ou null>"}
-```
-
-**Réponse attendue**
+**Ce qui est envoyé à l'API** (`POST /v1/chat`)
 
 ```json
-{"conversation_id": "...", "messages": [{"type": "text|cards|action_proposal|safety_notice", "content": "...", "sources": []}]}
+{"message": "...", "session_id": "<valeur renvoyée par la réponse précédente, ou null>",
+ "user_id": "<référence anonyme HMAC>", "channel": "whatsapp", "country": "BJ", "response_mode": "text"}
 ```
 
-**Comportement du service**
+Le numéro de téléphone n'est jamais envoyé. Le texte du message peut toutefois contenir des données de santé.
 
-- Les urgences sont toujours détectées **avant** l'appel au service d'intelligence.
-- Un élément `safety_notice` remplace toute la réponse par le message d'urgence fixe.
-- Si le service est en panne ou trop lent (plus de 20 s), ou si sa réponse est invalide, la personne reçoit un message de secours.
+**Comment la réponse est affichée**
+
+- `reply` devient le texte du message.
+- `referrals` devient au plus 3 fiches. Seuls les liens internes (`/app/...`) sont gardés. Les téléphones ne sont pas affichés.
+- Si `emergency` vaut `true`, toute la réponse est remplacée par notre message d'urgence fixe, avec les numéros du Bénin.
+- Les urgences sont aussi détectées **avant** l'appel à l'API.
+- Si l'API est en panne, refuse la clé, met plus de `SIRA_BRAIN_TIMEOUT` secondes à répondre ou renvoie une réponse invalide, la personne reçoit le message de secours.
+
+`SIRA_BRAIN_FORMAT=care4all-10.3` permet d'utiliser à la place le format du §10.3 du rapport d'architecture, décrit au §4 du document de conception.
 
 ## Liens vers l'app
 

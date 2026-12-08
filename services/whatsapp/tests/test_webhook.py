@@ -70,9 +70,16 @@ def test_mechanical_brain_by_default():
     assert isinstance(app.state.brain, MechanicalBrain)
 
 
-def test_http_brain_when_url_set():
+def test_sira_api_brain_when_url_set():
+    from sira_whatsapp.brains.sira_api import SiraApiBrain
+
     app = create_app(make_settings(sira_brain_url="http://brain.test/v1/chat"), sender=FakeSender())
-    assert isinstance(app.state.brain, HttpBrain)
+    assert isinstance(app.state.brain, SiraApiBrain)
+
+
+def test_http_brain_with_contract_format():
+    settings = make_settings(sira_brain_url="http://brain.test/v1/chat", sira_brain_format="care4all-10.3")
+    assert isinstance(create_app(settings, sender=FakeSender()).state.brain, HttpBrain)
 
 
 def test_missing_secrets_refuse_to_start():

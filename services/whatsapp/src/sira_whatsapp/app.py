@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 
 from sira_whatsapp.brains.base import Brain
 from sira_whatsapp.brains.http import HttpBrain
+from sira_whatsapp.brains.sira_api import SiraApiBrain
 from sira_whatsapp.brains.mechanical import MechanicalBrain
 from sira_whatsapp.catalog import Catalog
 from sira_whatsapp.config import Settings
@@ -30,8 +31,10 @@ def today_in_benin():
 
 
 def build_brain(settings: Settings, client: httpx.AsyncClient) -> Brain:
+    if settings.sira_brain_url and settings.sira_brain_format == "care4all-10.3":
+        return HttpBrain(settings.sira_brain_url, settings.sira_brain_api_key, client, settings.sira_brain_timeout)
     if settings.sira_brain_url:
-        return HttpBrain(settings.sira_brain_url, settings.sira_brain_api_key, client)
+        return SiraApiBrain(settings.sira_brain_url, settings.sira_brain_api_key, client, settings.sira_brain_timeout)
     return MechanicalBrain(Catalog.load(), today_in_benin)
 
 

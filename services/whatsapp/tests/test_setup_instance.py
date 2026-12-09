@@ -84,3 +84,29 @@ def test_host_url_read_from_env_file(tmp_path):
     env.write_text("EVOLUTION_HOST_URL=http://localhost:9090\n")
     assert Settings(_env_file=env).evolution_host_url == "http://localhost:9090"
     assert Settings(_env_file=None).evolution_host_url == "http://localhost:8080"
+
+
+def test_main_reads_given_env_file(tmp_path, monkeypatch):
+    import sira_whatsapp.setup_instance as mod
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text("EVOLUTION_API_KEY=locale\nWEBHOOK_SECRET=locale\n")
+    (tmp_path / ".env.railway").write_text(
+        "EVOLUTION_API_KEY=railway\nWEBHOOK_SECRET=railway\nEVOLUTION_HOST_URL=https://evo.example\n")
+    seen = {}
+
+    async def fake_setup(settings, client, qr_dir):
+        seen["settings"] = settings
+
+    monkeypatch.setattr(mod, "setup", fake_setup)
+    mod.main(["--env-file", ".env.railway"])
+    assert seen["settings"].evolution_api_key.get_secret_value() == "railway"
+    assert seen["settings"].evolution_host_url == "https://evo.example"
+
+
+def test_main_missing_env_file_stops(tmp_path, monkeypatch):
+    import sira_whatsapp.setup_instance as mod
+
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit):
+        mod.main(["--env-file", "absent.env"])

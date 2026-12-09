@@ -1,9 +1,11 @@
 """Crée l'instance Evolution, configure le webhook et enregistre le QR code à scanner.
 
 Usage (depuis services/whatsapp, Evolution lancé) : `uv run python -m sira_whatsapp.setup_instance`
+Pour une autre installation (Railway) : `uv run python -m sira_whatsapp.setup_instance --env-file .env.railway`
 N'affiche jamais de clé ni de secret.
 """
 
+import argparse
 import asyncio
 import base64
 import sys
@@ -63,10 +65,15 @@ async def setup(settings: Settings, client: httpx.AsyncClient, qr_dir: Path) -> 
     return path
 
 
-def main() -> None:
-    settings = Settings()
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Configure l'instance Evolution et récupère le QR code.")
+    parser.add_argument("--env-file", default=".env", help="fichier de configuration à lire (défaut : .env)")
+    env_file = Path(parser.parse_args(argv).env_file)
+    if not env_file.is_file():
+        sys.exit(f"Fichier introuvable : {env_file}")
+    settings = Settings(_env_file=env_file)
     if not settings.evolution_api_key.get_secret_value() or not settings.webhook_secret.get_secret_value():
-        sys.exit("EVOLUTION_API_KEY et WEBHOOK_SECRET doivent être renseignés dans .env.")
+        sys.exit(f"EVOLUTION_API_KEY et WEBHOOK_SECRET doivent être renseignés dans {env_file}.")
 
     async def run() -> None:
         async with httpx.AsyncClient(timeout=30) as client:

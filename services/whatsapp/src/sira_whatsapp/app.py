@@ -57,7 +57,8 @@ def create_app(settings: Settings, *, brain: Brain | None = None, sender: Sender
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        log_event("startup", kind="http" if isinstance(brain, HttpBrain) else "mechanical")
+        kind = {HttpBrain: "http", SiraApiBrain: "sira-api"}.get(type(brain), "mechanical")
+        log_event("startup", kind=kind)
         yield
         if tasks:  # laisser finir les réponses en cours avant l'arrêt
             await asyncio.wait(tasks, timeout=_SHUTDOWN_GRACE_SECONDS)

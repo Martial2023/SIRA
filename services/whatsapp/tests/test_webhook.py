@@ -85,3 +85,17 @@ def test_http_brain_with_contract_format():
 def test_missing_secrets_refuse_to_start():
     with pytest.raises(ConfigError):
         create_app(Settings(_env_file=None))
+
+
+@pytest.mark.parametrize("overrides, kind", [
+    ({}, "mechanical"),
+    ({"sira_brain_url": "https://sira.test/v1/chat"}, "sira-api"),
+    ({"sira_brain_url": "https://sira.test/x", "sira_brain_format": "care4all-10.3"}, "http"),
+])
+def test_startup_log_names_the_brain(caplog, overrides, kind):
+    import logging
+
+    caplog.set_level(logging.INFO, logger="sira_whatsapp")
+    with TestClient(create_app(make_settings(**overrides), sender=FakeSender())):
+        pass
+    assert f"event=startup kind={kind}" in caplog.text

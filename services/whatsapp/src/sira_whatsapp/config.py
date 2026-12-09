@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     sira_brain_timeout: float = Field(default=20.0, gt=0, le=60)
     sira_app_url: str | None = None
     emergency_numbers: str = ""
+    # Écoute du serveur. 127.0.0.1 par défaut (invisible du réseau local) ; l'image Docker met BIND_HOST=::
+    # (IPv4 et IPv6, nécessaire sur le réseau privé de Railway). PORT est fourni par Railway.
+    bind_host: str = "127.0.0.1"
+    port: int = Field(default=8000, ge=1, le=65535)
     # Utilisés seulement par setup_instance (lancé depuis le Mac, hors Docker).
     evolution_host_url: str = "http://localhost:8080"
     sira_webhook_url: str = "http://whatsapp:8000/webhooks/evolution"

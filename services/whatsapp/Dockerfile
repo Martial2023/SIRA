@@ -12,6 +12,9 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 RUN uv sync --frozen --no-dev
 
+# Écoute IPv4 et IPv6 dans le conteneur (réseau privé de Railway) ; le port vient de PORT (8000 par défaut).
+ENV BIND_HOST=::
+
 RUN useradd --system --uid 10001 sira
 USER sira
 

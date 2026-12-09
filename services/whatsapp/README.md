@@ -119,7 +119,9 @@ Toutes les commandes se lancent depuis `services/whatsapp`.
 - ⚠️ `docker compose down -v` **efface la session WhatsApp** : il faudrait rescanner le QR code.
 - Sira ne répond que tant que la machine qui fait tourner Docker est allumée et connectée.
 
-Les ports ne sont ouverts que sur `127.0.0.1`. Si le port 8000 ou 8080 est déjà utilisé sur votre Mac, changez `WHATSAPP_PORT` ou `EVOLUTION_PORT` dans `.env`. Si vous changez `EVOLUTION_PORT`, mettez aussi à jour `EVOLUTION_HOST_URL` et utilisez ce port à l'étape 6.
+Mise en ligne permanente : voir [`DEPLOIEMENT-RAILWAY.md`](DEPLOIEMENT-RAILWAY.md).
+
+Le service écoute sur `PORT` (8000 par défaut) et `BIND_HOST` : `127.0.0.1` quand il est lancé directement sur la machine, `::` (IPv4 et IPv6) dans l'image Docker. Les ports ne sont ouverts que sur `127.0.0.1`. Si le port 8000 ou 8080 est déjà utilisé sur votre Mac, changez `WHATSAPP_PORT` ou `EVOLUTION_PORT` dans `.env`. Si vous changez `EVOLUTION_PORT`, mettez aussi à jour `EVOLUTION_HOST_URL` et utilisez ce port à l'étape 6.
 
 **Lien de démo :** `https://wa.me/<NUMERO>?text=Bonjour%20Sira`, avec le numéro au format international et sans `+`. Vous pouvez en faire un QR code avec n'importe quel générateur hors ligne.
 
@@ -208,7 +210,7 @@ Avant toute utilisation réelle :
 - **Connexion non officielle.** Baileys imite WhatsApp Web : le numéro peut être banni. Pour un vrai lancement, passer à l'API officielle de Meta (WhatsApp Cloud API) ; seul `evolution.py` serait à remplacer.
 - **Version figée.** Evolution 2.3.8 est la dernière version gratuite ; les versions 2.4.0 et suivantes demandent une licence.
 - **Notes vocales.** Elles reçoivent pour l'instant un message expliquant que Sira ne lit que le texte. L'API Sira sait les traiter (`/v1/chat/voice`, en fon et en éwé) : branchement à prévoir.
-- **Déploiement.** Possible sur Railway (Evolution, Postgres, Redis et ce service). Points à régler avant : le port fourni par Railway (`PORT`) et l'écoute sur `::` ; les logs d'Evolution, qui contiennent les messages en clair et ne peuvent pas être coupés sur Railway ; un volume pour garder la session WhatsApp.
+- **Déploiement.** Pas à pas dans [`DEPLOIEMENT-RAILWAY.md`](DEPLOIEMENT-RAILWAY.md). Sur Railway, les logs d'Evolution contiennent les messages en clair et ne peuvent pas être coupés : réservé à une démo avec des messages de test.
 - **À valider avant un usage réel :** les numéros d'urgence auprès des services concernés, et les expressions et textes d'urgence par un professionnel de santé.
 - **Petits défauts connus :**
   - une réponse peut dépasser 4 000 caractères quand la présentation s'ajoute ;

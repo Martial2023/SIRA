@@ -1,0 +1,69 @@
+{
+  "_source": "Copie des données de démonstration de l'app web (branche dev, commit 4c381da : src/data/mockData.ts et src/components/pwa/PwaShell.tsx). Toutes fictives. À mettre à jour à la main jusqu'à la mise en service du backend.",
+  "cities": ["Cotonou", "Abomey-Calavi", "Porto-Novo", "Parakou", "Bohicon", "Lokossa"],
+  "activities": [
+    {
+      "id": "act-1",
+      "type_label": "Collecte de sang",
+      "title": "Collecte solidaire « Un don, trois vies »",
+      "organizer": "Association Espoir Santé Cotonou",
+      "city": "Cotonou",
+      "venue": "Place de l’Étoile Rouge — Chapiteau Nord",
+      "date": "2026-12-04",
+      "time_label": "08h30 – 15h30"
+    },
+    {
+      "id": "act-2",
+      "type_label": "Dépistage gratuit",
+      "title": "Dépistage mobile IST / VIH & tension artérielle",
+      "organizer": "Clinique Communautaire Agla",
+      "city": "Abomey-Calavi",
+      "venue": "Campus d’Abomey-Calavi — Esplanade Amphi",
+      "date": "2026-12-07",
+      "time_label": "09h00 – 16h00"
+    },
+    {
+      "id": "act-3",
+      "type_label": "Live éducatif",
+      "title": "Live : Sextorsion & sécurité numérique des jeunes",
+      "organizer": "Dr. Mireille Houngbédji & ONG Bouclier",
+      "city": "En ligne (Audio / Vidéo)",
+      "venue": "Salle Live Care4All + relais communautaire",
+      "date": "2026-12-10",
+      "time_label": "19h00 – 20h15"
+    },
+    {
+      "id": "act-4",
+      "type_label": "Sensibilisation",
+      "title": "Atelier santé menstruelle & puberté au lycée",
+      "organizer": "Collectif Jeunes Filles Parakou",
+      "city": "Parakou",
+      "venue": "Maison des Jeunes — Quartier Banikanni",
+      "date": "2026-12-12",
+      "time_label": "10h00 – 13h00"
+    },
+    {
+      "id": "act-5",
+      "type_label": "Campagne",
+      "title": "Journée Santé Mentale & Écoute de Proximité",
+      "organizer": "Réseau Écoute Porto-Novo",
+      "city": "Porto-Novo",
+      "venue": "Centre Culturel Ouémé",
+      "date": "2026-12-15",
+      "time_label": "14h00 – 18h00"
+    }
+  ],
+  "topics": [
+    {"id": "puberte", "title": "Puberté & croissance", "subtitle": "Comprendre son corps sans tabou ni culpabilité", "keywords": ["puberte", "regles", "menstru", "croissance"]},
+    {"id": "sante-sexuelle", "title": "Santé sexuelle & reproductive", "subtitle": "Informations claires, contraception et choix éclairés", "keywords": ["contracep", "preservatif", "sexualite", "planning familial"]},
+    {"id": "ist-vih", "title": "IST & dépistage VIH", "subtitle": "Dépistage gratuit, prévention et prise en charge précoce", "keywords": ["ist", "vih", "sida", "depistage vih", "hiv"]},
+    {"id": "sante-mentale", "title": "Santé mentale & écoute", "subtitle": "Stress, anxiété, isolement : briser le silence", "keywords": ["stress", "anxi", "depress", "sante mentale", "moral"]},
+    {"id": "don-de-sang", "title": "Don de sang volontaire", "subtitle": "Un geste simple qui sauve des vies au Bénin", "keywords": ["don de sang", "donner mon sang", "donner du sang", "donneur"]},
+    {"id": "vbg-sextorsion", "title": "VBG, harcèlement & sextorsion", "subtitle": "Identifier, se protéger et demander de l’aide discrètement", "keywords": []}
+  ],
+  "directory": [
+    {"name": "Centre Santé Jeunes Akpakpa", "kind": "Structure sanitaire", "category": "structure", "city": "Cotonou"},
+    {"name": "ONG Bouclier Communautaire", "kind": "ONG VBG & Prévention", "category": "ong", "city": "Abomey-Calavi"},
+    {"name": "Dr. Mireille Houngbédji", "kind": "Médecin santé publique", "category": "professionnel", "city": "Porto-Novo"}
+  ]
+}

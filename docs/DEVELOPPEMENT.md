@@ -73,3 +73,14 @@ Le frontend est prêt à le consommer :
 - **Cycle** : brouillon → soumis → approuvé → publié.
 
 À la création du backend, générer le schéma OpenAPI (`@nestjs/swagger`) et aligner ou partager ces types.
+
+## 7. Relais WhatsApp (`services/whatsapp/`)
+
+Service Python séparé du frontend, qui relie WhatsApp à Sira. Il ne dépend ni de Node ni du backend.
+
+- Prérequis : [uv](https://docs.astral.sh/uv/) et Docker Desktop.
+- Tests : `cd services/whatsapp && uv run pytest -q`.
+- Discussion dans le terminal, sans WhatsApp : `uv run python -m sira_whatsapp.cli`.
+- Mise en route sur WhatsApp, variables d'environnement, API Sira et dépannage : `services/whatsapp/README.md`.
+- Secrets dans `services/whatsapp/.env` (ignoré par Git), créé à partir de `.env.example`.
+

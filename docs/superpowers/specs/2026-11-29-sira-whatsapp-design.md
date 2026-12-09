@@ -13,6 +13,8 @@
 
 L'historique de conversation est désormais conservé par Sira, grâce à `conversation_id`.
 
+**Mise à jour du 08/12 :** l'API Sira livrée par l'équipe IA (`POST /v1/chat`) n'utilise pas le format du §10.3. Le service s'y branche par un adaptateur (`brains/sira_api.py`), choisi par défaut ; le format du §4 reste disponible avec `SIRA_BRAIN_FORMAT=care4all-10.3`. Détails dans `services/whatsapp/README.md`.
+
 Les choix marqués **[proposition]** n'ont pas été décidés par l'équipe. Ils sont à corriger si besoin.
 
 ## 1. But

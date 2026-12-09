@@ -255,3 +255,36 @@ Les photographies et le bâtiment du dashboard sont **extraits de la maquette** 
 - **Défaut corrigé** : un appui sur Échap pour fermer la fenêtre des sources fermait aussi le lecteur. La modale marque maintenant la touche comme traitée.
 - **Nettoyage** : `PwaLearnView.tsx` remplacé, archivé dans `D:\Care4All-SAUVEGARDE\archives\2026-12-05-lot-c\`.
 - **Tests** : Vitest 31/31 (recherche, filtres, requêtes, routes). Playwright 173/173 sur la suite complète. Après la retouche d'Explorer sur mobile, les tests des Lots C et A (25/25) ont été relancés.
+
+## Relais WhatsApp — Sira sur WhatsApp (05/12 → 09/12/2026)
+
+Branche `feat/whatsapp`. Service Python (FastAPI) dans `services/whatsapp/`, comme prévu au §8.3 du rapport d'architecture. Mode d'emploi complet : `services/whatsapp/README.md`.
+
+### Livré
+
+- **Canal WhatsApp** par Evolution API 2.3.8 (gratuite, connexion par QR code), avec Postgres et Redis dans `docker-compose.yml`. Ports ouverts sur `127.0.0.1` uniquement.
+- **Échanges en langage naturel**, sans menu numéroté : présentation au premier message, réponses en un seul message, 3 fiches au maximum.
+- **Filtre d'urgence sans IA**, appliqué avant toute réponse ; en cas de doute, il alerte. Réponse fixe avec le 112 (SAMU-Bénin) et le 118 (sapeurs-pompiers), d'après la liste ARCEP v1.1 du 01/06/2026. Message dédié en cas de risque suicidaire.
+- **Réponses mécaniques** sur les données de démonstration de l'app (annuaire, campagnes, thèmes), signalées « exemple fictif ». Liens vers les routes existantes : `/app/annuaire`, `/app/campagnes`, `/app/sante-conseils` et `/app/aide`.
+- **Branchement sur l'API Sira** de l'équipe IA (`POST /v1/chat`, en-tête `X-API-Key`). Une urgence signalée par l'API est remplacée par la réponse d'urgence fixe ; les `referrals` deviennent des fiches. Le format §10.3 reste disponible (`SIRA_BRAIN_FORMAT=care4all-10.3`).
+- **Toujours une réponse** : message de secours en cas de panne, de délai dépassé (20 s par défaut) ou de réponse invalide.
+- **Confidentialité** : le numéro n'est jamais transmis (référence anonyme HMAC) ; nos logs ne contiennent ni texte, ni numéro, ni secret ; les logs d'Evolution, qui contiennent les messages en clair, sont désactivés ; Evolution n'enregistre ni messages ni contacts.
+- **Outils** : discussion dans le terminal (`uv run python -m sira_whatsapp.cli`) et création de l'instance avec son QR code (`uv run python -m sira_whatsapp.setup_instance`).
+
+### Relecture
+
+Relecture complète de la branche par un relecteur indépendant. Corrigé ensuite : des formulations d'urgence non détectées (« il ne respire pas », fièvre de 39 °C ou plus, eau de javel, morsure de serpent, accident…), une alerte de l'IA perdue si le reste de sa réponse était invalide, des adresses écrites dans les logs, et des messages sans réponse (photo à vue unique, localisation, contact).
+
+### Résultats
+
+- pytest 258/258.
+- Test réel sur téléphone le 09/12/2026, avec les réponses mécaniques : fonctionne.
+
+### Points à valider en équipe
+
+- **Clé d'accès** de l'API Sira pour ce service.
+- **Format d'échange** : l'API Sira ne suit pas le §10.3 du rapport d'architecture. Mettre à jour le rapport, ou aligner l'API.
+- **Canal officiel** : l'API Sira contient aussi un webhook pour l'API officielle de Meta, non utilisé pour l'instant. À choisir pour un vrai lancement (pas de risque de bannissement, mais vérification de l'entreprise par Meta).
+- **Déploiement** (Railway envisagé) et **notes vocales** : voir les limites dans le README.
+- **Relecture par un professionnel de santé** des expressions et textes d'urgence ; confirmation des numéros d'urgence.
+

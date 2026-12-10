@@ -22,12 +22,12 @@ export default defineConfig({
   projects: [
     {
       name: 'publique',
-      testIgnore: /(stabilisation|espace|pwa-lot-a|pwa-lot-b|pwa-lot-c)\.spec\.ts/,
+      testIgnore: /(stabilisation|espace|pwa-lot-a|pwa-lot-b|pwa-lot-c|apercu-profils)\.spec\.ts/,
       use: { baseURL: 'http://localhost:4173' },
     },
     {
       name: 'apercu',
-      testMatch: /(stabilisation|espace|pwa-lot-a|pwa-lot-b|pwa-lot-c)\.spec\.ts/,
+      testMatch: /(stabilisation|espace|pwa-lot-a|pwa-lot-b|pwa-lot-c|apercu-profils)\.spec\.ts/,
       use: { baseURL: 'http://localhost:4174' },
     },
   ],

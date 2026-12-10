@@ -45,14 +45,29 @@ test.describe('Vitrine — sections 03, 04, partenaires et 05', () => {
       await expect(page.locator('#campagnes').getByRole('heading', { name: cat, exact: true })).toBeAttached();
     }
 
-    await page.getByRole('button', { name: /Découvrir les conseils/ }).click();
-    await expect(page).toHaveURL(/\/app\/(onboarding|connexion)\?suite=%2Fapp%2Fsante-conseils/);
-    await page.goto('/');
-    await page.getByRole('button', { name: /Découvrir les campagnes/ }).click();
-    await expect(page).toHaveURL(/\/app\/(onboarding|connexion)\?suite=%2Fapp%2Fcampagnes/);
-    await page.goto('/');
+    // Finition : les grands boutons des sections 03 et 04 sont retirés ; celui de la section 05 reste
+    await expect(page.locator('#apprendre').getByRole('button', { name: /Découvrir les conseils/ })).toHaveCount(0);
+    await expect(page.locator('#campagnes').getByRole('button', { name: /Découvrir les campagnes/ })).toHaveCount(0);
     await page.locator('#studio').getByRole('button', { name: /Découvrir Care4All Studio/ }).click();
     await expect(page).toHaveURL('/studio');
+  });
+
+  test('05 : visuel des acteurs de santé chargé, cadre sans recadrage gênant', async ({ page }) => {
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const visuel = page.locator('#studio figure img');
+      await visuel.scrollIntoViewIfNeeded();
+      await expect(visuel).toHaveAttribute('alt', /ONG.*médecin.*structure sanitaire/);
+      const m = await visuel.evaluate(async (img: HTMLImageElement) => {
+        await img.decode();
+        const r = img.getBoundingClientRect();
+        return { naturelle: img.naturalWidth / img.naturalHeight, cadre: r.width / r.height, largeur: r.width };
+      });
+      // Le cadre suit les proportions de la photo : aucun personnage n'est rogné
+      expect(Math.abs(m.naturelle - m.cadre), `ratio à ${width}px`).toBeLessThan(0.03);
+      expect(m.largeur).toBeLessThanOrEqual(width);
+    }
   });
 
   test('aucun contenu fictif présenté comme réel', async ({ page }) => {

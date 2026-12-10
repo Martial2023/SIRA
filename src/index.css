@@ -118,6 +118,22 @@
     max-width: 100%;
   }
 
+  /*
+   * Ergonomie : tout élément cliquable affiche la main au survol
+   * (Tailwind 4 ne le fait plus par défaut pour les boutons).
+   */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
   /* Zones tactiles d'au moins 44 px (hors cases à cocher et boutons radio natifs) */
   button,
   a,

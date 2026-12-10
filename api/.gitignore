@@ -1,0 +1,9 @@
+node_modules/
+dist/
+# Secrets locaux : jamais versionnés
+.env
+.env.test
+.env.*.local
+# Identifiants des comptes de test générés par le seed (local uniquement)
+COMPTES-TEST.local.md
+coverage/

@@ -3,7 +3,7 @@ import { ServiceNonConnecteError } from '../lib/auth';
 /**
  * Client HTTP vers l'API NestJS.
  *
- * L'URL de base vient de `VITE_API_URL` (ex. `http://localhost:3000/api/v1`). Tant qu'elle n'est pas définie,
+ * L'URL de base vient de `VITE_API_URL` (en développement intégré : `/api`, relayé par Vite vers NestJS). Tant qu'elle n'est pas définie,
  * chaque appel échoue avec `ServiceNonConnecteError` : aucune réponse n'est inventée.
  * L'authentification utilisera des cookies HTTP-only posés par NestJS (`credentials: 'include'`).
  */
@@ -15,6 +15,9 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 }
+
+/** Émis quand une requête est refusée en 401 : le fournisseur de session relit alors `GET /moi`. */
+export const EVENEMENT_SESSION_PERDUE = 'c4a:session-perdue';
 
 export async function apiFetch<T>(chemin: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
   if (!API_URL) {
@@ -35,6 +38,10 @@ export async function apiFetch<T>(chemin: string, init: RequestInit & { json?: u
   });
   if (!res.ok) {
     const details = await res.json().catch(() => undefined);
+    // Session expirée ou révoquée pendant l'utilisation (hors /moi et /auth, gérés par leurs appelants)
+    if (res.status === 401 && !chemin.startsWith('/moi') && !chemin.startsWith('/auth/')) {
+      window.dispatchEvent(new Event(EVENEMENT_SESSION_PERDUE));
+    }
     throw new ApiError(res.status, (details as { message?: string } | undefined)?.message ?? res.statusText, details);
   }
   return (res.status === 204 ? undefined : await res.json()) as T;

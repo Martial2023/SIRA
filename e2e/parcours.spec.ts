@@ -271,7 +271,7 @@ test.describe('Responsive des nouveaux écrans', () => {
     expect(largeur).toBeLessThanOrEqual(512);
     await page.goto('/');
     const conteneur = await page.locator('#top').evaluate((el) => el.getBoundingClientRect().width);
-    expect(conteneur).toBeLessThanOrEqual(1280);
+    expect(conteneur).toBeLessThanOrEqual(1344); // Hero : conteneur de la maquette (1280 px de contenu)
   });
 
   for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {

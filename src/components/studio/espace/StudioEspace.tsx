@@ -23,6 +23,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { EspaceModuleId } from '../../../types/care4all';
 import { espacePath } from '../../../routing';
 import { studioApi } from '../../../api/studio/client';
+import { MODE_APERCU } from '../../../lib/auth';
+import { useActionsSession, useSession } from '../../../lib/session';
+import { sessionStudioApercu } from '../../../apercu/profils';
 import { contenuVide, SessionStudio, StatutVerification } from '../../../api/studio/contrats';
 import { ServiceNonConnecteError } from '../../../lib/auth';
 import { StudioBrand } from '../StudioHeader';
@@ -65,6 +68,7 @@ export const StudioEspace: React.FC<{ module: EspaceModuleId }> = ({ module }) =
   const [session, setSession] = useState<EtatSession>({ etat: 'chargement' });
   const [tiroir, setTiroir] = useState(false);
   const reduce = useReducedMotion();
+  const sessionApp = useSession();
 
   useEffect(() => {
     let actif = true;
@@ -72,7 +76,12 @@ export const StudioEspace: React.FC<{ module: EspaceModuleId }> = ({ module }) =
       .session()
       .then((s) => actif && setSession({ etat: 'ok', session: s }))
       .catch((e) => {
-        if (actif && e instanceof ServiceNonConnecteError) setSession({ etat: 'indisponible' });
+        if (!actif) return;
+        // Mode aperçu : organisation fictive du profil choisi (jamais en version publiée)
+        const fictive =
+          e instanceof ServiceNonConnecteError && MODE_APERCU && sessionApp.statut === 'apercu' ? sessionStudioApercu(sessionApp.profil) : null;
+        // Toute autre erreur (réseau, 403, 5xx) : état « indisponible » explicite, jamais de chargement infini
+        setSession(fictive ? { etat: 'ok', session: fictive } : { etat: 'indisponible' });
       });
     return () => {
       actif = false;
@@ -216,9 +225,7 @@ const EnteteEspace: React.FC<{ session: EtatSession; onMenu: () => void }> = ({ 
                   <Link role="menuitem" to={espacePath('parametres')} onClick={() => setMenu(false)} className="flex items-center gap-2 px-3 rounded-xl text-sm hover:bg-[#F2ECFA]">
                     <Settings className="w-4 h-4" /> Paramètres
                   </Link>
-                  <button role="menuitem" type="button" disabled className="w-full flex items-center gap-2 px-3 rounded-xl text-sm opacity-60" title="Disponible après connexion du service d’authentification">
-                    <LogOut className="w-4 h-4" /> Se déconnecter
-                  </button>
+                  <BoutonDeconnexion />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -417,6 +424,36 @@ const AccueilEspace: React.FC<{ session: EtatSession; nomOrganisation: string | 
         )}
       </ApercuModal>
     </div>
+  );
+};
+
+/** Déconnexion réelle (révocation côté serveur). Un échec est annoncé tel quel : rien n'est simulé. */
+const BoutonDeconnexion: React.FC = () => {
+  const { deconnecter } = useActionsSession();
+  const sessionApp = useSession();
+  const [etat, setEtat] = useState<'repos' | 'envoi' | 'echec'>('repos');
+  const actif = sessionApp.statut === 'connecte';
+  return (
+    <>
+      <button
+        role="menuitem"
+        type="button"
+        disabled={!actif || etat === 'envoi'}
+        onClick={async () => {
+          setEtat('envoi');
+          if (!(await deconnecter('/studio/connexion'))) setEtat('echec');
+        }}
+        className="w-full flex items-center gap-2 px-3 rounded-xl text-sm hover:bg-[#F2ECFA] disabled:opacity-60"
+        title={actif ? undefined : 'Disponible avec une session réelle'}
+      >
+        <LogOut className="w-4 h-4" /> {etat === 'envoi' ? 'Déconnexion…' : 'Se déconnecter'}
+      </button>
+      {etat === 'echec' && (
+        <p role="alert" className="px-3 py-2 text-xs font-semibold text-[#25232B]">
+          La déconnexion n’a pas été confirmée par le serveur. Vous êtes toujours connecté : réessayez.
+        </p>
+      )}
+    </>
   );
 };
 

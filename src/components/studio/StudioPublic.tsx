@@ -18,12 +18,16 @@ import {
   UserPlus,
   UserRound,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { StudioEntityType } from '../../types/care4all';
 import { StudioHeader } from './StudioHeader';
 import { Field, FieldError, ServiceNotice, SubmitButton } from '../forms/Field';
 import { Stagger, StaggerItem, pressable } from '../motion/primitives';
-import { appelCandidatureStudio, appelConnexionStudio, ServiceNonConnecteError } from '../../lib/auth';
+import { appelCandidatureStudio, MODE_APERCU, ServiceNonConnecteError, suiteSure } from '../../lib/auth';
+import { authApi, messageErreurAuth } from '../../api/auth';
+import { useSession } from '../../lib/session';
+import { etapesSuiviApercu } from '../../apercu/profils';
+import type { StatutVerification } from '../../api/studio/contrats';
 import { studioPath } from '../../routing';
 import { motionTokens, theme } from '../../theme/theme';
 
@@ -383,6 +387,8 @@ export const StudioConnexion: React.FC = () => {
   const [tentative, setTentative] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [indisponible, setIndisponible] = useState(false);
+  const [echec, setEchec] = useState<{ titre: string; detail: string } | null>(null);
+  const [params] = useSearchParams();
   const erreurs = {
     email: !EMAIL.test(valeurs.email.trim()) ? 'Saisissez votre adresse e-mail professionnelle.' : null,
     motDePasse: !valeurs.motDePasse ? 'Saisissez votre mot de passe.' : null,
@@ -391,15 +397,20 @@ export const StudioConnexion: React.FC = () => {
     e.preventDefault();
     setTentative(true);
     setIndisponible(false);
+    setEchec(null);
     if (erreurs.email || erreurs.motDePasse) return;
     setEnvoi(true);
     try {
-      await appelConnexionStudio(valeurs.email, valeurs.motDePasse);
+      // Identité commune PWA / Studio : même compte, même session. Les droits professionnels sont décidés par NestJS.
+      await authApi.connexion(valeurs.email.trim(), valeurs.motDePasse);
+      // Rechargement complet : la session et les droits sont relus sur le serveur, rien de l'ancien compte ne subsiste.
+      window.location.assign(suiteSure(params.get('suite'), '/studio', '/studio/espace'));
+      return;
     } catch (er) {
       if (er instanceof ServiceNonConnecteError) setIndisponible(true);
-    } finally {
-      setEnvoi(false);
+      else setEchec(messageErreurAuth(er, 'connexion'));
     }
+    setEnvoi(false);
   };
   return (
     <div style={{ backgroundColor: p.bg, color: p.ink }} className="min-h-screen">
@@ -422,6 +433,11 @@ export const StudioConnexion: React.FC = () => {
         >
           <Field label="E-mail professionnel" type="email" autoComplete="email" value={valeurs.email} onChange={(e) => setValeurs((v) => ({ ...v, email: e.target.value }))} error={tentative ? erreurs.email : null} />
           <Field label="Mot de passe" type="password" autoComplete="current-password" value={valeurs.motDePasse} onChange={(e) => setValeurs((v) => ({ ...v, motDePasse: e.target.value }))} error={tentative ? erreurs.motDePasse : null} />
+          {echec && (
+            <p role="alert" className="p-4 rounded-2xl border text-sm leading-relaxed" style={{ backgroundColor: p.tintRose, borderColor: p.rose }}>
+              <strong>{echec.titre}</strong> {echec.detail}
+            </p>
+          )}
           <ServiceNotice visible={indisponible}>
             <strong>La connexion Studio n’est pas encore disponible.</strong> Le service d’authentification n’est pas
             encore connecté : aucune donnée n’a été envoyée.
@@ -443,23 +459,53 @@ export const StudioConnexion: React.FC = () => {
 /* Suivi de candidature (protégé)                                      */
 /* ------------------------------------------------------------------ */
 
-export const StudioSuivi: React.FC = () => (
+export const StudioSuivi: React.FC = () => {
+  const session = useSession();
+  // Mode aperçu : étapes fictives du profil choisi (jamais en version publiée)
+  const fictif = MODE_APERCU && session.statut === 'apercu' ? etapesSuiviApercu(session.profil) : null;
+  // Statut réel : celui de la première organisation du compte, renvoyé par NestJS
+  const organisation = session.statut === 'connecte' ? session.utilisateur.organisations[0] : undefined;
+  const reel = organisation ? etapesSuiviReelles(organisation.statutVerification) : null;
+  const etapes = fictif ?? reel;
+  return (
   <div style={{ backgroundColor: p.bg, color: p.ink }} className="min-h-screen">
     <StudioHeader />
     <main className="max-w-3xl mx-auto px-4 py-10">
       <h1 className={`text-3xl ${theme.styles.sectionTitle}`}>Suivi de candidature</h1>
       <p className="mt-2" style={{ color: p.muted }}>
-        Le statut réel de votre dossier s’affichera ici une fois le service connecté. Aucun statut n’est inventé.
+        {organisation
+          ? <>Dossier : <strong>{organisation.nom}</strong>. Statut transmis par l’équipe de vérification Care4All.</>
+          : 'Le statut réel de votre dossier s’affichera ici une fois le service connecté. Aucun statut n’est inventé.'}
       </p>
       <Stagger className="mt-6 space-y-3">
         {PARCOURS_STUDIO.slice(4).map((e) => (
           <StaggerItem key={e.titre} className="flex items-center gap-3 p-4 rounded-2xl border bg-white" style={{ borderColor: p.border }}>
             <e.icon className="w-5 h-5" style={{ color: p.primary }} aria-hidden="true" />
             <span className="font-semibold">{e.titre}</span>
-            <span className="ml-auto text-sm" style={{ color: p.muted }}>Statut indisponible</span>
+            <span className="ml-auto text-sm" style={{ color: p.muted }}>{etapes?.[e.titre] ?? 'Statut indisponible'}</span>
           </StaggerItem>
         ))}
       </Stagger>
+      {organisation?.statutVerification === 'approuve' && (
+        <Link to="/studio/espace" className="mt-6 inline-flex items-center justify-center min-h-[2.75rem] px-6 rounded-xl font-bold text-white" style={{ backgroundColor: p.primary }}>
+          Ouvrir mon espace
+        </Link>
+      )}
     </main>
   </div>
-);
+  );
+};
+
+/** Étapes du suivi d'après le statut de vérification décidé par la modération. */
+function etapesSuiviReelles(statut: StatutVerification): Record<string, string> {
+  const verification: Record<StatutVerification, string> = {
+    brouillon: 'Non commencée', soumis: 'En attente', en_verification: 'En cours', complement_demande: 'Complément demandé',
+    approuve: 'Terminée', refuse: 'Dossier refusé', suspendu: 'Compte suspendu',
+  };
+  return {
+    Soumission: statut === 'brouillon' ? 'À compléter' : 'Terminée',
+    'Vérification humaine': verification[statut],
+    Approbation: statut === 'approuve' ? 'Approuvée' : statut === 'refuse' ? 'Refusée' : 'En attente',
+    'Tableau de bord': statut === 'approuve' ? 'Accessible' : 'Verrouillé',
+  };
+}

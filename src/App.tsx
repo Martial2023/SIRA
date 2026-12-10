@@ -19,6 +19,12 @@ const StudioLanding = lazy(() => import('./components/studio/StudioLanding').the
 const StudioInscription = lazy(() => import('./components/studio/StudioPublic').then((m) => ({ default: m.StudioInscription })));
 const StudioConnexion = lazy(() => import('./components/studio/StudioPublic').then((m) => ({ default: m.StudioConnexion })));
 const Catalogue = lazy(() => import('./components/ui/Catalogue').then((m) => ({ default: m.Catalogue })));
+// Chargés seulement dans un build d'aperçu : en version publiée, la condition vaut `false` à la compilation
+// et aucun fichier n'est produit pour ces écrans.
+const BandeauApercu = MODE_APERCU ? lazy(() => import('./apercu/BandeauApercu').then((m) => ({ default: m.BandeauApercu }))) : () => null;
+const AdminSeparateView = MODE_APERCU
+  ? lazy(() => import('./components/admin/AdminSeparateView').then((m) => ({ default: m.AdminSeparateView })))
+  : () => null;
 const StudioSuivi = lazy(() => import('./components/studio/StudioPublic').then((m) => ({ default: m.StudioSuivi })));
 
 /** Écran de chargement affiché pendant le téléchargement d'un espace. */
@@ -104,9 +110,9 @@ export function App() {
     <FournisseurToasts>
       <div className="min-h-screen flex flex-col bg-cream text-ink font-body">
         {MODE_APERCU && (
-          <div role="note" className="px-4 py-1.5 text-center text-xs font-semibold text-white" style={{ backgroundColor: theme.palette.ink }}>
-            Aperçu développeur : écrans protégés visibles sans authentification. Version jamais publiée.
-          </div>
+          <Suspense fallback={<div className="h-8 bg-[#25232B]" />}>
+            <BandeauApercu />
+          </Suspense>
         )}
         <div className="flex-1">
           {/*
@@ -145,6 +151,7 @@ export function App() {
                 {route.space === 'entree' && <PwaEntree ecran={route.entree} />}
 
                 {route.space === 'catalogue' && <Catalogue />}
+                {MODE_APERCU && route.space === 'moderation' && <AdminSeparateView />}
 
                 {route.space === 'studio' && route.studioRole === 'presentation' && <StudioLanding />}
                 {route.space === 'studio' && route.studioRole.startsWith('inscription') && (

@@ -6,12 +6,18 @@
   "scripts": {
     "dev": "vite",
     "dev:apercu": "vite --mode apercu",
+    "dev:integration": "vite --mode integration",
     "build": "tsc -b && vite build",
     "build:apercu": "vite build --mode apercu --outDir dist-apercu",
+    "build:integration": "vite build --mode integration --outDir dist-integration",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "typecheck": "tsc -b"
+    "test:e2e:integration": "playwright test -c playwright.integration.config.ts",
+    "typecheck": "tsc -b",
+    "verifier:public": "node scripts/verifier-build-public.mjs",
+    "api:dev": "npm --prefix api run dev",
+    "api:test": "npm --prefix api test && npm --prefix api run test:e2e"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

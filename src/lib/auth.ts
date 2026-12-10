@@ -12,7 +12,19 @@
  * Ce mode n'est jamais celui de la version publiée (`npm run build`).
  */
 
-export const MODE_APERCU = import.meta.env.MODE === 'apercu';
+/** Hôte local ou réseau privé (tests sur téléphone) : seul cas où un build d'aperçu s'active. */
+function hoteLocal(): boolean {
+  if (typeof window === 'undefined') return true; // tests unitaires (jsdom)
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
+}
+
+/**
+ * Vrai uniquement dans un build `--mode apercu` ET sur une machine locale.
+ * Dans `npm run build`, la première condition vaut `false` à la compilation : tout le code d'aperçu est retiré.
+ * Aucun paramètre d'URL, cookie ou stockage local ne peut l'activer.
+ */
+export const MODE_APERCU = import.meta.env.MODE === 'apercu' && hoteLocal();
 
 // Session : voir `lib/session.tsx` (vérification réelle auprès de NestJS, aucune session simulée).
 
@@ -30,9 +42,6 @@ async function serviceIndisponible(service: string): Promise<never> {
 }
 
 // Connexion et inscription PWA : voir `api/auth.ts` (appels NestJS réels).
-
-export const appelConnexionStudio = (_email: string, _motDePasse: string) =>
-  serviceIndisponible("d'authentification Studio");
 
 export const appelCandidatureStudio = (_dossier: Record<string, unknown>) =>
   serviceIndisponible("de candidature Studio");

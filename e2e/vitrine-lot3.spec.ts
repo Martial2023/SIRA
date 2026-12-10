@@ -33,12 +33,12 @@ test.describe('Vitrine — Lot 3', () => {
     await expect(page.getByRole('heading', { name: 'Une alliée claire, bienveillante et encadrée' })).toBeInViewport();
   });
 
-  test('carte Sira du Hero : présentation + « En savoir plus », plus de bouton « Parler »', async ({ page }) => {
+  test('Hero (maquette validée) : Sira présentée par « Découvrir Sira », sans bouton « Parler »', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Parler' })).toHaveCount(0);
-    const card = page.getByRole('link', { name: /Rencontrez Sira, l’agent IA de Care4All/ });
-    await expect(card).toBeVisible();
-    await card.click();
+    // La carte « Rencontrez Sira » de l'ancien Hero n'existe plus dans la maquette
+    await expect(page.getByRole('link', { name: /Rencontrez Sira/ })).toHaveCount(0);
+    await page.locator('#top').getByRole('link', { name: 'Découvrir Sira' }).click();
     await expect(page).toHaveURL(/\/#sira$/);
   });
 

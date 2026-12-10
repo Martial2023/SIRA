@@ -337,7 +337,7 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
   const [touche, setTouche] = useState<Record<string, boolean>>({});
   const [envoi, setEnvoi] = useState(false);
   const [echec, setEchec] = useState<{ titre: string; detail: string } | null>(null);
-  const [verificationEnvoyee, setVerificationEnvoyee] = useState(false);
+  const [verificationEnvoyee, setVerificationEnvoyee] = useState<false | 'verification' | 'cree'>(false);
   const [docLegal, setDocLegal] = useState<null | 'conditions' | 'confidentialite'>(null);
 
   const erreurs = {
@@ -369,15 +369,15 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
     setEnvoi(true);
     try {
       if (inscription) {
-        await authApi.inscription({
+        const resultat = await authApi.inscription({
           prenom: v.prenom.trim(),
           nom: v.nom.trim(),
           email: v.email.trim(),
           motDePasse: v.motDePasse,
           consentements: { conditions: v.conditions, confidentialite: v.confidentialite },
         });
-        // Compte créé par le serveur : l'adresse doit être confirmée avant la première connexion
-        setVerificationEnvoyee(true);
+        // Compte créé par le serveur. On affiche ce qu'il a réellement fait : e-mail de confirmation envoyé ou non.
+        setVerificationEnvoyee(resultat.emailVerificationEnvoye ? 'verification' : 'cree');
       } else {
         await authApi.connexion(v.email.trim(), v.motDePasse);
         // Session ouverte par le serveur (cookie) : rechargement vers la page demandée, la session est relue au démarrage
@@ -393,11 +393,16 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
   if (verificationEnvoyee) {
     return (
       <EntreeLayout>
+        <h1 className="sr-only">{verificationEnvoyee === 'verification' ? 'Vérifiez votre adresse e-mail' : 'Compte créé'}</h1>
         <EtatVide
-          titre="Vérifiez votre adresse e-mail"
-          message={`Un lien de confirmation a été envoyé à ${v.email}. Ouvrez-le pour activer votre compte, puis connectez-vous.`}
+          titre={verificationEnvoyee === 'verification' ? 'Vérifiez votre adresse e-mail' : 'Votre compte est créé'}
+          message={
+            verificationEnvoyee === 'verification'
+              ? `Un lien de confirmation a été envoyé à ${v.email}. Ouvrez-le pour activer votre compte, puis connectez-vous.`
+              : `Votre compte ${v.email.trim()} est enregistré. Vous pouvez maintenant vous connecter.`
+          }
           icone={<MailCheck className="w-9 h-9 text-[#673AB7]" aria-hidden="true" />}
-          action={{ libelle: 'Aller à la connexion', onClick: () => navigate(entreePath('connexion', suite)) }}
+          action={{ libelle: verificationEnvoyee === 'verification' ? 'Aller à la connexion' : 'Se connecter', onClick: () => navigate(entreePath('connexion', suite)) }}
         />
       </EntreeLayout>
     );

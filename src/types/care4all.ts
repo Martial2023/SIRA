@@ -1,4 +1,4 @@
-export type SpaceId = 'vitrine' | 'pwa' | 'entree' | 'studio' | 'catalogue';
+export type SpaceId = 'vitrine' | 'pwa' | 'entree' | 'studio' | 'catalogue' | 'moderation';
 
 /** Modules de l'espace professionnel Studio (/studio/espace/…) */
 export type EspaceModuleId =

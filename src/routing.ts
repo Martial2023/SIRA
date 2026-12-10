@@ -63,6 +63,7 @@ const STUDIO_PUBLIC: StudioRoleId[] = [
 export function ecranProtege(route: ParsedRoute): boolean {
   if (route.space === 'pwa') return !PWA_PUBLIC.includes(route.pwaTab);
   if (route.space === 'studio') return !STUDIO_PUBLIC.includes(route.studioRole);
+  if (route.space === 'moderation') return true;
   return false;
 }
 
@@ -98,6 +99,8 @@ export function parseLocation(pathname: string): ParsedRoute | null {
   if (path === '/') return base;
   // Catalogue du design system : mode aperçu développeur uniquement (jamais dans la version publiée)
   if (path === '/catalogue' && MODE_APERCU) return { ...base, space: 'catalogue' };
+  // Prototype de modération (profil fictif « Modérateur ») : mode aperçu uniquement
+  if (path === '/apercu/moderation' && MODE_APERCU) return { ...base, space: 'moderation' };
 
   const fiche = /^\/app\/sante-conseils\/([a-z0-9-]+)(\/lecture)?$/.exec(path);
   if (fiche) return { ...base, space: 'pwa', pwaTab: 'apprendre', contenu: { slug: fiche[1], lecture: Boolean(fiche[2]) } };

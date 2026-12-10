@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   EyeOff,
+  LogOut,
   MapPin,
   MessagesSquare,
   Phone,
@@ -26,6 +27,7 @@ import { BarreLaterale, BarreNavigationMobile, EnteteMobile } from './PwaNavigat
 import { NAV_MOBILE, RUBRIQUES } from '../../theme/rubriques';
 import { BandeauHorsLigne, EtatVide, Teinte } from '../ui';
 import { theme } from '../../theme/theme';
+import { useActionsSession, useSession } from '../../lib/session';
 
 interface PwaShellProps {
   siraPortraitUrl: string | null;
@@ -42,7 +44,7 @@ export const PwaShell: React.FC<PwaShellProps> = ({
   contenu,
 }) => {
   const navigate = useNavigate();
-  const [favorites, setFavorites] = useState<string[]>(['don-de-sang']);
+  const [favorites, setFavorites] = useState<string[]>([]);
   const [registeredIds, setRegisteredIds] = useState<string[]>([]);
   const goBack = useBackOr(activeTab === 'accueil' ? '/' : '/app');
   useQuickExitShortcut();
@@ -275,6 +277,8 @@ export const PwaShell: React.FC<PwaShellProps> = ({
                         </span>
                       )}
                     </div>
+
+                    <CompteSession />
                   </div>
                 </div>
               )}
@@ -313,6 +317,7 @@ export const PwaShell: React.FC<PwaShellProps> = ({
                   >
                     Revoir la présentation de Care4All
                   </button>
+                  <CompteSession />
                 </div>
               )}
             </motion.div>
@@ -336,3 +341,37 @@ const RubriqueEnPreparation: React.FC<{ titre: string; message: string; icone: R
     <EtatVide titre="Rubrique en préparation" message={message} icone={icone} teinte={teinte} action={{ libelle: 'Retour à l’accueil', onClick: onAccueil }} />
   </div>
 );
+
+/** Compte connecté et déconnexion réelle (révocation de la session sur le serveur). */
+const CompteSession: React.FC = () => {
+  const session = useSession();
+  const { deconnecter } = useActionsSession();
+  const [etat, setEtat] = useState<'repos' | 'envoi' | 'echec'>('repos');
+  if (session.statut !== 'connecte') return null;
+  const u = session.utilisateur;
+  return (
+    <section aria-labelledby="titre-compte" className="pt-3 border-t space-y-3" style={{ borderColor: theme.palette.border }}>
+      <h2 id="titre-compte" className="font-display font-bold text-base">Mon compte</h2>
+      <p className="text-sm">
+        <strong>{u.prenom} {u.nom}</strong> · {u.email}
+      </p>
+      <button
+        type="button"
+        disabled={etat === 'envoi'}
+        onClick={async () => {
+          setEtat('envoi');
+          if (!(await deconnecter('/app/connexion'))) setEtat('echec');
+        }}
+        className="inline-flex items-center gap-2 min-h-[2.75rem] px-5 text-sm font-bold rounded-xl border-[1.5px] bg-white disabled:opacity-60"
+        style={{ borderColor: theme.palette.primary, color: theme.palette.primary }}
+      >
+        <LogOut className="w-4 h-4" aria-hidden="true" /> {etat === 'envoi' ? 'Déconnexion…' : 'Se déconnecter'}
+      </button>
+      {etat === 'echec' && (
+        <p role="alert" className="text-sm font-semibold">
+          La déconnexion n’a pas été confirmée par le serveur : vous êtes toujours connecté. Vérifiez votre connexion puis réessayez.
+        </p>
+      )}
+    </section>
+  );
+};

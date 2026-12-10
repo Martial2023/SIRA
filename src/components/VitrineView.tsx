@@ -2,9 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useMotionValueEvent, useReducedMotion, useScroll, type Variants } from 'motion/react';
 import {
   ArrowRight,
-  BookOpen,
   Building2,
-  Calendar,
   ChevronDown,
   Compass,
   Download,
@@ -31,6 +29,8 @@ import { CampagneResume } from '../api/studio/contrats';
 import { VITRINE_FAQ } from '../data/mockData';
 import { SiraPortrait } from './SiraPortrait';
 import { EditorialIllustration } from './EditorialIllustrations';
+import { HeroVisuel } from './vitrine/HeroVisuel';
+import { HeroCartes } from './vitrine/HeroCartes';
 import { Care4AllBrand } from './brand/Care4AllBrand';
 import { Reveal, Stagger, StaggerItem, iconHover, liftable, pressable } from './motion/primitives';
 import { motionTokens, theme } from '../theme/theme';
@@ -99,6 +99,24 @@ const ACTEURS = [
   { icon: Building2, titre: 'Structures sanitaires', texte: 'Services et soins de proximité', fond: theme.palette.tintOrange },
 ];
 
+/**
+ * 05 — Visuel du cadre Care4All Studio : acteurs africains de santé (ONG, expert, structure sanitaire).
+ * PROVISOIRE : photographie extraite de la maquette Studio, en attendant le visuel définitif.
+ * Pour le remplacer, déposer le fichier puis ajuster ici le chemin, les dimensions et le cadrage (aucun autre changement).
+ */
+const VISUEL_STUDIO = {
+  src: '/assets/studio/hero-equipe.webp',
+  alt: 'Un représentant d’ONG, une médecin et une soignante de structure sanitaire, côte à côte devant un centre de santé.',
+  largeur: 1690,
+  hauteur: 740,
+  /** Proportions du cadre : celles de l'image, pour n'écarter aucun personnage. */
+  ratio: '1690 / 740',
+  ajustement: 'cover' as const,
+  cadrage: '50% 100%',
+  /** Fond du cadre, raccord avec le fond de la photographie */
+  fond: '#F8F5FD',
+};
+
 /** Badge éditorial numéroté (01, 02…) : petit, lisible, jamais un titre. */
 const SectionBadge: React.FC<{ numero: string; fond: string; couleur?: string; children: React.ReactNode }> = ({ numero, fond, couleur = theme.palette.ink, children }) => (
   <span className={theme.styles.badgeSection} style={{ backgroundColor: fond, color: couleur }}>
@@ -115,6 +133,10 @@ const heroItem: Variants = {
   hidden: { opacity: 0, y: 24 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease } },
 };
+const heroActions: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.09 } } };
+/** Couleurs relevées sur la maquette du Hero : fond crème rosé et encre du titre. */
+const HERO_FOND = '#FEF5F1';
+const HERO_ENCRE = '#1F1B33';
 const heroTitle: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.055 } } };
 const heroWord: Variants = {
   hidden: { opacity: 0, y: '0.45em' },
@@ -125,9 +147,12 @@ const heroWord: Variants = {
 const HeroWords: React.FC<{ text: string }> = ({ text }) => (
   <>
     {text.split(' ').map((word, i) => (
-      <motion.span key={`${word}-${i}`} variants={heroWord} className="inline-block mr-[0.25em]">
-        {word}
-      </motion.span>
+      // Espace réelle entre les mots : le titre se lit correctement (lecteurs d'écran, copier-coller)
+      <React.Fragment key={`${word}-${i}`}>
+        <motion.span variants={heroWord} className="inline-block">
+          {word}
+        </motion.span>{' '}
+      </React.Fragment>
     ))}
   </>
 );
@@ -141,6 +166,26 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  /** Section visible au centre de l'écran : état actif de la navigation */
+  const [sectionActive, setSectionActive] = useState<string | null>(null);
+  useEffect(() => {
+    const cibles = NAV_ITEMS.map((n) => document.querySelector(n.href)).filter((x): x is Element => !!x);
+    const obs = new IntersectionObserver(
+      (entrees) => {
+        const visible = entrees.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setSectionActive(`#${visible.target.id}`);
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    cibles.forEach((c) => obs.observe(c));
+    // En haut de page, aucune section n'est active
+    const auSommet = () => window.scrollY < 120 && setSectionActive(null);
+    window.addEventListener('scroll', auSommet, { passive: true });
+    return () => {
+      obs.disconnect();
+      window.removeEventListener('scroll', auSommet);
+    };
+  }, []);
   const reduceMotion = useReducedMotion();
   /** Campagnes publiées (API NestJS). `null` : aucune disponible ou service non connecté. */
   const [campagnes, setCampagnes] = useState<CampagneResume[] | null>(null);
@@ -184,7 +229,7 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
         }}
       >
         <div
-          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 transition-[height] duration-300 ${
+          className={`max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 transition-[height] duration-300 ${
             scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[4.5rem]'
           }`}
         >
@@ -206,23 +251,35 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
             </motion.span>
           </a>
 
-          <nav aria-label="Sections de la page" className="hidden lg:flex items-center gap-1 text-sm font-semibold" style={{ color: p.muted }}>
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="inline-flex items-center px-3 rounded-lg transition-colors hover:bg-[#F2ECFA] hover:text-[#673AB7]"
-              >
-                {item.label}
-              </a>
-            ))}
+          <nav aria-label="Sections de la page" className="hidden lg:flex items-center gap-0.5 xl:gap-1 text-sm xl:text-[0.9375rem] font-semibold">
+            {NAV_ITEMS.map((item) => {
+              const actif = sectionActive === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  aria-current={actif ? 'true' : undefined}
+                  className={`relative inline-flex items-center px-3 xl:px-3.5 rounded-lg transition-colors duration-200 hover:text-[#673AB7] ${actif ? 'text-[#673AB7]' : 'text-[#25232B]'}`}
+                >
+                  {actif && (
+                    <motion.span
+                      layoutId="nav-vitrine-actif"
+                      className="absolute inset-x-2 bottom-1 h-[3px] rounded-full bg-[#673AB7]"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2">
             <motion.button
               type="button"
               onClick={() => onNavigateSpace('studio', { studioRole: 'inscription' })}
-              className={`hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 text-sm ${theme.styles.buttonSecondary}`}
+              className={`hidden md:inline-flex items-center gap-1.5 px-3.5 xl:px-5 py-2 xl:py-2.5 text-sm xl:text-[0.9375rem] font-bold ${theme.styles.buttonSecondary}`}
               {...pressable}
             >
               Rejoindre Studio
@@ -230,11 +287,11 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
             <motion.button
               type="button"
               onClick={() => onNavigateSpace('pwa', { pwaTab: 'accueil' })}
-              className={`hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-sm ${theme.styles.buttonPrimary}`}
+              className={`group hidden sm:inline-flex items-center gap-1.5 xl:gap-2 px-4 xl:px-5 py-2 xl:py-2.5 text-sm xl:text-[0.9375rem] font-bold ${theme.styles.buttonPrimary}`}
               {...pressable}
             >
               Ouvrir Care4All
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
             </motion.button>
             <button
               type="button"
@@ -286,8 +343,9 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
                     variants={{ hidden: { opacity: 0, x: -8 }, visible: { opacity: 1, x: 0 } }}
+                    aria-current={sectionActive === item.href ? 'true' : undefined}
                     className="flex items-center justify-between py-2 text-base font-semibold border-b last:border-b-0"
-                    style={{ color: p.ink, borderColor: p.border }}
+                    style={{ color: sectionActive === item.href ? p.primary : p.ink, borderColor: p.border }}
                   >
                     {item.label}
                     <ArrowRight className="w-4 h-4" style={{ color: p.muted }} />
@@ -322,129 +380,119 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
         </AnimatePresence>
       </header>
 
-      {/* HERO */}
-      <section id="top" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-14 lg:pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-          {/*
-            Textes du Hero : apparition orchestrée au chargement (badge → titre mot par mot → sous-titre → boutons).
-            Les états de départ sont courts (< 1 s au total) et désactivés par prefers-reduced-motion.
-          */}
-          <motion.div
-            initial={reduceMotion ? 'visible' : 'hidden'}
-            animate="visible"
-            variants={heroContainer}
-            className="lg:col-span-7 space-y-5 sm:space-y-6"
-          >
-            <motion.div variants={heroItem}>
-              <span
-                className={theme.styles.badge}
-                style={{ backgroundColor: p.tintYellow, color: p.ink, borderColor: p.border }}
-              >
-                <motion.span
-                  className="inline-flex"
-                  initial={{ scale: 0, rotate: -30 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 14, delay: 0.35 }}
-                >
-                  <HeartHandshake className="w-4 h-4" style={{ color: p.primary }} aria-hidden="true" />
-                </motion.span>
-                Santé communautaire pour tous
-              </span>
-            </motion.div>
-
-            <motion.h1 variants={heroTitle} className={`text-h1-fluid ${theme.styles.heroTitle}`}>
-              <HeroWords text="Comprendre sa santé," />
-              <motion.span
-                variants={heroWord}
-                className="inline-block px-2 py-0.5 mr-[0.25em] rounded-lg"
-                style={{ backgroundColor: p.tintViolet, color: p.primary }}
-              >
-                agir à temps
-              </motion.span>
-              <HeroWords text="et trouver de l’aide sans barrière." />
-            </motion.h1>
-
-            <motion.p variants={heroItem} className="text-body-fluid max-w-2xl leading-relaxed" style={{ color: p.muted }}>
-              Care4All rassemble au Bénin des ressources éducatives vérifiées, les campagnes de dépistage et de don de
-              sang près de chez vous, et <strong style={{ color: p.ink }}>Sira</strong>, l’agent IA de Care4All, pensée
-              pour vous aider à comprendre et à vous orienter.
-            </motion.p>
-
+      {/* HERO — reproduction de la maquette validée */}
+      <section className="overflow-x-clip" style={{ backgroundColor: HERO_FOND }}>
+        <div id="top" className="max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-10 sm:pt-10 sm:pb-12 lg:pt-4 lg:pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,627fr)_minmax(0,653fr)] gap-6 sm:gap-8 lg:gap-0 items-center">
+            {/*
+              Textes du Hero : apparition orchestrée au chargement (badge → titre mot par mot → paragraphe → actions).
+              Durées courtes, désactivées par prefers-reduced-motion.
+            */}
             <motion.div
-              variants={heroItem}
-              className="flex flex-col sm:flex-wrap sm:flex-row items-stretch sm:items-center gap-3 pt-1"
+              initial={reduceMotion ? 'visible' : 'hidden'}
+              animate="visible"
+              variants={heroContainer}
+              className="min-w-0 space-y-5 sm:space-y-6"
             >
-              <motion.button
-                type="button"
-                onClick={() => onNavigateSpace('pwa', { pwaTab: 'accueil' })}
-                className={`group inline-flex items-center justify-center gap-2 px-5 py-3 text-sm sm:text-base ${theme.styles.buttonPrimary}`}
-                {...pressable}
+              <motion.div variants={heroItem}>
+                <span
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm sm:text-[0.9375rem] font-bold leading-tight"
+                  style={{ backgroundColor: '#EFE5FA', color: p.ink }}
+                >
+                  <motion.span
+                    className="inline-flex"
+                    initial={reduceMotion ? false : { scale: 0, rotate: -30 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 14, delay: 0.3 }}
+                  >
+                    <HeartHandshake className="w-[1.125rem] h-[1.125rem]" style={{ color: p.primary }} aria-hidden="true" />
+                  </motion.span>
+                  Santé communautaire pour tous
+                </span>
+              </motion.div>
+
+              <motion.h1
+                variants={heroTitle}
+                className="font-display font-extrabold tracking-[-0.035em] leading-[1.08] text-[clamp(1.75rem,1.05rem+3.6vw,3rem)] [text-wrap:balance]"
+                style={{ color: HERO_ENCRE }}
               >
-                Ouvrir Care4All
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </motion.button>
-              <motion.a
-                href="#sira"
-                className={`inline-flex items-center justify-center gap-2.5 px-5 py-3 text-sm sm:text-base ${theme.styles.buttonAccent}`}
-                {...pressable}
+                <HeroWords text="Comprendre sa santé," />
+                <motion.span
+                  variants={heroWord}
+                  className="inline-block -ml-[0.12em] px-[0.12em] rounded-[0.22em]"
+                  style={{ backgroundColor: '#EFE5FA', color: p.primary }}
+                >
+                  agir à temps
+                </motion.span>{' '}
+                <HeroWords text="et trouver de l’aide sans barrière." />
+              </motion.h1>
+
+              <motion.p
+                variants={heroItem}
+                className="text-base sm:text-[1.0625rem] leading-relaxed lg:leading-[1.5] max-w-[35rem]"
+                style={{ color: 'rgba(37,35,43,0.86)' }}
               >
-                <SiraPortrait customUrl={siraPortraitUrl} size="xs" />
-                Découvrir Sira
-              </motion.a>
-              {canInstallPwa && (
+                Care4All rassemble au Bénin des conseils fiables, des campagnes de dépistage et de don de sang près de chez
+                vous, et <strong className="font-bold" style={{ color: HERO_ENCRE }}>Sira</strong>, votre alliée pour vous
+                informer et vous orienter.
+              </motion.p>
+
+              <motion.div
+                variants={heroActions}
+                className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1"
+              >
                 <motion.button
+                  variants={heroItem}
                   type="button"
-                  onClick={onTriggerInstallPwa}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold border bg-white rounded-xl"
-                  style={{ borderColor: p.border }}
+                  onClick={() => onNavigateSpace('pwa', { pwaTab: 'accueil' })}
+                  className={`group inline-flex items-center justify-center gap-2.5 min-h-[3.25rem] px-5 text-base sm:text-[1.0625rem] font-bold ${theme.styles.buttonPrimary} shadow-[0_3px_0_#3F2373]`}
                   {...pressable}
                 >
-                  <Download className="w-4 h-4" />
+                  Ouvrir Care4All
+                  <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                </motion.button>
+                <motion.a
+                  variants={heroItem}
+                  href="#sira"
+                  className={`inline-flex items-center justify-center gap-3 min-h-[3.25rem] pl-2.5 pr-5 text-base sm:text-[1.0625rem] ${theme.styles.buttonAccent} shadow-[0_3px_0_#D9A520]`}
+                  {...pressable}
+                >
+                  <SiraPortrait customUrl={siraPortraitUrl} size="xs" />
+                  Découvrir Sira
+                </motion.a>
+                <motion.button
+                  variants={heroItem}
+                  type="button"
+                  onClick={() => onNavigateSpace('studio', { studioRole: 'presentation' })}
+                  className="group inline-flex items-center justify-center gap-1.5 min-h-[3rem] px-3 lg:px-2 text-base sm:text-[0.9375rem] font-bold text-[#673AB7] underline decoration-2 underline-offset-[6px] rounded-xl transition-[background-color,color] duration-200 hover:bg-[#F2ECFA] hover:text-[#56309A] hover:decoration-[3px] active:bg-[#E6DAF6]"
+                >
+                  Découvrir Care4All Studio
+                  <ArrowRight className="lg:hidden w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                </motion.button>
+              </motion.div>
+              {canInstallPwa && (
+                <motion.button
+                  variants={heroItem}
+                  type="button"
+                  onClick={onTriggerInstallPwa}
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 min-h-[2.75rem] px-4 rounded-xl border border-[#D9CFE8] bg-white text-[0.9375rem] font-bold text-[#25232B] shadow-[0_2px_0_#E6DFD3] transition-[border-color,color,background-color] duration-200 hover:border-[#673AB7] hover:text-[#673AB7] active:bg-[#F2ECFA]"
+                  {...pressable}
+                >
+                  <Download className="w-[1.125rem] h-[1.125rem]" aria-hidden="true" />
                   Installer l’application
                 </motion.button>
               )}
-              <motion.button
-                type="button"
-                onClick={() => onNavigateSpace('studio', { studioRole: 'presentation' })}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-sm font-bold underline underline-offset-4"
-                style={{ color: p.primary }}
-                {...pressable}
-              >
-                Découvrir Care4All Studio
-              </motion.button>
             </motion.div>
-          </motion.div>
 
-          {/* Composition éditoriale : illustration + présentation de Sira */}
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.92, y: 32, rotate: -1.5 }}
-            animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
-            transition={{ duration: 0.8, ease, delay: 0.1 }}
-            className="lg:col-span-5 order-first lg:order-last"
-          >
-            <div className={`${theme.styles.card} p-4 sm:p-5`} style={{ backgroundColor: p.surface }}>
-              <EditorialIllustration variant="hero" animated={!reduceMotion} />
-              <a
-                href="#sira"
-                className="group mt-4 flex items-center gap-3 sm:gap-4 p-3 sm:p-3.5 rounded-xl border transition-colors hover:border-[#673AB7]"
-                style={{ backgroundColor: p.tintViolet, borderColor: 'transparent' }}
-              >
-                <SiraPortrait customUrl={siraPortraitUrl} size="md" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-bold uppercase tracking-wider" style={{ color: p.primary }}>
-                    Agent IA • En cours d’intégration
-                  </span>
-                  <span className="block mt-0.5 font-display font-bold text-sm sm:text-base leading-snug" style={{ color: p.ink }}>
-                    Rencontrez Sira, l’agent IA de Care4All
-                  </span>
-                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold" style={{ color: p.primary }}>
-                    En savoir plus
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </span>
-              </a>
+            {/* Visuel : photographie et bulles santé en calques (entrée progressive, légère profondeur) */}
+            <div className="min-w-0 max-w-none -mx-2 sm:mx-auto sm:w-[88%] lg:w-auto lg:mx-0 lg:-ml-5 lg:-mr-6 xl:-mr-9">
+              <HeroVisuel />
             </div>
-          </motion.div>
+          </div>
+
+          <div className="mt-6 sm:mt-8 lg:mt-3 max-w-none xl:-mx-9">
+            <HeroCartes />
+          </div>
         </div>
       </section>
 
@@ -649,18 +697,6 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
                 Des contenus accessibles pour mieux connaître son corps, prévenir les risques et faire des choix éclairés.
               </p>
             </div>
-            <div className="min-w-0 lg:col-span-4 lg:flex lg:justify-end">
-              <motion.button
-                type="button"
-                onClick={() => onNavigateSpace('pwa', { pwaTab: 'apprendre' })}
-                className={`group inline-flex items-center justify-center gap-2 px-5 py-3 text-sm sm:text-base w-full sm:w-auto ${theme.styles.buttonPrimary}`}
-                {...pressable}
-              >
-                <BookOpen className="w-4 h-4" />
-                Découvrir les conseils
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </motion.button>
-            </div>
           </Reveal>
 
           <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
@@ -706,18 +742,6 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
                 Retrouvez les actions de santé organisées par des acteurs vérifiés, près de chez vous, et inscrivez-vous en
                 quelques étapes.
               </p>
-            </div>
-            <div className="min-w-0 lg:col-span-4 lg:flex lg:justify-end">
-              <motion.button
-                type="button"
-                onClick={() => onNavigateSpace('pwa', { pwaTab: 'activites' })}
-                className={`group inline-flex items-center justify-center gap-2 px-5 py-3 text-sm sm:text-base w-full sm:w-auto ${theme.styles.buttonSecondary}`}
-                {...pressable}
-              >
-                <Calendar className="w-4 h-4" />
-                Découvrir les campagnes
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </motion.button>
             </div>
           </Reveal>
 
@@ -869,9 +893,21 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
             </Reveal>
 
             <Reveal className="min-w-0 lg:col-span-6" delay={0.1}>
-              <div className={`${theme.styles.card} p-6`} style={{ backgroundColor: p.tintYellow }}>
-                <EditorialIllustration variant="studio" />
-              </div>
+              <figure
+                className="relative overflow-hidden rounded-[2rem] border"
+                style={{ backgroundColor: VISUEL_STUDIO.fond, borderColor: p.border, aspectRatio: VISUEL_STUDIO.ratio }}
+              >
+                <img
+                  src={VISUEL_STUDIO.src}
+                  alt={VISUEL_STUDIO.alt}
+                  width={VISUEL_STUDIO.largeur}
+                  height={VISUEL_STUDIO.hauteur}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full"
+                  style={{ objectFit: VISUEL_STUDIO.ajustement, objectPosition: VISUEL_STUDIO.cadrage }}
+                />
+              </figure>
             </Reveal>
           </div>
         </div>

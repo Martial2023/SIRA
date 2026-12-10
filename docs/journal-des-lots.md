@@ -255,3 +255,46 @@ Les photographies et le bâtiment du dashboard sont **extraits de la maquette** 
 - **Défaut corrigé** : un appui sur Échap pour fermer la fenêtre des sources fermait aussi le lecteur. La modale marque maintenant la touche comme traitée.
 - **Nettoyage** : `PwaLearnView.tsx` remplacé, archivé dans `D:\Care4All-SAUVEGARDE\archives\2026-12-05-lot-c\`.
 - **Tests** : Vitest 31/31 (recherche, filtres, requêtes, routes). Playwright 173/173 sur la suite complète. Après la retouche d'Explorer sur mobile, les tests des Lots C et A (25/25) ont été relancés.
+
+## Vitrine — finition des sections 03, 04 et 05 (06/12/2026)
+
+- **03 Santé & apprentissage** : grand bouton « Découvrir les conseils » retiré. Badge, titre, description et 4 cartes inchangés. Aucune illustration officielle par thème n'existe encore : les pictogrammes actuels sont conservés.
+- **04 Campagnes & activités** : grand bouton « Découvrir les campagnes » retiré. Les 4 catégories, la note sur les campagnes publiées et les blocs Don de sang / Prévention VBG sont inchangés ; aucune campagne fictive.
+- **05 Care4All Studio** : l'illustration abstraite du cadre est remplacée par une photographie des trois acteurs de santé (ONG, expert, structure sanitaire). **Visuel provisoire** : `public/assets/studio/hero-equipe.webp` (extrait de la maquette Studio), en attendant le visuel définitif. Tout est réglé par la constante `VISUEL_STUDIO` de `VitrineView.tsx` (chemin, dimensions, proportions du cadre, cadrage, fond).
+- Le composant `EditorialIllustration` (variante `studio`) est conservé.
+- Tests : `e2e/vitrine-sections.spec.ts` mis à jour (boutons retirés, visuel chargé et non rogné à 320, 390, 768 et 1440 px).
+
+## Vitrine — Hero fidèle à la maquette validée et animations (06/12/2026)
+
+- **Source** : maquette du Hero (capture composite) + visuel indépendant de la photographie (1536 × 1024). Le visuel contenait un faux damier de transparence incrusté : il a été détouré (fond réellement transparent).
+- **Calques** (`public/assets/vitrine/hero/`) : `photo.webp` (+ `photo-800.webp` pour mobile) et 6 calques isolés (éclat, bulles prévention, don de sang, cœur, calendrier, communauté). Superposés, ils reconstituent l'image d'origine à l'identique ; sous chaque bulle, la photographie est complétée par un remplissage flou, visible seulement pendant l'entrée. Aucun moustique.
+- **Cartes** : illustrations des 4 cartes extraites de la maquette (basse définition, bords fondus sur la teinte exacte de chaque carte).
+- **Composants** : `src/components/vitrine/HeroVisuel.tsx` (révélation circulaire de la photographie, bulles en cascade, profondeur au pointeur, flottement lent sur 3 bulles), `src/components/vitrine/HeroCartes.tsx` (cascade au défilement, soulèvement au survol). Textes et boutons : vrais éléments React dans `VitrineView.tsx`.
+- **En-tête et Hero** : conteneur de 1280 px de contenu (comme la maquette) ; navigation avec état actif de la section visible (soulignement animé), menu mobile inchangé (déjà animé).
+- **Accessibilité** : le titre animé mot par mot contient désormais de vraies espaces (avant : « Comprendresasanté » pour les lecteurs d'écran). prefers-reduced-motion : visuel complet sans animation.
+- L'ancienne composition du Hero (illustration éditoriale + carte « Rencontrez Sira ») est retirée de la page ; `EditorialIllustration` est conservé. Copie de l'ancien fichier : `D:\Care4All-SAUVEGARDE\avant-finition-03-05\VitrineView-avant-hero.tsx`.
+- Tests : `e2e/vitrine-hero.spec.ts` (contenu, actions, cartes, calques, animations, mouvement réduit, état actif, responsive 320 → 1920 px).
+
+## Vitrine — ergonomie des actions du Hero (06/12/2026)
+
+- Retour : le lien « Découvrir Care4All Studio » et le bouton « Installer l'application » ne semblaient pas cliquables.
+- Curseur « main » rétabli pour tous les boutons (Tailwind 4 l'avait retiré) : règle globale dans `src/index.css`. Les boutons désactivés affichent un curseur « interdit ».
+- Lien Studio : zone de clic de 48 px, fond au survol, flèche masquée sur ordinateur pour éviter un retour à la ligne à 1440 px. Bouton d'installation : bordure blanche, 44 px de haut.
+- Test : chaque action du Hero a un curseur « main » et une hauteur d'au moins 44 px (`e2e/vitrine-hero.spec.ts`).
+
+## Audit global et mode aperçu consolidé (06/12/2026)
+
+- **Audit** : 5 documents dans `docs/` (`AUDIT-GLOBAL-CARE4ALL.md`, `ETAT-AVANCEMENT-CARE4ALL.md`, `PARCOURS-ET-ROUTES-CARE4ALL.md`, `ENVIRONNEMENT-TEST-CARE4ALL.md`, `ROADMAP-CARE4ALL.md`) et des planches de captures (`docs/captures-audit/`).
+- **Mode aperçu** (amélioration de `dev:apercu`, pas un second système) :
+  - profils fictifs choisis dans la bannière « MODE APERÇU — DONNÉES FICTIVES » ;
+  - redirections simulées par profil ;
+  - organisation et suivi Studio fictifs ;
+  - prototype de modération sur `/apercu/moderation` ;
+  - activation limitée aux hôtes locaux ou privés.
+- **Correction trouvée par l'audit** : le build publié contenait du code d'aperçu inactif (imports différés inconditionnels). Les imports sont maintenant conditionnés ; le nouveau contrôle `npm run verifier:public` le garantit.
+- **Correction** : l'option « Modérateur (démonstration) » faisait échouer un test du Lot C (texte « Démonstration » ambigu). Elle est renommée « Modérateur (prototype) ».
+- **Tests** :
+  - Vitest 37/37 ;
+  - Playwright 189/200 sur la suite complète : 11 dépassements de délai dus à la charge, tous réussis lancés seuls ;
+  - fichiers concernés 86/86 ;
+  - `verifier:public` OK.

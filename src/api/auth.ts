@@ -1,6 +1,6 @@
 import { ApiError, apiFetch } from './http';
 import { ServiceNonConnecteError } from '../lib/auth';
-import { Uuid } from './studio/contrats';
+import { StatutVerification, TypeOrganisation, Uuid } from './studio/contrats';
 
 /**
  * Authentification Care4All ⇄ NestJS — identité commune à la PWA et à Studio,
@@ -18,6 +18,16 @@ export interface UtilisateurConnecte {
   localite?: string;
   avatar?: string;
   roles: ('citoyen' | 'membre_organisation' | 'moderateur' | 'administrateur')[];
+  /** Organisations dont l'utilisateur est membre (statut décidé par la modération) */
+  organisations: AffiliationOrganisation[];
+}
+
+export interface AffiliationOrganisation {
+  id: Uuid;
+  nom: string;
+  type: TypeOrganisation;
+  statutVerification: StatutVerification;
+  role: 'proprietaire' | 'editeur' | 'contributeur';
 }
 
 export interface DemandeInscription {
@@ -33,6 +43,7 @@ export const ENDPOINTS_AUTH = {
   connexion: '/auth/connexion',
   deconnexion: '/auth/deconnexion',
   oubli: '/auth/mot-de-passe/oubli',
+  reinitialisation: '/auth/mot-de-passe/reinitialisation',
   moi: '/moi',
 } as const;
 
@@ -44,22 +55,27 @@ export const authApi = {
   deconnexion: () => apiFetch<void>(ENDPOINTS_AUTH.deconnexion, { method: 'POST' }),
   /** Toujours 202, que l'adresse existe ou non (pas de divulgation des comptes existants). */
   oubli: (email: string) => apiFetch<void>(ENDPOINTS_AUTH.oubli, { method: 'POST', json: { email } }),
+  /** 204 : mot de passe changé, toutes les sessions fermées ; 400 code JETON_INVALIDE. */
+  reinitialisation: (jeton: string, motDePasse: string) =>
+    apiFetch<void>(ENDPOINTS_AUTH.reinitialisation, { method: 'POST', json: { jeton, motDePasse } }),
   /** 200 : utilisateur ; 401 code SESSION_EXPIREE : session expirée ; 401 sans code : pas de session. */
   moi: () => apiFetch<UtilisateurConnecte>(ENDPOINTS_AUTH.moi),
 };
 
-export type ContexteErreur = 'connexion' | 'inscription' | 'oubli';
+export type ContexteErreur = 'connexion' | 'inscription' | 'oubli' | 'reinitialisation';
 
 /** Message clair et honnête pour chaque type d'échec. */
 export function messageErreurAuth(err: unknown, contexte: ContexteErreur): { titre: string; detail: string } {
   if (err instanceof ServiceNonConnecteError) {
-    const titres = { connexion: 'La connexion n’est pas encore disponible.', inscription: 'La création de compte n’est pas encore disponible.', oubli: 'La réinitialisation n’est pas encore disponible.' };
+    const titres = { connexion: 'La connexion n’est pas encore disponible.', inscription: 'La création de compte n’est pas encore disponible.', oubli: 'La réinitialisation n’est pas encore disponible.', reinitialisation: 'La réinitialisation n’est pas encore disponible.' };
     return { titre: titres[contexte], detail: 'Le service d’authentification de Care4All n’est pas encore connecté : aucune donnée n’a été envoyée ni enregistrée.' };
   }
   if (err instanceof ApiError) {
     const code = (err.details as { code?: string } | undefined)?.code;
     if (err.status === 401 && contexte === 'connexion') return { titre: 'Adresse e-mail ou mot de passe incorrect.', detail: 'Vérifiez vos informations ou réinitialisez votre mot de passe.' };
     if (err.status === 403 && code === 'EMAIL_NON_VERIFIE') return { titre: 'Adresse e-mail à confirmer.', detail: 'Ouvrez le lien reçu par e-mail pour activer votre compte.' };
+    if (err.status === 400 && code === 'JETON_INVALIDE') return { titre: 'Lien expiré ou déjà utilisé.', detail: 'Demandez un nouveau lien de réinitialisation.' };
+    if (err.status === 400) return { titre: 'Certaines informations sont invalides.', detail: err.message };
     if (err.status === 409) return { titre: 'Un compte existe déjà avec cette adresse.', detail: 'Connectez-vous ou réinitialisez votre mot de passe.' };
     if (err.status === 429) return { titre: 'Trop de tentatives.', detail: 'Patientez quelques minutes avant de réessayer.' };
     if (err.status >= 500) return { titre: 'Le service rencontre un problème.', detail: 'Réessayez dans quelques instants.' };

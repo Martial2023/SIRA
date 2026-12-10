@@ -2,10 +2,12 @@
 node_modules/
 dist/
 dist-apercu/
+dist-integration/
 *.tsbuildinfo
 
 # Résultats de tests
 e2e/.resultats/
+e2e-integration/.resultats/
 playwright-report/
 test-results/
 coverage/
@@ -14,10 +16,12 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.integration
 
 # Éditeurs et système
 .vscode/*
 !.vscode/extensions.json
+!.vscode/tasks.json
 .idea/
 .DS_Store
 Thumbs.db

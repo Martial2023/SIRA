@@ -4,6 +4,7 @@ import { AlertCircle, CircleDot, Eye, ImagePlus, Save, Send, Trash2 } from 'luci
 import { studioApi } from '../../../api/studio/client';
 import { COULEURS_ACCENT, CouleurAccent, contenuVide, Media, OrganisationPublique, PageOrganisationContenu } from '../../../api/studio/contrats';
 import { ServiceNonConnecteError } from '../../../lib/auth';
+import { API_URL, ApiError } from '../../../api/http';
 import { Field, ServiceNotice, SubmitButton } from '../../forms/Field';
 import { OrganisationPublicPage } from '../OrganisationPublicPage';
 import { ApercuModal, BasculeFormat, CadreApercu, FormatApercu } from './ApercuModal';
@@ -46,6 +47,20 @@ const ZoneTexte: React.FC<{ label: string; valeur: string; onChange: (v: string)
 
 const listeDepuisTexte = (t: string) => t.split(',').map((x) => x.trim()).filter(Boolean);
 
+/** Retire les images encore locales (adresse `blob:`), qui ne peuvent pas être envoyées sans le module médias. */
+function sansImagesLocales(c: PageOrganisationContenu): { contenu: PageOrganisationContenu; retirees: number } {
+  const locale = (m?: Media) => Boolean(m?.url.startsWith('blob:'));
+  const galerie = c.galerie.filter((m) => !locale(m));
+  const retirees = Number(locale(c.identite.logo)) + Number(locale(c.identite.banniere)) + (c.galerie.length - galerie.length);
+  const identite = { ...c.identite, logo: locale(c.identite.logo) ? undefined : c.identite.logo, banniere: locale(c.identite.banniere) ? undefined : c.identite.banniere };
+  return { contenu: { ...c, identite, galerie }, retirees };
+}
+
+function messageErreurServeur(e: unknown, defaut: string): string {
+  if (e instanceof ApiError) return e.status >= 500 ? `${defaut} Le service rencontre un problème : réessayez.` : e.message || defaut;
+  return `${defaut} Vérifiez votre connexion puis réessayez.`;
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TELEPHONE = /^\+?[0-9][0-9\s.-]{7,}$/;
 const URL_SURE = /^https:\/\/[^\s.]+\.[^\s]{2,}$/;
@@ -85,6 +100,8 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
   const [apercuOuvert, setApercuOuvert] = useState(false);
   const [action, setAction] = useState<null | 'enregistrer' | 'soumettre'>(null);
   const [message, setMessage] = useState<null | 'enregistrer' | 'soumettre'>(null);
+  /** Résultat réel renvoyé par le serveur (succès confirmé ou erreur), jamais supposé */
+  const [retour, setRetour] = useState<null | { ton: 'succes' | 'erreur'; texte: string }>(null);
   const [erreurImage, setErreurImage] = useState<string | null>(null);
   /** Vrai dès la première modification : le brouillon n'existe que dans cette page. */
   const [modifie, setModifie] = useState(false);
@@ -100,6 +117,24 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
     window.addEventListener('beforeunload', avertir);
     return () => window.removeEventListener('beforeunload', avertir);
   }, [modifie]);
+
+  // Brouillon enregistré sur le serveur : chargé à l'ouverture (API connectée uniquement)
+  useEffect(() => {
+    if (!API_URL || !organisationId) return;
+    let actif = true;
+    studioApi
+      .lirePage(organisationId)
+      .then((page) => {
+        if (!actif) return;
+        setContenu(page.contenu);
+        setTexteDomaines(page.contenu.presentation.domaines.join(', '));
+        setTexteZones(page.contenu.localisation.zonesAction.join(', '));
+      })
+      .catch((e) => actif && setRetour({ ton: 'erreur', texte: messageErreurServeur(e, 'Le brouillon enregistré n’a pas pu être chargé.') }));
+    return () => {
+      actif = false;
+    };
+  }, [organisationId]);
 
   // Libère les URL locales des images à la fermeture de l'éditeur
   useEffect(
@@ -154,10 +189,21 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
     }
     setAction(type);
     try {
-      if (type === 'enregistrer') await studioApi.enregistrerPage(organisationId ?? '', organisation.contenu);
+      setRetour(null);
+      // Les images restent locales tant que l'envoi de médias n'est pas disponible : elles ne sont pas transmises.
+      const { contenu: envoye, retirees } = sansImagesLocales(organisation.contenu);
+      if (type === 'enregistrer') await studioApi.enregistrerPage(organisationId ?? '', envoye);
       else await studioApi.soumettrePage(organisationId ?? '');
+      if (type === 'enregistrer') setModifie(false);
+      setRetour({
+        ton: 'succes',
+        texte:
+          (type === 'enregistrer' ? 'Brouillon enregistré sur le serveur Care4All.' : 'Page soumise : elle sera vérifiée avant publication.') +
+          (type === 'enregistrer' && retirees ? ` ${retirees} image(s) non envoyée(s) : l’envoi de médias arrive dans un prochain lot.` : ''),
+      });
     } catch (e) {
       if (e instanceof ServiceNonConnecteError) setMessage(type);
+      else setRetour({ ton: 'erreur', texte: messageErreurServeur(e, type === 'enregistrer' ? 'L’enregistrement a échoué.' : 'La soumission a échoué.') });
     } finally {
       setAction(null);
     }
@@ -174,7 +220,9 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
           <p className="font-display font-bold text-sm" style={{ color: p.primary }}>Care4All Studio / Ma page publique</p>
           <h1 className="mt-1 font-display font-extrabold text-3xl tracking-[-0.02em]">Éditeur de page publique</h1>
           <p className="mt-1 text-sm" style={{ color: p.muted }}>
-            Brouillon local : rien n’est enregistré sur un serveur tant que le service n’est pas connecté.
+            {API_URL
+              ? 'Le brouillon est enregistré sur le serveur Care4All quand vous cliquez sur « Enregistrer ».'
+              : 'Brouillon local : rien n’est enregistré sur un serveur tant que le service n’est pas connecté.'}
           </p>
           <AnimatePresence>
             {modifie && (
@@ -211,6 +259,21 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
           </SubmitButton>
         </div>
       </div>
+
+      <AnimatePresence>
+        {retour && (
+          <motion.p
+            role={retour.ton === 'erreur' ? 'alert' : 'status'}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="p-4 rounded-2xl border text-sm font-semibold"
+            style={retour.ton === 'succes' ? { backgroundColor: p.tintTurquoise, borderColor: p.secondary, color: p.ink } : { backgroundColor: p.tintRose, borderColor: p.rose, color: p.ink }}
+          >
+            {retour.texte}
+          </motion.p>
+        )}
+      </AnimatePresence>
 
       <ServiceNotice visible={message !== null}>
         <strong>{message === 'soumettre' ? 'La soumission' : 'L’enregistrement'} n’est pas encore disponible.</strong> L’API

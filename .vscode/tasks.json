@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Care4All : créer la base de développement (une seule fois)",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/creer-base-dev.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "Care4All : migrations + comptes de test",
+      "type": "shell",
+      "command": "npm --prefix api run db:migrate && npm --prefix api run db:seed",
+      "problemMatcher": []
+    },
+    {
+      "label": "Care4All : API NestJS (port 3000)",
+      "type": "shell",
+      "command": "npm run api:dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Care4All : frontend connecté (mode B, port 5173)",
+      "type": "shell",
+      "command": "npm run dev:integration",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Care4All : mode B complet (API + frontend)",
+      "dependsOn": ["Care4All : API NestJS (port 3000)", "Care4All : frontend connecté (mode B, port 5173)"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Care4All : aperçu visuel sans backend (mode A)",
+      "type": "shell",
+      "command": "npm run dev:apercu",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

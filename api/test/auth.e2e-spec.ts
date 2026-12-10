@@ -8,6 +8,7 @@ import { PrismaClient } from '@prisma/client';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configurerApp } from '../src/configurer-app';
+import { schemaDeTest, sqlViderTest } from './base-test';
 import { semer } from '../prisma/seed';
 
 const MOT_DE_PASSE = 'Motdepasse-e2e-1';
@@ -37,11 +38,10 @@ async function connecte(email: string) {
 const orgId = (slug: string) => prisma.organisation.findUniqueOrThrow({ where: { slug } }).then((o) => o.id);
 
 beforeAll(async () => {
-  if (process.env.NODE_ENV !== 'test' || !/care4all_test/.test(process.env.DATABASE_URL ?? '')) {
-    throw new Error('Tests e2e : base de test requise (api/.env.test, base care4all_test).');
-  }
+  if (process.env.NODE_ENV !== 'test') throw new Error('Tests e2e : NODE_ENV=test requis (api/.env.test).');
+  const schema = schemaDeTest(process.env.DATABASE_URL); // refuse toute cible qui n'est pas dédiée aux tests
   prisma = new PrismaClient();
-  await prisma.$executeRawUnsafe('TRUNCATE "Session", "ReinitialisationMotDePasse", "Adhesion", "PageOrganisation", "Organisation", "Utilisateur" CASCADE');
+  await prisma.$executeRawUnsafe(sqlViderTest(schema));
   await semer(prisma, MOT_DE_PASSE);
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
   app = module.createNestApplication({ bodyParser: false });

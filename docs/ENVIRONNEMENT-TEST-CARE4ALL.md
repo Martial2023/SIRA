@@ -139,17 +139,23 @@ Neon est utilisé **temporairement**, pour le développement et les tests avec d
 Avant d'y stocker de vraies données (utilisateurs, échanges avec Sira), valider l'hébergement des données de santé
 (hors du Bénin) auprès de l'APDP, ou migrer vers la base définitive : seules `DATABASE_URL` / `DIRECT_URL` changent.
 
-1. Créer un projet Neon `care4all`, **région Europe (Frankfurt)** (non modifiable ensuite).
-2. Dans l'onglet *Databases* du projet, créer deux bases : `care4all_dev` et `care4all_test`.
-3. Copier `api/.env.example` en `api/.env` et `api/.env.test`, puis y coller les adresses fournies par Neon
-   (bouton *Connect*) en suivant le modèle « Option 1 » :
-   - `.env` → base `care4all_dev`, `NODE_ENV=development` ;
-   - `.env.test` → base `care4all_test`, `NODE_ENV=test`.
-   Ne jamais coller ces adresses dans un chat, un ticket ou un commit : elles contiennent le mot de passe.
+1. Projet Neon `care4all`, **région Europe (Frankfurt)**, **une seule base** : `care4all_db`.
+2. Dans cette base, deux **schémas** séparés :
+   - `public` : données de développement (`api/.env`, `NODE_ENV=development`) ;
+   - `care4all_test` : tests automatisés (`api/.env.test`, `NODE_ENV=test`), créé automatiquement par
+     `prisma migrate deploy` au premier lancement des tests, puis **vidé à chaque lancement**.
+3. Copier `api/.env.example` en `api/.env` et `api/.env.test` et y coller les adresses fournies par Neon
+   (bouton *Connect* → *Copy snippet*, sans afficher le mot de passe) selon le modèle « Option 1 ».
+   Pour `.env.test` : adresse **directe** (sans `-pooler`) suivie de `&schema=care4all_test`, sur les deux lignes.
+   Ne jamais coller ces adresses dans un chat, un ticket, une capture ou un commit : elles contiennent le mot de passe.
 4. `cd api ; npm run db:deploy ; npm run db:seed` puis `npm run dev`. Contrôle : http://localhost:3000/api/sante.
 
-Garde-fous : le seed refuse la production et toute base distante autre que Neon `care4all_dev` / `care4all_test` ;
-les tests e2e refusent toute base dont le nom ne contient pas `care4all_test` (ils vident la base à chaque lancement).
+Garde-fous (vérifiés par des tests unitaires) :
+- le seed refuse la production et toute base distante autre que Neon `care4all_dev` / `care4all_db` / `care4all_test` ;
+- les tests refusent, **avant toute écriture**, une cible qui n'est ni le schéma `care4all_test` ni la base
+  `care4all_test` ; tout le SQL brut des tests est qualifié par ce schéma (`"care4all_test"."Session"`…) :
+  le schéma `public` (développement) ne peut pas être vidé par erreur.
+
 Sur l'offre gratuite, la base se met en veille : la première requête après une pause est plus lente.
 
 ### Option de secours : PostgreSQL local

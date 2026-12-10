@@ -1,6 +1,5 @@
-import { execSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
-import { MOT_DE_PASSE_TEST } from './preparer-base';
+import { MOT_DE_PASSE_TEST, sqlTest, table } from './preparer-base';
 
 /**
  * Chaîne complète React → NestJS → PostgreSQL (base de test), dans un vrai navigateur.
@@ -25,9 +24,6 @@ async function connexionStudio(page: Page, email: string) {
   await page.getByRole('button', { name: 'Se connecter' }).click();
 }
 
-function sql(requete: string) {
-  execSync('npx dotenv -e .env.test -- prisma db execute --stdin', { cwd: 'api', input: requete, stdio: ['pipe', 'ignore', 'inherit'] });
-}
 
 test('A. création réelle d’un compte puis connexion avec ce compte', async ({ page }) => {
   await page.goto('/app/inscription');
@@ -115,7 +111,7 @@ test('H. session expirée : retour à la connexion avec message, destination con
   await page.goto('/app/connexion?suite=%2Fapp%2Fsante-conseils');
   await connexionPwa(page, 'citoyen@care4all.test');
   await expect(page).toHaveURL('/app/sante-conseils');
-  sql(`UPDATE "Session" SET "expireLe" = now() - interval '1 minute' WHERE "revoqueeLe" IS NULL AND "utilisateurId" = (SELECT id FROM "Utilisateur" WHERE email = 'citoyen@care4all.test');`);
+  sqlTest(`UPDATE ${table('Session')} SET "expireLe" = now() - interval '1 minute' WHERE "revoqueeLe" IS NULL AND "utilisateurId" = (SELECT id FROM ${table('Utilisateur')} WHERE email = 'citoyen@care4all.test');`);
   await page.reload();
   await expect(page).toHaveURL(/\/app\/connexion\?raison=session-expiree&suite=%2Fapp%2Fsante-conseils/);
   await expect(page.getByText('Votre session a expiré.')).toBeVisible();

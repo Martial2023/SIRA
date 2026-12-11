@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:integration": "playwright test -c playwright.integration.config.ts",
+    "test:e2e:formulaires": "playwright test -c playwright.formulaires.config.ts",
     "typecheck": "tsc -b",
     "verifier:public": "node scripts/verifier-build-public.mjs",
     "api:dev": "npm --prefix api run dev",

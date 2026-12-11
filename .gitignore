@@ -3,11 +3,13 @@ node_modules/
 dist/
 dist-apercu/
 dist-integration/
+dist-formulaires/
 *.tsbuildinfo
 
 # Résultats de tests
 e2e/.resultats/
 e2e-integration/.resultats/
+e2e-formulaires/.resultats/
 playwright-report/
 test-results/
 coverage/

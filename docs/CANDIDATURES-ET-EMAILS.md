@@ -77,7 +77,36 @@ Nouvelles routes :
 
 **À fournir par le porteur du projet** : un compte chez un fournisseur d'e-mails et un domaine d'envoi vérifié (SPF et DKIM). Il faut ensuite renseigner les variables ci-dessus dans `api/.env`, sans jamais les envoyer dans une conversation.
 
-## 3. Tests
+## 3. Développement : confirmation automatique des comptes de test (sans fournisseur d'e-mails)
+
+En attendant le choix d'un fournisseur SMTP, les comptes de test peuvent être confirmés automatiquement après 10 secondes.
+
+**Activation, uniquement par l'environnement du serveur**, dans `api/.env` :
+
+```
+CONFIRMATION_TEST_AUTO_SECONDES=10
+VERIFICATION_EMAIL_OBLIGATOIRE=true   # pour tester le parcours réel (connexion refusée avant confirmation)
+```
+
+**Garde-fous :**
+- L'API refuse de démarrer si la variable est présente en production.
+- Elle refuse aussi si la base n'est pas une base locale ou une base Neon de développement ou de test (`care4all_dev`, `care4all_db`, `care4all_test`). C'est la même garde que le script de seed.
+- Seules les adresses réservées aux tests sont éligibles : `…@xxx.test`, `…@example.org`, `.com`, `.net`, `…@xxx.example`. Des domaines contrôlés par l'équipe peuvent s'ajouter avec `CONFIRMATION_TEST_DOMAINES`. Une adresse Gmail ou toute autre adresse réelle n'est jamais confirmée automatiquement.
+- Le délai est décidé par le serveur. À la création du compte, il enregistre dans Neon la date d'éligibilité (`Utilisateur.confirmationTestLe`). Il la vérifie ensuite :
+  - quand l'écran appelle `POST /api/auth/confirmation-test`, ce qui exige l'e-mail et le mot de passe du compte ;
+  - à chaque connexion. Le compte est donc confirmé même si l'écran a été fermé.
+- Rien ne peut l'activer depuis l'URL ou le navigateur. L'interface ne l'affiche que si le serveur l'annonce dans sa réponse.
+- Le code d'interface est exclu de la version publique (`MODE === 'production'`). `npm run verifier:public` vérifie son absence.
+- Aucun e-mail n'est envoyé à une adresse de test, et l'écran ne prétend jamais le contraire.
+- Les rôles ne changent pas. Un compte de test confirmé reste « citoyen ». Une candidature Studio reste « soumise » : seule la modération peut l'approuver. Pour tester les espaces approuvés, il faut utiliser les comptes fictifs du seed.
+- `npm run dev:apercu` n'est pas concerné : ses sessions sont fictives et n'appellent pas le serveur.
+
+**Parcours :**
+1. Création du compte ; l'écran affiche « Compte créé — confirmation de test en cours ».
+2. Après 10 s, le serveur confirme l'adresse et l'écran affiche « Adresse de test confirmée » avec le bouton « Se connecter ».
+3. En cas d'échec, l'écran affiche un message et le bouton « Réessayer ».
+
+## 4. Tests
 
 | Suite | Contenu |
 |---|---|

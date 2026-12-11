@@ -237,6 +237,15 @@ describe('Sécurité transversale', () => {
     expect(r.body.code).toBe('SIRA_NON_CONNECTE');
   });
 
+  it('confirmation automatique des comptes de test : inexistante sans configuration explicite', async () => {
+    const r = await navigateur().post('/api/auth/confirmation-test', { email: 'citoyen@care4all.test', motDePasse: MOT_DE_PASSE });
+    expect(r.status).toBe(404);
+    const i = await navigateur().post('/api/auth/inscription', {
+      prenom: 'Sans', nom: 'Auto', email: 'sans.auto@care4all.test', motDePasse: 'Sans-auto-2026', consentements: { conditions: true, confidentialite: true },
+    });
+    expect(i.body).toEqual({ emailVerificationEnvoye: false });
+  });
+
   it('santé du service : base joignable', async () => {
     expect((await request(serveur()).get('/api/sante')).body).toEqual({ statut: 'ok', base: 'ok' });
   });

@@ -97,6 +97,9 @@ export class CandidaturesController {
     const [prenom, ...reste] = d.nom.split(/\s+/);
     const maintenant = new Date();
     const motDePasseHash = await argon2.hash(d.motDePasse, OPTIONS_ARGON2);
+    // Compte de TEST (développement) : adresse confirmée automatiquement après le délai. L'organisation, elle,
+    // reste « soumise » : seule la modération peut l'approuver.
+    const confirmationTestLe = this.auth.dateConfirmationTest(d.email, maintenant);
     let resultat: { utilisateur: { id: string; prenom: string; email: string }; organisationId: string };
     try {
       resultat = await this.prisma.$transaction(async (tx) => {
@@ -108,6 +111,7 @@ export class CandidaturesController {
             nom: reste.join(' ') || prenom,
             conditionsAccepteesLe: maintenant,
             confidentialiteAccepteeLe: maintenant,
+            confirmationTestLe,
           },
           select: { id: true, prenom: true, email: true },
         });
@@ -139,8 +143,9 @@ export class CandidaturesController {
       throw e;
     }
 
-    const emailVerificationEnvoye = await this.auth.envoyerVerification(resultat.utilisateur);
-    if (this.email.actif) await this.email.envoyer({ a: resultat.utilisateur.email, ...modeles.candidatureRecue(prenom, d.organisation) });
-    return { organisationId: resultat.organisationId, statut: 'soumis' as const, emailVerificationEnvoye };
+    const suite = await this.auth.suiteCreation(resultat.utilisateur, confirmationTestLe);
+    // Aucun e-mail réel vers une adresse de test.
+    if (this.email.actif && !confirmationTestLe) await this.email.envoyer({ a: resultat.utilisateur.email, ...modeles.candidatureRecue(prenom, d.organisation) });
+    return { organisationId: resultat.organisationId, statut: 'soumis' as const, ...suite };
   }
 }

@@ -68,6 +68,18 @@ export class AuthController {
     await this.auth.verifierEmail(d.jeton);
   }
 
+  /**
+   * DÉVELOPPEMENT UNIQUEMENT (CONFIRMATION_TEST_AUTO_SECONDES) : confirme l'adresse d'un compte de test après le délai.
+   * 204 confirmé ; 409 CONFIRMATION_EN_ATTENTE (resteSecondes) ; 403 non éligible ; 401 identifiants ; 404 désactivé.
+   */
+  @Public()
+  @Throttle(LIMITE_AUTH)
+  @Post('confirmation-test')
+  @HttpCode(204)
+  async confirmationTest(@Body() d: ConnexionDto) {
+    await this.auth.confirmerCompteTest(d.email, d.motDePasse);
+  }
+
   /** Toujours 202 (aucune divulgation des comptes existants). */
   @Public()
   @Throttle(LIMITE_AUTH)

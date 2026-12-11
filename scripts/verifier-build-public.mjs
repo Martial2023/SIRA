@@ -1,11 +1,11 @@
 /**
- * Vérifie que la version publiée (`dist/`, produite par `npm run build`) ne contient rien du mode aperçu.
+ * Vérifie que la version publiée (`dist/`, produite par `npm run build`) ne contient rien du mode aperçu ni de la confirmation automatique des comptes de test (développement).
  * Usage : npm run build && npm run verifier:public
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const MARQUEURS = ['MODE APERÇU', 'Profil fictif', 'c4a.apercu.profil', 'ONG Lumière Communautaire', 'Association Horizon Santé', 'apercu/moderation', 'Simuler la connexion MFA'];
+const MARQUEURS = ['MODE APERÇU', 'Profil fictif', 'c4a.apercu.profil', 'ONG Lumière Communautaire', 'Association Horizon Santé', 'apercu/moderation', 'Simuler la connexion MFA', 'confirmation de test en cours', '/auth/confirmation-test'];
 const dossier = 'dist/assets';
 const trouves = [];
 for (const f of readdirSync(dossier).filter((x) => x.endsWith('.js'))) {

@@ -25,6 +25,7 @@ import { StudioHeader } from './StudioHeader';
 import { Field, FieldError, ServiceNotice, SubmitButton } from '../forms/Field';
 import { Stagger, StaggerItem, pressable } from '../motion/primitives';
 import { MODE_APERCU, ServiceNonConnecteError, suiteSure } from '../../lib/auth';
+import { CONFIRMATION_TEST_DISPONIBLE, ConfirmationCompteTest } from '../forms/ConfirmationCompteTest';
 import { deposerCandidature, JUSTIFICATIFS, messageErreurCandidature, type ResultatCandidature } from '../../api/candidature';
 import { authApi, messageErreurAuth } from '../../api/auth';
 import { useSession } from '../../lib/session';
@@ -175,11 +176,20 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
               Votre dossier « {dossier.organisation.trim()} » et ses {fichiers.length} justificatif(s) ont été enregistrés par Care4All.
               Une personne de l’équipe va les examiner ; l’accès au tableau de bord n’est ouvert qu’après approbation.
             </p>
+            {CONFIRMATION_TEST_DISPONIBLE && resultat.confirmationTest ? (
+              <ConfirmationCompteTest
+                email={compte.email}
+                motDePasse={compte.motDePasse}
+                delaiSecondes={resultat.confirmationTest.delaiSecondes}
+                suite={<p className="text-sm">L’organisation reste en attente de vérification par l’équipe Care4All : connectez-vous pour suivre votre candidature.</p>}
+              />
+            ) : (
             <p className="leading-relaxed">
               {resultat.emailVerificationEnvoye
                 ? `Un lien de confirmation a été envoyé à ${compte.email.trim()} : ouvrez-le pour activer votre compte, puis connectez-vous à Studio pour suivre votre dossier.`
                 : 'Connectez-vous à Studio avec votre adresse et votre mot de passe pour suivre la vérification de votre dossier.'}
             </p>
+            )}
             <Link to={studioPath('connexion')} className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm ${theme.styles.buttonPrimary}`}>
               Se connecter à Studio <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>

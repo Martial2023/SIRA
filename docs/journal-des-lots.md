@@ -465,3 +465,39 @@ Résultats des tests :
 | Intégration Playwright React → NestJS → Neon | 4 réussis, 11 en échec, 5 non exécutés |
 
 Les échecs d'intégration ne proviennent pas du code. Neon est devenu injoignable au milieu de l'exécution (« Can't reach database server », délai de connexion dépassé), et GitHub était injoignable au même moment. Ces tests sont à relancer sur une connexion stable.
+
+## Confirmation automatique des comptes de test après 10 s (12/12/2026)
+
+Mécanisme de développement uniquement, en attendant un fournisseur SMTP. Détail : `CANDIDATURES-ET-EMAILS.md` §3.
+
+Fonctionnement :
+
+- Activation explicite par `CONFIRMATION_TEST_AUTO_SECONDES`.
+- Refus au démarrage en production, et sur toute base qui n'est pas une base de développement ou de test.
+- Seules les adresses réservées aux tests sont éligibles.
+- Le serveur enregistre la date d'éligibilité dans Neon (`Utilisateur.confirmationTestLe`, migration additive `20261212200000_confirmation_test`) et la vérifie lui-même : à l'appel de `POST /auth/confirmation-test` (identifiants exigés) et à chaque connexion.
+- Les écrans « Compte créé — confirmation de test en cours » et « Réessayer » sont exclus de la version publique (vérifié par `verifier:public`).
+- Aucun e-mail n'est envoyé. Les rôles et les statuts Studio ne changent pas.
+
+Résultats des tests :
+
+| Suite | Résultat |
+|---|---|
+| e2e « confirmation de test » sur Neon `care4all_test` | 8/8 |
+| Unitaires API | 34/34 |
+| Formulaires | 59/59 |
+| Vitest | 45/45 |
+| Build et `verifier:public` (9 marqueurs) | OK |
+
+La suite e2e « confirmation de test » couvre :
+
+- l'adresse non confirmée avant 10 s ;
+- la connexion refusée avant le délai quand la vérification est exigée ;
+- la confirmation après 10 s, persistée dans Neon ;
+- la connexion, la déconnexion et la reconnexion ;
+- la confirmation à la connexion sans passer par l'écran ;
+- les permissions inchangées ;
+- l'adresse ordinaire jamais confirmée ;
+- la candidature Studio, qui reste « soumise ».
+
+Les autres suites e2e (auth, candidatures, données publiques) n'ont pas pu être relancées. Neon coupait la connexion à chaque tentative : les erreurs réseau (« Can't reach database server ») correspondent exactement aux échecs. Ces mêmes suites passaient 44/44 plus tôt dans la journée.

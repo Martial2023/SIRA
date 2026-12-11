@@ -1,3 +1,5 @@
+import { baseAutoriseePourSeed } from './base-developpement';
+
 /**
  * Configuration lue depuis l'environnement, validée au démarrage (l'API refuse de démarrer si elle est incohérente).
  */
@@ -14,6 +16,22 @@ export interface Configuration {
    * `smtpUrl` = « journal » (développement et tests uniquement) : messages gardés en mémoire et résumés dans le journal.
    */
   email?: { smtpUrl: string; expediteur: string };
+  /**
+   * Confirmation automatique des comptes de TEST (développement uniquement, en attendant un fournisseur d'e-mails).
+   * Activée seulement par CONFIRMATION_TEST_AUTO_SECONDES, jamais en production, jamais sur une base autre que
+   * locale ou Neon de développement/test, et seulement pour des adresses réservées aux tests.
+   */
+  confirmationTest?: { delaiSecondes: number; domaines: string[] };
+}
+
+/** Domaines réservés aux tests et à la documentation (RFC 2606 / 6761) : ils ne peuvent appartenir à personne. */
+export const DOMAINES_RESERVES = ['test', 'example', 'invalid', 'localhost', 'example.com', 'example.net', 'example.org'];
+
+/** L'adresse appartient-elle à un domaine réservé aux tests (ou à un domaine contrôlé explicitement listé) ? */
+export function adresseDeTest(email: string, domaines: string[]): boolean {
+  const domaine = email.trim().toLowerCase().split('@')[1] ?? '';
+  if (!domaine) return false;
+  return domaines.some((d) => domaine === d || domaine.endsWith(`.${d}`));
 }
 
 export function chargerConfiguration(env: NodeJS.ProcessEnv = process.env): Configuration {
@@ -45,6 +63,7 @@ export function chargerConfiguration(env: NodeJS.ProcessEnv = process.env): Conf
     verificationEmailObligatoire: env.VERIFICATION_EMAIL_OBLIGATOIRE === 'true' || production,
     urlApplication: urlApplication(env.URL_APPLICATION ?? originesAutorisees[0], production),
     email: configurationEmail(env, production),
+    confirmationTest: configurationConfirmationTest(env, environnement),
   };
 }
 
@@ -70,6 +89,22 @@ function configurationEmail(env: NodeJS.ProcessEnv, production: boolean): Config
   if (!/^smtps?:\/\//.test(smtpUrl)) throw new Error('SMTP_URL doit commencer par smtp:// ou smtps://');
   if (!expediteur) throw new Error('EMAIL_EXPEDITEUR manquant (ex. « Care4All <ne-pas-repondre@votre-domaine> »)');
   return { smtpUrl, expediteur };
+}
+
+function configurationConfirmationTest(env: NodeJS.ProcessEnv, environnement: Configuration['environnement']): Configuration['confirmationTest'] {
+  const valeur = env.CONFIRMATION_TEST_AUTO_SECONDES?.trim();
+  if (!valeur) return undefined;
+  if (environnement === 'production') throw new Error('CONFIRMATION_TEST_AUTO_SECONDES est interdit en production');
+  const refus = baseAutoriseePourSeed(env.DATABASE_URL, environnement);
+  if (refus) throw new Error(`CONFIRMATION_TEST_AUTO_SECONDES refusé : ${refus}`);
+  const delaiSecondes = Number(valeur);
+  if (!Number.isInteger(delaiSecondes) || delaiSecondes < 1 || delaiSecondes > 300) throw new Error('CONFIRMATION_TEST_AUTO_SECONDES : entier de 1 à 300 attendu');
+  const controles = (env.CONFIRMATION_TEST_DOMAINES ?? '')
+    .split(',')
+    .map((d) => d.trim().toLowerCase().replace(/^@/, ''))
+    .filter(Boolean);
+  for (const d of controles) if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) throw new Error(`CONFIRMATION_TEST_DOMAINES : domaine invalide « ${d} »`);
+  return { delaiSecondes, domaines: [...DOMAINES_RESERVES, ...controles] };
 }
 
 export const CONFIGURATION = Symbol('CONFIGURATION');

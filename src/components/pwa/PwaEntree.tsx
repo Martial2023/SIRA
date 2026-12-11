@@ -9,6 +9,7 @@ import { Field, FieldError, ServiceNotice, SubmitButton } from '../forms/Field';
 import { marquerOnboardingVu, suiteSure } from '../../lib/auth';
 import { authApi, messageErreurAuth } from '../../api/auth';
 import { ApiError } from '../../api/http';
+import { CONFIRMATION_TEST_DISPONIBLE, ConfirmationCompteTest } from '../forms/ConfirmationCompteTest';
 import { EtatVide } from '../ui/Etats';
 import { Modale } from '../ui/Superpositions';
 import { entreePath } from '../../routing';
@@ -341,7 +342,7 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
   const [echec, setEchec] = useState<{ titre: string; detail: string } | null>(null);
   const [nonConfirmee, setNonConfirmee] = useState(false);
   const [renvoi, setRenvoi] = useState<null | 'envoi' | string>(null);
-  const [verificationEnvoyee, setVerificationEnvoyee] = useState<false | 'verification' | 'cree'>(false);
+  const [verificationEnvoyee, setVerificationEnvoyee] = useState<false | 'verification' | 'cree' | { test: number }>(false);
   const [docLegal, setDocLegal] = useState<null | 'conditions' | 'confidentialite'>(null);
 
   const erreurs = {
@@ -383,7 +384,13 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
           consentements: { conditions: v.conditions, confidentialite: v.confidentialite },
         });
         // Compte créé par le serveur. On affiche ce qu'il a réellement fait : e-mail de confirmation envoyé ou non.
-        setVerificationEnvoyee(resultat.emailVerificationEnvoye ? 'verification' : 'cree');
+        setVerificationEnvoyee(
+          CONFIRMATION_TEST_DISPONIBLE && resultat.confirmationTest
+            ? { test: resultat.confirmationTest.delaiSecondes }
+            : resultat.emailVerificationEnvoye
+            ? 'verification'
+            : 'cree',
+        );
       } else {
         await authApi.connexion(v.email.trim(), v.motDePasse);
         // Session ouverte par le serveur (cookie) : rechargement vers la page demandée, la session est relue au démarrage
@@ -411,6 +418,26 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
       setRenvoi(`${m.titre} ${m.detail}`);
     }
   };
+
+  if (CONFIRMATION_TEST_DISPONIBLE && typeof verificationEnvoyee === 'object') {
+    return (
+      <EntreeLayout>
+        <h1 className="sr-only">Compte créé</h1>
+        <div className="mt-6 rounded-[2rem] bg-white border border-[#E6DFD3] p-5 sm:p-7">
+          <ConfirmationCompteTest
+            email={v.email}
+            motDePasse={v.motDePasse}
+            delaiSecondes={verificationEnvoyee.test}
+            suite={
+              <button type="button" onClick={() => navigate(entreePath('connexion', suite))} className={`inline-flex items-center gap-2 px-5 py-2.5 ${theme.styles.buttonPrimary}`}>
+                Se connecter
+              </button>
+            }
+          />
+        </div>
+      </EntreeLayout>
+    );
+  }
 
   if (verificationEnvoyee) {
     return (

@@ -51,7 +51,9 @@ export const ENDPOINTS_AUTH = {
 
 export const authApi = {
   /** 201 : compte créé, e-mail de vérification envoyé par le serveur ; 409 : adresse déjà utilisée. */
-  inscription: (d: DemandeInscription) => apiFetch<{ emailVerificationEnvoye: boolean }>(ENDPOINTS_AUTH.inscription, { method: 'POST', json: d }),
+  inscription: (d: DemandeInscription) =>
+    apiFetch<{ emailVerificationEnvoye: boolean; confirmationTest?: { delaiSecondes: number } }>(ENDPOINTS_AUTH.inscription, { method: 'POST', json: d }),
+
   /** 200 : session ouverte (cookie) ; 401 : identifiants incorrects ; 403 code EMAIL_NON_VERIFIE. */
   connexion: (email: string, motDePasse: string) => apiFetch<UtilisateurConnecte>(ENDPOINTS_AUTH.connexion, { method: 'POST', json: { email, motDePasse } }),
   deconnexion: () => apiFetch<void>(ENDPOINTS_AUTH.deconnexion, { method: 'POST' }),

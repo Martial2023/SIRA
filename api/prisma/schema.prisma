@@ -66,6 +66,9 @@ model Utilisateur {
   /// Consentements acceptés à l'inscription (horodatés)
   conditionsAccepteesLe     DateTime
   confidentialiteAccepteeLe DateTime
+  /// Date à partir de laquelle l'adresse d'un compte de TEST peut être confirmée automatiquement
+  /// (développement uniquement, CONFIRMATION_TEST_AUTO_SECONDES ; null pour tout autre compte).
+  confirmationTestLe        DateTime?
   /// Compte de développement créé par le script de seed (jamais en production)
   compteDeTest              Boolean      @default(false)
   creeLe                    DateTime     @default(now())

@@ -22,6 +22,8 @@ export interface ResultatCandidature {
   organisationId: Uuid;
   statut: 'soumis';
   emailVerificationEnvoye: boolean;
+  /** Développement uniquement : l'adresse de ce compte de test sera confirmée automatiquement par le serveur. */
+  confirmationTest?: { delaiSecondes: number };
 }
 
 export function deposerCandidature(d: DemandeCandidature, fichiers: File[]) {

@@ -499,3 +499,90 @@ test.describe('PWA — saisie Sira', () => {
     await expect(champ).toHaveValue('');
   });
 });
+
+/* ------------------------------------------------------------------ Développement : confirmation automatique des comptes de test */
+
+test.describe('Développement — confirmation automatique d’un compte de test', () => {
+  const remplirInscription = async (page: import('@playwright/test').Page) => {
+    await page.goto('/app/inscription');
+    await page.getByLabel('Prénom').fill('Awa');
+    await page.getByLabel('Nom', { exact: true }).fill('Test');
+    await page.getByLabel('Adresse e-mail').fill('awa@care4all.test');
+    await page.getByLabel('Mot de passe', { exact: true }).fill('motdepasse2026');
+    await page.getByLabel('Confirmer le mot de passe').fill('motdepasse2026');
+    for (const box of await page.getByRole('checkbox').all()) await box.check();
+    await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  };
+
+  test('annoncée par le serveur : attente, puis confirmation demandée au serveur et connexion proposée', async ({ page, api }) => {
+    api.sur('POST /auth/inscription', { status: 201, body: { emailVerificationEnvoye: false, confirmationTest: { delaiSecondes: 2 } } });
+    api.sur('POST /auth/confirmation-test', { status: 204 });
+    await remplirInscription(page);
+    await expect(page.getByRole('heading', { name: 'Compte créé — confirmation de test en cours' })).toBeVisible();
+    await expect(page.getByText(/aucun e-mail n’est envoyé/)).toBeVisible();
+    await expect(page.getByText(/lien de confirmation a été envoyé/)).toHaveCount(0);
+    expect(api.envoyees('/auth/confirmation-test')).toHaveLength(0); // rien avant la fin du délai
+    await expect(page.getByRole('heading', { name: 'Adresse de test confirmée' })).toBeVisible({ timeout: 15_000 });
+    expect(api.envoyees('/auth/confirmation-test', 'POST').map((r) => r.corps)).toEqual([{ email: 'awa@care4all.test', motDePasse: 'motdepasse2026' }]);
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await expect(page).toHaveURL(/\/app\/connexion/);
+  });
+
+  test('le serveur décide : « encore en attente » fait patienter, puis confirme', async ({ page, api }) => {
+    let appels = 0;
+    api.sur('POST /auth/inscription', { status: 201, body: { emailVerificationEnvoye: false, confirmationTest: { delaiSecondes: 0 } } });
+    api.sur('POST /auth/confirmation-test', () => (++appels === 1 ? { status: 409, body: { statusCode: 409, code: 'CONFIRMATION_EN_ATTENTE', message: 'x', resteSecondes: 2 } } : { status: 204 }));
+    await remplirInscription(page);
+    await expect(page.getByText(/Confirmation dans \d s/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Adresse de test confirmée' })).toBeVisible({ timeout: 15_000 });
+    expect(appels).toBe(2);
+  });
+
+  for (const cas of [
+    { nom: 'panne serveur', reponse: erreur(500, undefined, 'x') },
+    { nom: 'coupure réseau', reponse: 'coupure' as Reponse },
+  ]) {
+    test(`échec (${cas.nom}) : message et bouton « Réessayer »`, async ({ page, api }) => {
+      let appels = 0;
+      api.sur('POST /auth/inscription', { status: 201, body: { emailVerificationEnvoye: false, confirmationTest: { delaiSecondes: 1 } } });
+      api.sur('POST /auth/confirmation-test', () => (++appels === 1 ? cas.reponse : { status: 204 }));
+      await remplirInscription(page);
+      await expect(page.getByText('La confirmation de test a échoué.')).toBeVisible({ timeout: 15_000 });
+      await page.getByRole('button', { name: 'Réessayer' }).click();
+      await expect(page.getByRole('heading', { name: 'Adresse de test confirmée' })).toBeVisible();
+    });
+  }
+
+  test('sans annonce du serveur (adresse ordinaire) : aucune confirmation automatique tentée', async ({ page, api }) => {
+    api.sur('POST /auth/inscription', { status: 201, body: { emailVerificationEnvoye: false } });
+    await remplirInscription(page);
+    await expect(page.getByText('Votre compte est créé')).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(api.envoyees('/auth/confirmation-test')).toHaveLength(0);
+  });
+
+  test('candidature Studio : adresse confirmée, organisation toujours en attente de vérification', async ({ page, api }) => {
+    api.sur('POST /studio/candidatures', { status: 201, body: { organisationId: ORG.id, statut: 'soumis', emailVerificationEnvoye: false, confirmationTest: { delaiSecondes: 1 } } });
+    api.sur('POST /auth/confirmation-test', { status: 204 });
+    await page.goto('/studio/inscription');
+    await page.getByRole('radio', { name: /ONG & Associations/ }).click();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await page.getByLabel('Nom complet').fill('Responsable Test');
+    await page.getByLabel('E-mail professionnel').fill('ong@care4all.test');
+    await page.getByLabel('Mot de passe', { exact: true }).fill('motdepasse-solide-2026');
+    await page.getByLabel('Confirmer le mot de passe').fill('motdepasse-solide-2026');
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await page.getByLabel('Nom de l’organisation').fill('ONG Test');
+    await page.getByLabel('Votre fonction').fill('Coordinatrice');
+    await page.getByLabel('Ville').fill('Cotonou');
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await page.locator('input[type=file]').setInputFiles([{ name: 'recepisse.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }]);
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await expect(page.getByRole('heading', { name: 'Vérifier et soumettre' })).toBeVisible();
+    for (const box of await page.getByRole('checkbox').all()) await box.check();
+    await page.getByRole('button', { name: /Soumettre ma candidature/ }).click();
+    await expect(page.getByRole('heading', { name: 'Candidature envoyée' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Adresse de test confirmée' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/L’organisation reste en attente de vérification/)).toBeVisible();
+  });
+});

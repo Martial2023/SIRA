@@ -103,6 +103,8 @@ test.describe('Responsive', () => {
       for (const path of ['/app', '/app/aide', '/app/profil', '/app/campagnes']) {
         await page.goto(path);
         await page.locator('h1').first().waitFor();
+        // Les listes se chargent de façon asynchrone (squelettes `aria-busy`) : on mesure une fois la page complète.
+        await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
         // Mesure après le chargement des polices web (leur application rallonge la page de quelques pixels)
         // et avec un défilement instantané (le défilement « smooth » global n'atteint pas le bas en 150 ms).
         await page.evaluate(() => document.fonts.ready);

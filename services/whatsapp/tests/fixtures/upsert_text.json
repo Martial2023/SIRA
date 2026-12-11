@@ -1,0 +1,25 @@
+{
+  "_note": "Exemple construit à la main d'après le code d'Evolution API 2.3.8 (aucune donnée réelle). À remplacer par un exemple réel anonymisé après le premier essai sur téléphone.",
+  "event": "messages.upsert",
+  "instance": "sira",
+  "data": {
+    "key": {
+      "remoteJid": "22900000000@s.whatsapp.net",
+      "fromMe": false,
+      "id": "3EB0FAKEMESSAGEID",
+      "addressingMode": "pn"
+    },
+    "pushName": "Personne Test",
+    "status": "DELIVERY_ACK",
+    "message": {"conversation": "Bonjour Sira"},
+    "messageType": "conversation",
+    "messageTimestamp": 1764900000,
+    "instanceId": "00000000-0000-0000-0000-000000000000",
+    "source": "android"
+  },
+  "destination": "http://whatsapp:8000/webhooks/evolution",
+  "date_time": "2026-12-05T10:00:00.000Z",
+  "sender": "22911111111@s.whatsapp.net",
+  "server_url": "http://localhost:8080",
+  "apikey": "CLE-INSTANCE-FICTIVE"
+}

@@ -8,9 +8,10 @@
  * Liste et contenus attendus : docs/pwa-audit-et-parcours.md §4.
  */
 export const ILLUSTRATIONS = {
-  'onboarding-bienvenue': null as string | null, // Communauté africaine chaleureuse → /assets/onboarding/01-bienvenue.webp
-  'onboarding-apprendre': null as string | null, // Jeune personne découvrant des contenus éducatifs → /assets/onboarding/02-apprendre.webp
-  'onboarding-agir': null as string | null, // Campagne communautaire en Afrique de l'Ouest → /assets/onboarding/03-agir.webp
+  // Visuels issus des maquettes validées de Care4All (Studio et vitrine), recadrés pour l'onboarding.
+  'onboarding-bienvenue': '/assets/onboarding/01-bienvenue.webp' as string | null, // Maison de santé à l'emblème Care4All (cœur et poignée de main)
+  'onboarding-apprendre': '/assets/onboarding/02-apprendre.webp' as string | null, // Jeune femme découvrant des conseils santé sur son téléphone
+  'onboarding-agir': '/assets/onboarding/03-agir.webp' as string | null, // Experte de santé et infirmière devant un centre de santé
 };
 
 export type CleIllustration = keyof typeof ILLUSTRATIONS;

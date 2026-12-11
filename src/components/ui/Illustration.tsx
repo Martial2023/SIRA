@@ -58,7 +58,19 @@ export const Illustration: React.FC<{ cle: CleIllustration; alt: string; remplac
   const src = ILLUSTRATIONS[cle];
   return (
     <div className={`relative w-full aspect-square max-w-[22rem] mx-auto ${className}`}>
-      {src ? <img src={src} alt={alt} width={1200} height={1200} decoding="async" className="absolute inset-0 w-full h-full object-contain" /> : remplacement}
+      {src ? (
+        // Carte arrondie aux proportions de l'image : lisible sur tous les panneaux de couleur.
+        <div className="absolute inset-0 flex items-center justify-center">
+          <img
+            src={src}
+            alt={alt}
+            decoding="async"
+            className="max-w-full max-h-full w-auto h-auto rounded-[2rem] border-4 border-white bg-white shadow-[0_24px_50px_-24px_rgba(37,35,43,0.55)] object-contain"
+          />
+        </div>
+      ) : (
+        remplacement
+      )}
     </div>
   );
 };

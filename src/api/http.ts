@@ -44,5 +44,7 @@ export async function apiFetch<T>(chemin: string, init: RequestInit & { json?: u
     }
     throw new ApiError(res.status, (details as { message?: string } | undefined)?.message ?? res.statusText, details);
   }
-  return (res.status === 204 ? undefined : await res.json()) as T;
+  // Succès sans corps (204, ou 202 vide renvoyé par NestJS) : ce n'est pas une erreur.
+  const texte = res.status === 204 ? '' : await res.text();
+  return (texte ? JSON.parse(texte) : undefined) as T;
 }

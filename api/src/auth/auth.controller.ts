@@ -54,8 +54,11 @@ export class AuthController {
   @Throttle(LIMITE_AUTH)
   @Post('mot-de-passe/oubli')
   @HttpCode(202)
-  async oubli(@Body() d: OubliDto) {
+  async oubli(@Body() d: OubliDto): Promise<{ emailEnvoye: boolean }> {
     await this.auth.demanderReinitialisation(d.email);
+    // Même réponse que l'adresse existe ou non (aucune divulgation). Aucun service d'envoi n'est configuré :
+    // on ne prétend pas avoir envoyé d'e-mail.
+    return { emailEnvoye: false };
   }
 
   /** 204 : mot de passe changé et toutes les sessions fermées. 400 JETON_INVALIDE. */

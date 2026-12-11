@@ -53,8 +53,11 @@ export const authApi = {
   /** 200 : session ouverte (cookie) ; 401 : identifiants incorrects ; 403 code EMAIL_NON_VERIFIE. */
   connexion: (email: string, motDePasse: string) => apiFetch<UtilisateurConnecte>(ENDPOINTS_AUTH.connexion, { method: 'POST', json: { email, motDePasse } }),
   deconnexion: () => apiFetch<void>(ENDPOINTS_AUTH.deconnexion, { method: 'POST' }),
-  /** Toujours 202, que l'adresse existe ou non (pas de divulgation des comptes existants). */
-  oubli: (email: string) => apiFetch<void>(ENDPOINTS_AUTH.oubli, { method: 'POST', json: { email } }),
+  /**
+   * Toujours 202, que l'adresse existe ou non (pas de divulgation des comptes existants).
+   * `emailEnvoye` : le serveur a réellement envoyé un e-mail (faux tant qu'aucun service d'envoi n'est branché).
+   */
+  oubli: (email: string) => apiFetch<{ emailEnvoye?: boolean } | undefined>(ENDPOINTS_AUTH.oubli, { method: 'POST', json: { email } }),
   /** 204 : mot de passe changé, toutes les sessions fermées ; 400 code JETON_INVALIDE. */
   reinitialisation: (jeton: string, motDePasse: string) =>
     apiFetch<void>(ENDPOINTS_AUTH.reinitialisation, { method: 'POST', json: { jeton, motDePasse } }),

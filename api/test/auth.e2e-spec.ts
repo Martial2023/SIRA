@@ -223,6 +223,9 @@ describe('Sécurité transversale', () => {
     const a = await navigateur().post('/api/auth/mot-de-passe/oubli', { email: 'citoyen@care4all.test' });
     const b = await navigateur().post('/api/auth/mot-de-passe/oubli', { email: 'personne@care4all.test' });
     expect([a.status, b.status]).toEqual([202, 202]);
+    // Corps identique (aucune divulgation) et honnête : aucun service d'envoi d'e-mail n'est configuré.
+    expect(a.body).toEqual({ emailEnvoye: false });
+    expect(b.body).toEqual(a.body);
     const r = await navigateur().post('/api/auth/mot-de-passe/reinitialisation', { jeton: 'x'.repeat(43), motDePasse: 'Nouveau2026' });
     expect(r.body.code).toBe('JETON_INVALIDE');
   });

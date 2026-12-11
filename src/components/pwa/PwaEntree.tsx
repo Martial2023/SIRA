@@ -539,11 +539,25 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
 /* ------------------------------------------------------------------ */
 
 const MotDePasseOublie: React.FC = () => {
+  const [params, setParams] = useSearchParams();
+  // Lien reçu par e-mail (ou, en développement, écrit dans le journal du serveur) : /app/mot-de-passe-oublie?jeton=…
+  // Le jeton est retiré de l'adresse dès la lecture (historique, en-tête Referer).
+  const [jeton] = useState(() => params.get('jeton'));
+  useEffect(() => {
+    if (params.has('jeton')) {
+      params.delete('jeton');
+      setParams(params, { replace: true });
+    }
+  }, [params, setParams]);
+  return jeton ? <NouveauMotDePasse jeton={jeton} /> : <DemandeReinitialisation />;
+};
+
+const DemandeReinitialisation: React.FC = () => {
   const [email, setEmail] = useState('');
   const [tentative, setTentative] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [echec, setEchec] = useState<{ titre: string; detail: string } | null>(null);
-  const [envoye, setEnvoye] = useState(false);
+  const [envoye, setEnvoye] = useState<null | { emailEnvoye: boolean }>(null);
   const erreur = !EMAIL.test(email.trim()) ? 'Saisissez une adresse e-mail valide.' : null;
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -553,8 +567,8 @@ const MotDePasseOublie: React.FC = () => {
     if (erreur) return;
     setEnvoi(true);
     try {
-      await authApi.oubli(email.trim());
-      setEnvoye(true); // réponse du serveur reçue
+      const r = await authApi.oubli(email.trim());
+      setEnvoye({ emailEnvoye: r?.emailEnvoye === true }); // réponse du serveur reçue
     } catch (err) {
       setEchec(messageErreurAuth(err, 'oubli'));
     } finally {
@@ -565,11 +579,19 @@ const MotDePasseOublie: React.FC = () => {
   return (
     <EntreeLayout>
       {envoye ? (
-        <EtatVide
-          titre="Consultez votre boîte e-mail"
-          message="Si un compte existe avec cette adresse, un lien de réinitialisation vient d’y être envoyé."
-          icone={<MailCheck className="w-9 h-9 text-[#673AB7]" aria-hidden="true" />}
-        />
+        envoye.emailEnvoye ? (
+          <EtatVide
+            titre="Consultez votre boîte e-mail"
+            message="Si un compte existe avec cette adresse, un lien de réinitialisation vient d’y être envoyé."
+            icone={<MailCheck className="w-9 h-9 text-[#673AB7]" aria-hidden="true" />}
+          />
+        ) : (
+          <EtatVide
+            titre="Demande enregistrée"
+            message="L’envoi d’e-mails n’est pas encore activé sur Care4All : aucun e-mail ne vous a été envoyé pour le moment. Contactez l’équipe Care4All pour récupérer l’accès à votre compte."
+            icone={<MailCheck className="w-9 h-9 text-[#673AB7]" aria-hidden="true" />}
+          />
+        )
       ) : (
         <>
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}>
@@ -591,6 +613,89 @@ const MotDePasseOublie: React.FC = () => {
       <p className="mt-6 text-center text-[0.9375rem]">
         <Link to={entreePath('connexion')} className="font-bold underline underline-offset-4 text-[#673AB7]">
           Retour à la connexion
+        </Link>
+      </p>
+    </EntreeLayout>
+  );
+};
+
+/** Choix du nouveau mot de passe depuis le lien de réinitialisation (jeton à usage unique, vérifié par le serveur). */
+const NouveauMotDePasse: React.FC<{ jeton: string }> = ({ jeton }) => {
+  const navigate = useNavigate();
+  const [v, setV] = useState({ motDePasse: '', confirmation: '' });
+  const [tentative, setTentative] = useState(false);
+  const [envoi, setEnvoi] = useState(false);
+  const [echec, setEchec] = useState<{ titre: string; detail: string } | null>(null);
+  const [fait, setFait] = useState(false);
+  const erreurs = {
+    motDePasse: !mdpRobuste(v.motDePasse) ? 'Au moins 8 caractères, dont une lettre et un chiffre.' : null,
+    confirmation: !v.confirmation || v.confirmation !== v.motDePasse ? 'Les deux mots de passe ne correspondent pas.' : null,
+  };
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTentative(true);
+    setEchec(null);
+    if (erreurs.motDePasse || erreurs.confirmation) return;
+    setEnvoi(true);
+    try {
+      await authApi.reinitialisation(jeton, v.motDePasse);
+      setFait(true); // 204 : mot de passe changé, toutes les sessions fermées par le serveur
+    } catch (err) {
+      setEchec(messageErreurAuth(err, 'reinitialisation'));
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  return (
+    <EntreeLayout>
+      {fait ? (
+        <>
+          <h1 className="sr-only">Mot de passe modifié</h1>
+          <EtatVide
+            titre="Mot de passe modifié"
+            message="Votre nouveau mot de passe est enregistré. Par sécurité, toutes vos sessions ont été fermées : connectez-vous à nouveau."
+            icone={<MailCheck className="w-9 h-9 text-[#673AB7]" aria-hidden="true" />}
+            action={{ libelle: 'Se connecter', onClick: () => navigate(entreePath('connexion')) }}
+          />
+        </>
+      ) : (
+        <>
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}>
+            <span className="inline-flex items-center rounded-full bg-[#F2ECFA] text-[#673AB7] px-3.5 py-1.5 text-sm font-bold">Nouveau mot de passe</span>
+            <h1 className="mt-3 font-display font-extrabold text-[2rem] sm:text-[2.25rem] tracking-[-0.03em] leading-[1.08]">Choisir un nouveau mot de passe</h1>
+          </motion.div>
+          <form noValidate onSubmit={onSubmit} className="mt-6 rounded-[2rem] bg-white border border-[#E6DFD3] p-5 sm:p-7 space-y-4">
+            <Field
+              label="Nouveau mot de passe"
+              basculeMotDePasse
+              autoComplete="new-password"
+              hint="Au moins 8 caractères, dont une lettre et un chiffre."
+              value={v.motDePasse}
+              onChange={(e) => setV((x) => ({ ...x, motDePasse: e.target.value }))}
+              error={tentative ? erreurs.motDePasse : null}
+            />
+            <Field
+              label="Confirmer le mot de passe"
+              basculeMotDePasse
+              autoComplete="new-password"
+              value={v.confirmation}
+              onChange={(e) => setV((x) => ({ ...x, confirmation: e.target.value }))}
+              error={tentative ? erreurs.confirmation : null}
+            />
+            <ServiceNotice visible={echec !== null}>
+              <strong>{echec?.titre}</strong> {echec?.detail}
+            </ServiceNotice>
+            <SubmitButton loading={envoi} loadingLabel="Enregistrement…" className="w-full">
+              Enregistrer le nouveau mot de passe
+            </SubmitButton>
+          </form>
+        </>
+      )}
+      <p className="mt-6 text-center text-[0.9375rem]">
+        <Link to={entreePath('oubli')} className="font-bold underline underline-offset-4 text-[#673AB7]">
+          Demander un nouveau lien
         </Link>
       </p>
     </EntreeLayout>

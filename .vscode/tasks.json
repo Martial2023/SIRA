@@ -2,15 +2,21 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Care4All : créer la base de développement (une seule fois)",
+      "label": "Care4All : configurer la connexion Neon (une seule fois)",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/configurer-neon.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "Care4All : créer la base PostgreSQL locale (secours, une seule fois)",
       "type": "shell",
       "command": "powershell -ExecutionPolicy Bypass -File scripts/creer-base-dev.ps1",
       "problemMatcher": []
     },
     {
-      "label": "Care4All : migrations + comptes de test",
+      "label": "Care4All : tables + comptes de test",
       "type": "shell",
-      "command": "npm --prefix api run db:migrate && npm --prefix api run db:seed",
+      "command": "npm --prefix api run db:preparer",
       "problemMatcher": []
     },
     {

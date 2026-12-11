@@ -10,6 +10,10 @@ import { AppModule } from '../src/app.module';
 import { configurerApp } from '../src/configurer-app';
 import { schemaDeTest, sqlViderTest } from './base-test';
 import { semer } from '../prisma/seed';
+import { avecDelaisDeConnexion } from '../src/prisma/delais';
+
+// La base peut être distante (Neon, Frankfurt) : chaque requête traverse internet, d'où un délai large.
+jest.setTimeout(60_000);
 
 const MOT_DE_PASSE = 'Motdepasse-e2e-1';
 const ORIGINE = 'http://localhost:5173';
@@ -40,7 +44,7 @@ const orgId = (slug: string) => prisma.organisation.findUniqueOrThrow({ where: {
 beforeAll(async () => {
   if (process.env.NODE_ENV !== 'test') throw new Error('Tests e2e : NODE_ENV=test requis (api/.env.test).');
   const schema = schemaDeTest(process.env.DATABASE_URL); // refuse toute cible qui n'est pas dédiée aux tests
-  prisma = new PrismaClient();
+  prisma = new PrismaClient({ datasourceUrl: avecDelaisDeConnexion(process.env.DATABASE_URL) });
   await prisma.$executeRawUnsafe(sqlViderTest(schema));
   await semer(prisma, MOT_DE_PASSE);
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();

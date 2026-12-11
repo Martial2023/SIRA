@@ -10,7 +10,7 @@ export const table = (nom: string) => tableTest(SCHEMA_TEST(), nom);
 
 /** Exécute du SQL sur la cible de test (api/.env.test). */
 export function sqlTest(requete: string) {
-  execSync('npx dotenv -e .env.test -- prisma db execute --stdin', { cwd: 'api', input: requete, stdio: ['pipe', 'ignore', 'inherit'] });
+  execSync('npx dotenv -e .env.test -- prisma db execute --stdin --schema prisma/schema.prisma', { cwd: 'api', input: requete, stdio: ['pipe', 'ignore', 'inherit'] });
 }
 
 /** Remet la cible de TEST dans un état connu : migrations appliquées, tables vidées, comptes de test recréés. */

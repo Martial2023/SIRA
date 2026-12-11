@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { apiFetch } from './http';
 import { CampagneResume, TypeOrganisation, Uuid } from './studio/contrats';
 import { MODE_APERCU, ServiceNonConnecteError } from '../lib/auth';
+import type { PageResultats } from './contrats-publics';
 
 /**
  * Données publiques de la PWA (NestJS). Uniquement des contenus approuvés ou publiés.
@@ -36,15 +37,23 @@ export interface ActeurResume {
 export const ENDPOINTS_PWA = {
   contenusUne: '/public/contenus?une=1&limite=4',
   contenusRecents: '/public/contenus?tri=recent&limite=6',
-  campagnes: (ville?: string) => `/public/campagnes?statut=publie&limite=6${ville ? `&ville=${encodeURIComponent(ville)}` : ''}`,
+  campagnes: (ville?: string) => `/public/campagnes?limite=6${ville ? `&ville=${encodeURIComponent(ville)}` : ''}`,
+  /** Acteurs mis en avant par la modération ; à défaut, les premiers acteurs approuvés de l'annuaire */
   acteursEnAvant: '/public/annuaire?en_avant=1&limite=6',
+  acteurs: '/public/annuaire?limite=6',
 } as const;
 
+/** Les listes publiques sont paginées côté serveur (`PageResultats`) ; l'accueil n'affiche que la première page. */
+const elements = <T>(p: Promise<PageResultats<T>>) => p.then((r) => r.elements);
+
 export const pwaApi = {
-  contenusUne: () => apiFetch<ContenuResume[]>(ENDPOINTS_PWA.contenusUne),
-  contenusRecents: () => apiFetch<ContenuResume[]>(ENDPOINTS_PWA.contenusRecents),
-  campagnes: (ville?: string) => apiFetch<CampagneResume[]>(ENDPOINTS_PWA.campagnes(ville)),
-  acteursEnAvant: () => apiFetch<ActeurResume[]>(ENDPOINTS_PWA.acteursEnAvant),
+  contenusUne: () => elements(apiFetch<PageResultats<ContenuResume>>(ENDPOINTS_PWA.contenusUne)),
+  contenusRecents: () => elements(apiFetch<PageResultats<ContenuResume>>(ENDPOINTS_PWA.contenusRecents)),
+  campagnes: (ville?: string) => elements(apiFetch<PageResultats<CampagneResume>>(ENDPOINTS_PWA.campagnes(ville))),
+  acteursEnAvant: async () => {
+    const enAvant = await elements(apiFetch<PageResultats<ActeurResume>>(ENDPOINTS_PWA.acteursEnAvant));
+    return enAvant.length ? enAvant : elements(apiFetch<PageResultats<ActeurResume>>(ENDPOINTS_PWA.acteurs));
+  },
 };
 
 export type EtatDonnees<T> =

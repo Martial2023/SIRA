@@ -1,39 +1,111 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, Calendar, CheckCircle2, MapPin, ShieldCheck, Users } from 'lucide-react';
-import { ActivityItem } from '../../types/care4all';
-import { SIMULATED_ACTIVITIES } from '../../data/mockData';
+import { AlertCircle, ArrowLeft, Calendar, CalendarSearch, CheckCircle2, Loader2, MapPin, ShieldCheck, Users } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { useBackOr } from '../../routing';
 import { theme } from '../../theme/theme';
+import { useSession } from '../../lib/session';
+import { EtatErreur, EtatVide, SqueletteCarte } from '../ui';
+import {
+  activitesApi,
+  CarteActivite,
+  chargerDetail,
+  FiltreActivite,
+  messageErreurInscription,
+  useActivites,
+  useMesInscriptions,
+} from '../../api/activites';
 
-interface PwaActivitiesViewProps {
-  registeredIds: string[];
-  onRegister: (id: string) => void;
-}
-
-const FILTERS: { id: 'all' | ActivityItem['type']; label: string }[] = [
+const FILTERS: { id: FiltreActivite; label: string }[] = [
   { id: 'all', label: 'Tout' },
   { id: 'collecte_sang', label: 'Collectes de sang' },
   { id: 'depistage', label: 'Dépistages' },
-  { id: 'live', label: 'Lives' },
   { id: 'sensibilisation', label: 'Sensibilisations' },
   { id: 'campagne', label: 'Campagnes' },
 ];
 
-export const PwaActivitiesView: React.FC<PwaActivitiesViewProps> = ({
-  registeredIds,
-  onRegister,
-}) => {
-  const [filter, setFilter] = useState<'all' | ActivityItem['type']>('all');
-  const [selectedActivity, setSelectedActivity] = useState<ActivityItem | null>(null);
+type EnvoiInscription = { etat: 'repos' } | { etat: 'envoi' } | { etat: 'erreur'; message: string } | { etat: 'succes'; message: string };
+
+/**
+ * Campagnes & Soins : campagnes publiées (NestJS → Neon). Une inscription n'est annoncée qu'après
+ * la réponse du serveur ; en mode aperçu, aucune inscription n'est simulée.
+ */
+export const PwaActivitiesView: React.FC = () => {
+  const [filter, setFilter] = useState<FiltreActivite>('all');
+  const [selectedActivity, setSelectedActivity] = useState<CarteActivite | null>(null);
+  const [detailErreur, setDetailErreur] = useState(false);
   const [confirmConsent, setConfirmConsent] = useState(false);
+  const [envoi, setEnvoi] = useState<EnvoiInscription>({ etat: 'repos' });
+  const [params, setParams] = useSearchParams();
+  const session = useSession();
+  const etat = useActivites(filter);
+  const inscriptions = useMesInscriptions(session.statut === 'connecte');
 
   const p = theme.palette;
   const goBack = useBackOr('/app');
-  const filtered =
-    filter === 'all'
-      ? SIMULATED_ACTIVITIES
-      : SIMULATED_ACTIVITIES.filter((a) => a.type === filter);
+  const cartes = etat.etat === 'pret' ? etat.cartes : [];
+  const demonstration = etat.etat === 'pret' && etat.demonstration;
+
+  const ouvrir = (carte: CarteActivite) => {
+    setSelectedActivity(carte);
+    setConfirmConsent(false);
+    setEnvoi({ etat: 'repos' });
+    setDetailErreur(false);
+    chargerDetail(carte)
+      .then((d) => setSelectedActivity((s) => (s?.id === carte.id ? d : s)))
+      .catch(() => setDetailErreur(true));
+  };
+
+  // Lien stable `/app/campagnes?campagne=<slug>` (partage, futur Sira) : ouvre la fiche publiée.
+  const lien = params.get('campagne');
+  useEffect(() => {
+    if (!lien || selectedActivity?.slug === lien) return;
+    activitesApi
+      .detail(lien)
+      .then((d) => {
+        setSelectedActivity(d);
+        setConfirmConsent(false);
+        setEnvoi({ etat: 'repos' });
+      })
+      .catch(() => setDetailErreur(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lien]);
+
+  const fermer = () => {
+    setSelectedActivity(null);
+    if (params.has('campagne')) {
+      params.delete('campagne');
+      setParams(params, { replace: true });
+    }
+  };
+
+  const inscrire = async (carte: CarteActivite) => {
+    setEnvoi({ etat: 'envoi' });
+    try {
+      const r = await activitesApi.inscrire(carte.id);
+      inscriptions.setIds((s) => new Set(s).add(r.campagneId));
+      setEnvoi({ etat: 'succes', message: 'Inscription enregistrée par Care4All.' });
+      inscriptions.recharger();
+    } catch (e) {
+      setEnvoi({ etat: 'erreur', message: messageErreurInscription(e) });
+    }
+  };
+
+  const annuler = async (carte: CarteActivite) => {
+    setEnvoi({ etat: 'envoi' });
+    try {
+      await activitesApi.annuler(carte.id);
+      inscriptions.setIds((s) => {
+        const n = new Set(s);
+        n.delete(carte.id);
+        return n;
+      });
+      setEnvoi({ etat: 'succes', message: 'Inscription annulée.' });
+      setConfirmConsent(false);
+    } catch (e) {
+      setEnvoi({ etat: 'erreur', message: messageErreurInscription(e) });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -49,11 +121,11 @@ export const PwaActivitiesView: React.FC<PwaActivitiesViewProps> = ({
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <span className={theme.styles.badge} style={{ backgroundColor: p.tintTurquoise, color: p.ink }}>
-              Calendrier communautaire • Données simulées
+            <span className={theme.styles.badge} style={{ backgroundColor: demonstration ? p.tintOrange : p.tintTurquoise, color: p.ink }}>
+              {demonstration ? 'Calendrier communautaire • Démonstration (aperçu)' : 'Calendrier communautaire • Campagnes publiées'}
             </span>
             <h1 className={`mt-2 text-2xl sm:text-3xl ${theme.styles.sectionTitle}`}>
-              Activités, dépistages & Lives
+              Activités, dépistages & campagnes
             </h1>
           </div>
         </div>
@@ -88,37 +160,40 @@ export const PwaActivitiesView: React.FC<PwaActivitiesViewProps> = ({
         ))}
       </div>
 
-      {/* Mini calendrier visuel des dates de décembre */}
-      <div className={`${theme.styles.card} p-4`}>
-        <div className="text-xs font-extrabold uppercase tracking-wider mb-3 flex items-center gap-2" style={{ color: p.muted }}>
-          <Calendar className="w-4 h-4" /> Aperçu calendrier — Décembre 2026 (Démo)
+      {/* Mini calendrier visuel des prochaines dates */}
+      {cartes.length > 0 && (
+        <div className={`${theme.styles.card} p-4`}>
+          <div className="text-xs font-extrabold uppercase tracking-wider mb-3 flex items-center gap-2" style={{ color: p.muted }}>
+            <Calendar className="w-4 h-4" /> Prochaines dates{demonstration ? ' (Démo)' : ''}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {cartes.slice(0, 10).map((act) => (
+              <button
+                key={act.id}
+                type="button"
+                onClick={() => ouvrir(act)}
+                className="p-2.5 text-left border rounded-xl transition-all hover:opacity-90 min-w-0"
+                style={{
+                  borderColor: selectedActivity?.id === act.id ? p.primary : p.border,
+                  backgroundColor: p.bg,
+                }}
+              >
+                <div className="text-xs font-extrabold truncate" style={{ color: p.primary }}>
+                  {act.dateLabel.split(' ').slice(0, 3).join(' ')}
+                </div>
+                <div className="text-xs font-bold truncate mt-0.5">{act.typeLabel}</div>
+                <div className="text-xs truncate" style={{ color: p.muted }}>
+                  {act.ville}
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="grid grid-cols-5 gap-2">
-          {SIMULATED_ACTIVITIES.map((act) => (
-            <button
-              key={act.id}
-              type="button"
-              onClick={() => {
-                setSelectedActivity(act);
-                setConfirmConsent(false);
-              }}
-              className="p-2.5 text-left border rounded-xl transition-all hover:opacity-90"
-              style={{
-                borderColor: selectedActivity?.id === act.id ? p.primary : p.border,
-                backgroundColor: p.bg,
-              }}
-            >
-              <div className="text-xs font-extrabold" style={{ color: p.primary }}>
-                {act.dateLabel.split(' ').slice(0, 3).join(' ')}
-              </div>
-              <div className="text-xs font-bold truncate mt-0.5">{act.typeLabel}</div>
-              <div className="text-xs truncate" style={{ color: p.muted }}>
-                {act.city}
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
+      )}
+
+      {detailErreur && !selectedActivity && (
+        <EtatErreur titre="Campagne introuvable" message="Cette campagne n’est pas (ou plus) publiée sur Care4All." />
+      )}
 
       {/* Fiche détaillée + inscription avec confirmation explicite */}
       {selectedActivity && (
@@ -126,39 +201,65 @@ export const PwaActivitiesView: React.FC<PwaActivitiesViewProps> = ({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <span className={theme.styles.badge} style={{ backgroundColor: '#FFFFFF', color: p.primary }}>
-                {selectedActivity.typeLabel} • Organisateur vérifié (démo)
+                {selectedActivity.typeLabel}
+                {selectedActivity.organisateurVerifie ? ' • Organisateur vérifié' : selectedActivity.demonstration ? ' • Démonstration' : ''}
               </span>
-              <h2 className="mt-2 font-display font-bold text-xl">{selectedActivity.title}</h2>
+              <h2 className="mt-2 font-display font-bold text-xl">{selectedActivity.titre}</h2>
               <p className="text-xs font-semibold mt-1" style={{ color: p.muted }}>
-                {selectedActivity.organizer}
+                {selectedActivity.organisateur}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setSelectedActivity(null)}
-              className="text-xs font-bold underline"
-            >
+            <button type="button" onClick={fermer} className="text-xs font-bold underline">
               Fermer la fiche
             </button>
           </div>
 
-          <p className="text-sm">{selectedActivity.description}</p>
+          {selectedActivity.description ? (
+            <p className="text-sm whitespace-pre-line">{selectedActivity.description}</p>
+          ) : detailErreur ? (
+            <p className="text-sm" style={{ color: p.muted }}>Le détail de la campagne n’a pas pu être chargé.</p>
+          ) : (
+            <p className="text-sm inline-flex items-center gap-2" style={{ color: p.muted }}>
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Chargement du détail…
+            </p>
+          )}
           <div className="grid sm:grid-cols-2 gap-3 text-xs bg-white p-3.5 rounded-xl border" style={{ borderColor: p.border }}>
             <div>
-              <strong>Date & heure :</strong> {selectedActivity.dateLabel} ({selectedActivity.timeLabel})
+              <strong>Date & heure :</strong> {selectedActivity.dateLabel} ({selectedActivity.heureLabel})
             </div>
             <div>
-              <strong>Lieu :</strong> {selectedActivity.venue} ({selectedActivity.city})
+              <strong>Lieu :</strong> {selectedActivity.lieu} ({selectedActivity.ville})
             </div>
+            {selectedActivity.conditions && (
+              <div className="sm:col-span-2">
+                <strong>Conditions :</strong> {selectedActivity.conditions}
+              </div>
+            )}
             <div className="sm:col-span-2">
-              <strong>Conditions :</strong> {selectedActivity.requirements}
+              <strong>Participation :</strong> {selectedActivity.tarif ?? 'Gratuite'}
+              {selectedActivity.placesRestantes != null && ` • ${selectedActivity.placesRestantes} place(s) restante(s)`}
             </div>
           </div>
 
-          {registeredIds.includes(selectedActivity.id) ? (
-            <div className="p-3.5 rounded-xl bg-white border flex items-center gap-2 text-sm font-bold" style={{ borderColor: p.secondary, color: p.ink }}>
-              <CheckCircle2 className="w-5 h-5" />
-              Inscription confirmée (simulation locale — aucune transmission réelle en Phase 1).
+          {selectedActivity.demonstration ? (
+            <div role="note" className="p-3.5 rounded-xl bg-white border text-sm flex items-start gap-2" style={{ borderColor: p.border }}>
+              <AlertCircle className="w-5 h-5 shrink-0" style={{ color: p.primary }} aria-hidden="true" />
+              Activité de démonstration (mode aperçu) : aucune inscription n’est possible ni simulée.
+            </div>
+          ) : inscriptions.ids.has(selectedActivity.id) ? (
+            <div className="space-y-3 bg-white p-4 rounded-xl border" style={{ borderColor: p.secondary }}>
+              <div className="flex items-center gap-2 text-sm font-bold" style={{ color: p.ink }}>
+                <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+                Vous êtes inscrit·e : inscription confirmée par Care4All.
+              </div>
+              <button
+                type="button"
+                disabled={envoi.etat === 'envoi'}
+                onClick={() => annuler(selectedActivity)}
+                className="text-xs font-bold underline disabled:opacity-50"
+              >
+                Annuler mon inscription
+              </button>
             </div>
           ) : (
             <div className="space-y-3 bg-white p-4 rounded-xl border" style={{ borderColor: p.border }}>
@@ -170,91 +271,119 @@ export const PwaActivitiesView: React.FC<PwaActivitiesViewProps> = ({
                   className="mt-0.5"
                 />
                 <span>
-                  Je confirme vouloir réserver une place pour cette activité de démonstration et j’accepte les
-                  conditions de participation affichées ci-dessus.
+                  Je confirme vouloir réserver une place pour cette activité et j’accepte les conditions de participation
+                  affichées ci-dessus.
                 </span>
               </label>
               <button
                 type="button"
-                disabled={!confirmConsent}
-                onClick={() => onRegister(selectedActivity.id)}
-                className={`px-5 py-2.5 text-sm disabled:opacity-45 ${theme.styles.buttonPrimary}`}
+                disabled={!confirmConsent || envoi.etat === 'envoi' || selectedActivity.placesRestantes === 0}
+                onClick={() => inscrire(selectedActivity)}
+                aria-busy={envoi.etat === 'envoi'}
+                className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm disabled:opacity-45 ${theme.styles.buttonPrimary}`}
               >
-                Confirmer mon inscription (démo)
+                {envoi.etat === 'envoi' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                {selectedActivity.placesRestantes === 0 ? 'Complet' : 'Confirmer mon inscription'}
               </button>
             </div>
+          )}
+
+          {(envoi.etat === 'erreur' || envoi.etat === 'succes') && (
+            <p role={envoi.etat === 'erreur' ? 'alert' : 'status'} className="text-sm font-semibold" style={{ color: p.ink }}>
+              {envoi.message}
+            </p>
           )}
         </div>
       )}
 
       {/* Liste des activités */}
+      {etat.etat === 'chargement' && (
+        <div className="grid md:grid-cols-2 gap-4">
+          <SqueletteCarte />
+          <SqueletteCarte />
+        </div>
+      )}
+      {etat.etat === 'erreur' && (
+        <EtatErreur message="Les campagnes n’ont pas pu être chargées. Vérifiez votre connexion." onReessayer={etat.reessayer} />
+      )}
+      {etat.etat === 'pret' && cartes.length === 0 && (
+        <EtatVide
+          titre="Aucune campagne publiée pour le moment"
+          message={
+            filter === 'all'
+              ? 'Les campagnes apparaîtront ici dès qu’une organisation vérifiée en publiera une.'
+              : 'Aucune campagne de ce type n’est publiée pour le moment. Essayez un autre filtre.'
+          }
+          icone={<CalendarSearch className="w-9 h-9 text-[#25232B]" aria-hidden="true" />}
+          teinte="menthe"
+          action={filter === 'all' ? undefined : { libelle: 'Voir toutes les campagnes', onClick: () => setFilter('all') }}
+        />
+      )}
       <motion.div layout className="grid md:grid-cols-2 gap-4">
         <AnimatePresence mode="popLayout" initial={false}>
-        {filtered.map((act) => {
-          const isReg = registeredIds.includes(act.id);
-          return (
-            <motion.div
-              key={act.id}
-              layout
-              initial={{ opacity: 0, scale: 0.95, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.3, ease: theme.motion.ease }}
-              className={`${theme.styles.cardInteractive} p-5 flex flex-col justify-between`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className={theme.styles.badge} style={{ backgroundColor: p.surfaceAlt }}>
-                    {act.typeLabel}
-                  </span>
-                  {act.organizerVerifiedDemo && (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold" style={{ color: p.ink }}>
-                      <ShieldCheck className="w-3.5 h-3.5" /> Organisateur vérifié (démo)
+          {cartes.map((act) => {
+            const isReg = inscriptions.ids.has(act.id);
+            return (
+              <motion.div
+                key={act.id}
+                layout
+                initial={{ opacity: 0, scale: 0.95, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.3, ease: theme.motion.ease }}
+                className={`${theme.styles.cardInteractive} p-5 flex flex-col justify-between`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={theme.styles.badge} style={{ backgroundColor: p.surfaceAlt }}>
+                      {act.typeLabel}
+                    </span>
+                    {act.organisateurVerifie && (
+                      <span className="inline-flex items-center gap-1 text-xs font-bold" style={{ color: p.ink }}>
+                        <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" /> Organisateur vérifié
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="mt-3 font-display font-bold text-lg">{act.titre}</h3>
+                  <div className="mt-2 space-y-1 text-xs" style={{ color: p.muted }}>
+                    <div className="flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5" aria-hidden="true" /> {act.dateLabel} • {act.heureLabel}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5" aria-hidden="true" /> {act.ville} — {act.lieu}
+                    </div>
+                    {act.placesRestantes != null && (
+                      <div className="flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5" aria-hidden="true" /> {act.placesRestantes} place(s) restante(s){act.demonstration ? ' (démo)' : ''}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t flex items-center justify-between" style={{ borderColor: p.border }}>
+                  {isReg ? (
+                    <span className="text-xs font-bold inline-flex items-center gap-1" style={{ color: p.ink }}>
+                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> Inscrit·e
+                    </span>
+                  ) : (
+                    <span className="text-xs font-semibold" style={{ color: p.muted }}>
+                      {act.demonstration ? 'Démonstration' : 'Confirmation requise'}
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => ouvrir(act)}
+                    className={`px-3.5 py-1.5 text-xs font-bold ${theme.styles.buttonPrimary}`}
+                  >
+                    Voir & s’inscrire
+                  </button>
                 </div>
-
-                <h3 className="mt-3 font-display font-bold text-lg">{act.title}</h3>
-                <div className="mt-2 space-y-1 text-xs" style={{ color: p.muted }}>
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5" /> {act.dateLabel} • {act.timeLabel}
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5" /> {act.city} — {act.venue}
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5" /> {act.spotsRemaining} places restantes (démo)
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 pt-3 border-t flex items-center justify-between" style={{ borderColor: p.border }}>
-                {isReg ? (
-                  <span className="text-xs font-bold inline-flex items-center gap-1" style={{ color: p.ink }}>
-                    <CheckCircle2 className="w-4 h-4" /> Inscrit (démo)
-                  </span>
-                ) : (
-                  <span className="text-xs font-semibold" style={{ color: p.muted }}>
-                    Confirmation requise
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedActivity(act);
-                    setConfirmConsent(false);
-                  }}
-                  className={`px-3.5 py-1.5 text-xs font-bold ${theme.styles.buttonPrimary}`}
-                >
-                  Voir & s’inscrire
-                </button>
-              </div>
-            </motion.div>
-          );
-        })}
+              </motion.div>
+            );
+          })}
         </AnimatePresence>
       </motion.div>
     </div>
   );
 };
-

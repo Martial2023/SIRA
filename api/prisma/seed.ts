@@ -14,6 +14,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { OPTIONS_ARGON2 } from '../src/auth/auth.service';
+import { avecDelaisDeConnexion } from '../src/prisma/delais';
 
 const FICHIER_COMPTES = join(__dirname, '..', 'COMPTES-TEST.local.md');
 
@@ -81,6 +82,7 @@ export const COMPTES_TEST: CompteTest[] = [
     organisation: { slug: 'test-centre-les-palmiers', nom: 'Centre de santé Les Palmiers (fictif)', type: 'structure', statut: 'approuve', role: 'proprietaire' },
   },
   { email: 'moderateur@care4all.test', prenom: 'Modérateur', nom: 'Test', roles: ['citoyen', 'moderateur'], profil: 'Modérateur de test : outils de vérification' },
+  { email: 'relecteur@care4all.test', prenom: 'Relecteur', nom: 'Santé (test)', roles: ['citoyen', 'relecteur_sante'], profil: 'Relecteur santé de test : relecture des contenus Santé & Conseils (aucun contenu réel)' },
 ];
 
 export async function semer(prisma: PrismaClient, motDePasse: string) {
@@ -113,7 +115,7 @@ export async function semer(prisma: PrismaClient, motDePasse: string) {
 
 async function principal() {
   verifierEnvironnement();
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ datasourceUrl: avecDelaisDeConnexion(process.env.DATABASE_URL) });
   const motDePasse = motDePasseDeTest();
   try {
     await semer(prisma, motDePasse);

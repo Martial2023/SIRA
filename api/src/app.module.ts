@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
+import { InscriptionsController } from './campagnes/inscriptions.controller';
 import { RolesGuard } from './auth/roles.guard';
 import { SessionGuard } from './auth/session.guard';
 import { SessionsService } from './auth/sessions.service';
@@ -12,21 +13,36 @@ import { MoiController } from './moi/moi.controller';
 import { ModerationController } from './moderation/moderation.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { PublicController } from './public/public.controller';
+import { PublicService } from './public/public.service';
+import { RedactionController } from './redaction/redaction.controller';
 import { SanteController } from './sante/sante.controller';
 import { AntiCsrfMiddleware } from './securite/anti-csrf.middleware';
 import { SiraController } from './sira/sira.controller';
 import { AccesOrganisationService } from './studio/acces-organisation.service';
+import { CampagnesStudioController } from './studio/campagnes-studio.controller';
 import { StudioController } from './studio/studio.controller';
 
 @Module({
   imports: [PrismaModule, ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }])],
-  controllers: [AuthController, MoiController, StudioController, ModerationController, PublicController, SiraController, SanteController],
+  controllers: [
+    AuthController,
+    MoiController,
+    StudioController,
+    CampagnesStudioController,
+    ModerationController,
+    RedactionController,
+    PublicController,
+    InscriptionsController,
+    SiraController,
+    SanteController,
+  ],
   providers: [
     { provide: CONFIGURATION, useFactory: () => chargerConfiguration() },
     SessionsService,
     UtilisateursService,
     AuthService,
     AccesOrganisationService,
+    PublicService,
     // Ordre : limitation de débit → session (identité) → rôles globaux
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: SessionGuard },

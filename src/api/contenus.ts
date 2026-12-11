@@ -3,6 +3,7 @@ import { apiFetch } from './http';
 import { ContenuResume } from './pwa';
 import { Uuid } from './studio/contrats';
 import { MODE_APERCU, ServiceNonConnecteError } from '../lib/auth';
+import type { PageResultats } from './contrats-publics';
 
 /**
  * Santé & Conseils ⇄ NestJS. La bibliothèque n'affiche que des contenus PUBLIÉS, c'est-à-dire relus et
@@ -30,11 +31,17 @@ export interface SectionArticle {
   paragraphes: string[];
 }
 
-export interface ContenuDetaille extends ContenuResume {
+/** Ce qu'affiche une carte de la bibliothèque : renvoyé par la liste `GET /public/contenus` (contrat `ContenuResume`). */
+export interface ContenuCarte extends ContenuResume {
   themeId: ThemeId;
   publieLe: string;
   /** Relecture médicale : présente uniquement si un professionnel a validé le contenu (décision serveur). */
   relecture?: { par: string; fonction: string; le: string };
+  /** Capsules : nombre de diapositives (liste serveur) */
+  nbDiapositives?: number;
+}
+
+export interface ContenuDetaille extends ContenuCarte {
   sources: Source[];
   /** Capsules : diapositives du lecteur */
   diapositives?: Diapositive[];
@@ -55,6 +62,7 @@ export const ENDPOINTS_CONTENUS = {
     if (f.q.trim()) p.set('q', f.q.trim());
     if (f.theme !== 'tous') p.set('theme', f.theme);
     if (f.type !== 'tous') p.set('type', f.type);
+    p.set('limite', '50');
     return `/public/contenus?${p}`;
   },
   detail: (slug: string) => `/public/contenus/${encodeURIComponent(slug)}`,
@@ -64,7 +72,7 @@ export const ENDPOINTS_CONTENUS = {
 } as const;
 
 export const contenusApi = {
-  liste: (f: FiltresBibliotheque) => apiFetch<ContenuDetaille[]>(ENDPOINTS_CONTENUS.liste(f)),
+  liste: (f: FiltresBibliotheque) => apiFetch<PageResultats<ContenuCarte>>(ENDPOINTS_CONTENUS.liste(f)).then((p) => p.elements),
   detail: (slug: string) => apiFetch<ContenuDetaille>(ENDPOINTS_CONTENUS.detail(slug)),
   favoris: () => apiFetch<Uuid[]>(ENDPOINTS_CONTENUS.favoris),
   ajouterFavori: (id: Uuid) => apiFetch<void>(ENDPOINTS_CONTENUS.favori(id), { method: 'PUT' }),
@@ -89,9 +97,9 @@ export function filtrerContenus(liste: ContenuDetaille[], f: FiltresBibliotheque
 export type EtatChargement<T> = { etat: 'chargement' } | { etat: 'pret'; donnees: T; demonstration: boolean } | { etat: 'introuvable' } | { etat: 'erreur'; reessayer: () => void };
 
 /** Bibliothèque : API d'abord ; démonstration filtrée localement en mode aperçu ; vide en version publique sans serveur. */
-export function useBibliotheque(f: FiltresBibliotheque, demonstration: ContenuDetaille[]): EtatChargement<ContenuDetaille[]> {
+export function useBibliotheque(f: FiltresBibliotheque, demonstration: ContenuDetaille[]): EtatChargement<ContenuCarte[]> {
   const [essai, setEssai] = useState(0);
-  const [etat, setEtat] = useState<EtatChargement<ContenuDetaille[]>>({ etat: 'chargement' });
+  const [etat, setEtat] = useState<EtatChargement<ContenuCarte[]>>({ etat: 'chargement' });
   const cle = JSON.stringify(f);
   useEffect(() => {
     let actif = true;

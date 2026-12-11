@@ -298,3 +298,53 @@ Les photographies et le bâtiment du dashboard sont **extraits de la maquette** 
   - Playwright 189/200 sur la suite complète : 11 dépassements de délai dus à la charge, tous réussis lancés seuls ;
   - fichiers concernés 86/86 ;
   - `verifier:public` OK.
+
+## Backend NestJS, authentification et base Neon (08–11/12/2026)
+
+- **Backend unique** `api/` (NestJS 11 + Prisma 6 + PostgreSQL) : comptes, sessions serveur (cookie HttpOnly, SameSite=Lax, empreinte du jeton en base), Argon2id, anti-CSRF, limitation des tentatives, droits Studio contrôlés par NestJS (appartenance, statut, rôle), modération, OpenAPI (`/api/docs`), passerelle Sira honnête (503 `SIRA_NON_CONNECTE`).
+- **Base provisoire Neon** (région Frankfurt), **une seule base** `care4all_db` :
+  - schéma `public` : développement ;
+  - schéma `care4all_test` : tests, vidé à chaque lancement.
+  Les tests refusent toute autre cible avant d'écrire. `scripts/configurer-neon.ps1` écrit `api/.env` et `api/.env.test` à partir de l'adresse copiée dans Neon, sans jamais l'afficher. Cible finale : Railway (voir Lot R de la feuille de route).
+- **Comptes de test fictifs** (`npm run db:preparer`) : citoyen, ONG en attente, deux ONG approuvées (isolement A/B), expert, structure, modérateur. Aucun administrateur. Mot de passe dans `api/COMPTES-TEST.local.md`, ignoré par Git.
+- **Frontend branché** : connexion PWA et Studio sur un compte commun, déconnexion réelle (profil, paramètres, menu Studio), écran « Réessayer » si le serveur ne répond pas, suivi de candidature réel, éditeur de page chargé et enregistré sur le serveur.
+- **Corrections trouvées par les tests sur vraie base** :
+  - éditeur de page : sur une connexion lente, « Enregistrer » partait sans identifiant d'organisation, et une saisie rapide pouvait écraser le brouillon ou être écrasée par lui. L'éditeur est désormais verrouillé (« Chargement du brouillon enregistré… ») jusqu'au chargement complet ;
+  - serveur : une base momentanément injoignable arrêtait l'API au démarrage. L'API démarre désormais et `/api/sante` répond 503 `BASE_INJOIGNABLE` ;
+  - délais de connexion à la base portés à 30 s (réveil de Neon).
+- **Tests** :
+  - unitaires API 21/21 ;
+  - e2e API sur Neon 19/19 ;
+  - Playwright React → NestJS → Neon 14/14 ;
+  - Vitest 42/42 ;
+  - `verifier:public` OK.
+  Délais des tests élargis (base distante, connexion lente) ; aucune assertion affaiblie.
+- **Constat d'environnement** : l'horloge du poste avait environ une minute de retard sur le serveur Neon. Le test d'expiration de session est rendu insensible à ce décalage.
+
+## Audit d'intégration Sira (11/12/2026)
+
+Audit uniquement, sans modification du code. Livrables :
+
+- `AUDIT-INTEGRATION-SIRA-CARE4ALL.md`
+- `CAPACITES-SIRA.md`
+- `CONTRATS-API-SIRA.md`
+- `PARCOURS-SIRA-PWA.md`
+- `ROADMAP-INTEGRATION-SIRA.md`
+
+Constats principaux :
+
+- L'API Sira est en ligne ; l'OpenAPI 3.1 a été récupéré (12 opérations).
+- La clé `X-API-Key` est exigée : 401 vérifié sans clé ou avec une clé invalide. Care4All n'a pas encore de clé, donc aucune réponse de Sira n'a pu être testée.
+- L'annuaire de Sira est en mode `seed` : ses données ne viennent pas de Care4All.
+- Dans NestJS, les routes `/public/campagnes`, `/public/contenus` et `/public/annuaire` attendues par la PWA n'existent pas (404).
+- Les campagnes et l'annuaire de la PWA restent des fixtures étiquetées « Démo ».
+
+Tests pendant l'audit :
+
+| Suite | Résultat |
+|---|---|
+| Unitaires API | 21/21 |
+| e2e API sur Neon (`care4all_test`) | 19/19 |
+| Vitest | 42/42 |
+
+Les requêtes sur Neon ont toutes été en lecture seule. L'horloge du PC retarde de 71 s.

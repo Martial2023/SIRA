@@ -1,5 +1,6 @@
 import { apiFetch } from './http';
 import { CampagneResume } from './studio/contrats';
+import type { PageResultats } from './contrats-publics';
 
 /**
  * Campagnes publiques (PWA, vitrine). Ne renvoie que des campagnes **publiées** :
@@ -10,5 +11,5 @@ export const ENDPOINT_CAMPAGNES_PUBLIEES = '/public/campagnes';
 
 export const campagnesApi = {
   publiees: (limite = 3) =>
-    apiFetch<CampagneResume[]>(`${ENDPOINT_CAMPAGNES_PUBLIEES}?statut=publie&limite=${limite}`),
+    apiFetch<PageResultats<CampagneResume>>(`${ENDPOINT_CAMPAGNES_PUBLIEES}?limite=${limite}`).then((p) => p.elements),
 };

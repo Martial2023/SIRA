@@ -26,7 +26,7 @@ describe('bibliothèque Santé & Conseils', () => {
   });
 
   it('construit les requêtes NestJS (contenus publiés uniquement)', () => {
-    expect(ENDPOINTS_CONTENUS.liste({ q: ' règles ', theme: 'puberte', type: 'capsule' })).toBe('/public/contenus?statut=publie&q=r%C3%A8gles&theme=puberte&type=capsule');
-    expect(ENDPOINTS_CONTENUS.liste(base)).toBe('/public/contenus?statut=publie');
+    expect(ENDPOINTS_CONTENUS.liste({ q: ' règles ', theme: 'puberte', type: 'capsule' })).toBe('/public/contenus?statut=publie&q=r%C3%A8gles&theme=puberte&type=capsule&limite=50');
+    expect(ENDPOINTS_CONTENUS.liste(base)).toBe('/public/contenus?statut=publie&limite=50');
   });
 });

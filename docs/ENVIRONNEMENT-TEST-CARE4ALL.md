@@ -144,11 +144,14 @@ Avant d'y stocker de vraies données (utilisateurs, échanges avec Sira), valide
    - `public` : données de développement (`api/.env`, `NODE_ENV=development`) ;
    - `care4all_test` : tests automatisés (`api/.env.test`, `NODE_ENV=test`), créé automatiquement par
      `prisma migrate deploy` au premier lancement des tests, puis **vidé à chaque lancement**.
-3. Copier `api/.env.example` en `api/.env` et `api/.env.test` et y coller les adresses fournies par Neon
+3. **Le plus simple** : `powershell -ExecutionPolicy Bypass -File scripts\configurer-neon.ps1` (ou la tâche VS Code
+   « Care4All : configurer la connexion Neon »). Coller UNE adresse Neon (avec ou sans pooling) : la saisie est masquée,
+   le script déduit les deux variantes, vérifie la base et écrit `api/.env` et `api/.env.test`.
+   À la main : copier `api/.env.example` en `api/.env` et `api/.env.test` et y coller les adresses fournies par Neon
    (bouton *Connect* → *Copy snippet*, sans afficher le mot de passe) selon le modèle « Option 1 ».
    Pour `.env.test` : adresse **directe** (sans `-pooler`) suivie de `&schema=care4all_test`, sur les deux lignes.
    Ne jamais coller ces adresses dans un chat, un ticket, une capture ou un commit : elles contiennent le mot de passe.
-4. `cd api ; npm run db:deploy ; npm run db:seed` puis `npm run dev`. Contrôle : http://localhost:3000/api/sante.
+4. `cd api ; npm run db:preparer` (tables + comptes de test) puis `npm run dev`. Contrôle : http://localhost:3000/api/sante.
 
 Garde-fous (vérifiés par des tests unitaires) :
 - le seed refuse la production et toute base distante autre que Neon `care4all_dev` / `care4all_db` / `care4all_test` ;
@@ -162,3 +165,28 @@ Sur l'offre gratuite, la base se met en veille : la première requête après un
 
 `powershell -ExecutionPolicy Bypass -File scripts\creer-base-dev.ps1` (demande le mot de passe `postgres`, crée les
 bases et écrit `api/.env` / `api/.env.test`), puis `cd api ; npm run db:migrate ; npm run db:seed`.
+
+## 9. Données publiques (lot S2) : comment en créer pour tester
+
+La base de développement ne contient **aucune donnée publique** : pas de fiche d'annuaire, de campagne ni de contenu
+Santé & Conseils. C'est voulu : aucune organisation fictive n'est publiée. Les écrans affichent donc leur état vide
+tant que rien n'a été publié.
+
+Pour voir des données, il faut les créer avec les **vrais rôles**, depuis la documentation interactive de l'API
+(`http://localhost:3000/api/docs`, bouton « Try it out »). Les comptes sont dans `api/COMPTES-TEST.local.md`.
+
+| Étape | Compte de test | Route |
+|---|---|---|
+| Rédiger et soumettre la page de l'organisation | `ong.approuvee@…` | `PUT` puis `POST /studio/organisations/{id}/page/soumission` |
+| Publier la page (elle apparaît dans l'annuaire) | `moderateur@…` | `PATCH /moderation/pages/{organisationId}` avec `{"statut":"publie"}` |
+| Créer et soumettre une campagne | `ong.approuvee@…` | `POST /studio/organisations/{id}/campagnes` puis `…/{campagneId}/soumission` |
+| Publier la campagne | `moderateur@…` | `PATCH /moderation/campagnes/{id}` |
+| Rédiger un contenu et l'envoyer en relecture | `moderateur@…` | `POST /redaction/contenus` puis `…/{id}/soumission` |
+| Relecture médicale | `relecteur@…` (rôle `relecteur_sante`) | `POST /redaction/contenus/{id}/relecture` |
+| Publier le contenu relu | `moderateur@…` | `PATCH /redaction/contenus/{id}/publication` |
+
+Les textes saisis pour tester ne doivent pas être présentés comme de vrais conseils médicaux. Ajoutez
+« (test) » dans les titres, et archivez-les ensuite (`{"statut":"archive"}`).
+
+Le mode aperçu (`npm run dev:apercu`) reste indépendant de Neon : il garde ses données de démonstration,
+signalées comme telles, et n'autorise aucune inscription.

@@ -18,6 +18,8 @@ enum RoleGlobal {
   citoyen
   moderateur
   administrateur
+  /// Professionnel de santé habilité à relire les contenus Santé & Conseils avant publication
+  relecteur_sante
 }
 
 enum TypeOrganisation {
@@ -53,51 +55,54 @@ enum StatutContenu {
 }
 
 model Utilisateur {
-  id            String       @id @default(uuid()) @db.Uuid
+  id                        String       @id @default(uuid()) @db.Uuid
   /// Toujours en minuscules (normalisé à l'écriture)
-  email         String       @unique
-  motDePasseHash String
-  prenom        String
-  nom           String
-  emailVerifie  Boolean      @default(false)
-  roles         RoleGlobal[] @default([citoyen])
+  email                     String       @unique
+  motDePasseHash            String
+  prenom                    String
+  nom                       String
+  emailVerifie              Boolean      @default(false)
+  roles                     RoleGlobal[] @default([citoyen])
   /// Consentements acceptés à l'inscription (horodatés)
-  conditionsAccepteesLe      DateTime
-  confidentialiteAccepteeLe  DateTime
+  conditionsAccepteesLe     DateTime
+  confidentialiteAccepteeLe DateTime
   /// Compte de développement créé par le script de seed (jamais en production)
-  compteDeTest  Boolean      @default(false)
-  creeLe        DateTime     @default(now())
-  modifieLe     DateTime     @updatedAt
+  compteDeTest              Boolean      @default(false)
+  creeLe                    DateTime     @default(now())
+  modifieLe                 DateTime     @updatedAt
 
-  sessions      Session[]
-  adhesions     Adhesion[]
+  sessions          Session[]
+  adhesions         Adhesion[]
   reinitialisations ReinitialisationMotDePasse[]
+  inscriptions      InscriptionCampagne[]
+  contenusRediges   Contenu[]                    @relation("ContenuAuteur")
+  contenusRelus     Contenu[]                    @relation("ContenuRelecteur")
 }
 
 /// Session serveur : le navigateur ne détient qu'un jeton aléatoire (cookie HttpOnly) ;
 /// la base n'en stocke que l'empreinte SHA-256. Révocable à tout moment.
 model Session {
-  id            String      @id @default(uuid()) @db.Uuid
-  jetonEmpreinte String     @unique
-  utilisateurId String      @db.Uuid
-  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
-  creeLe        DateTime    @default(now())
-  derniereActiviteLe DateTime @default(now())
-  expireLe      DateTime
-  revoqueeLe    DateTime?
-  agentUtilisateur String?
+  id                 String      @id @default(uuid()) @db.Uuid
+  jetonEmpreinte     String      @unique
+  utilisateurId      String      @db.Uuid
+  utilisateur        Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  creeLe             DateTime    @default(now())
+  derniereActiviteLe DateTime    @default(now())
+  expireLe           DateTime
+  revoqueeLe         DateTime?
+  agentUtilisateur   String?
 
   @@index([utilisateurId])
 }
 
 model ReinitialisationMotDePasse {
-  id            String      @id @default(uuid()) @db.Uuid
-  jetonEmpreinte String     @unique
-  utilisateurId String      @db.Uuid
-  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
-  expireLe      DateTime
-  utiliseLe     DateTime?
-  creeLe        DateTime    @default(now())
+  id             String      @id @default(uuid()) @db.Uuid
+  jetonEmpreinte String      @unique
+  utilisateurId  String      @db.Uuid
+  utilisateur    Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  expireLe       DateTime
+  utiliseLe      DateTime?
+  creeLe         DateTime    @default(now())
 }
 
 model Organisation {
@@ -110,8 +115,21 @@ model Organisation {
   creeLe             DateTime           @default(now())
   modifieLe          DateTime           @updatedAt
 
-  adhesions          Adhesion[]
-  page               PageOrganisation?
+  /// Projection publique pour l'annuaire : recopiée de la page au moment de sa publication par la modération
+  /// (jamais saisie directement depuis le frontend). Vide tant qu'aucune page n'est publiée.
+  ville      String?
+  pays       String?
+  domaines   String[] @default([])
+  services   String[] @default([])
+  specialite String?
+  enAvant    Boolean  @default(false)
+
+  adhesions Adhesion[]
+  page      PageOrganisation?
+  campagnes Campagne[]
+
+  @@index([statutVerification, type])
+  @@index([ville])
 }
 
 model Adhesion {
@@ -134,4 +152,116 @@ model PageOrganisation {
   contenu        Json
   noteModeration String?
   misAJourLe     DateTime      @updatedAt
+  /// Dernière version approuvée par la modération : c'est elle que le public voit,
+  /// même pendant que l'organisation retravaille son brouillon (`contenu`).
+  contenuPublie  Json?
+  publieLe       DateTime?
+}
+
+enum TypeCampagne {
+  campagne
+  depistage
+  collecte_sang
+  sensibilisation
+}
+
+/// Campagne ou activité d'une organisation. Visible du public seulement si `publie` ET organisation approuvée.
+model Campagne {
+  id             String        @id @default(uuid()) @db.Uuid
+  slug           String        @unique
+  organisationId String        @db.Uuid
+  organisation   Organisation  @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  titre          String
+  description    String
+  type           TypeCampagne
+  /// Thème Santé & Conseils (même liste que `Contenu.theme`)
+  theme          String
+  debut          DateTime
+  fin            DateTime?
+  /// Précision libre (« 8 h – 15 h, sans rendez-vous »)
+  horaires       String?
+  pays           String        @default("Bénin")
+  ville          String
+  lieu           String
+  adresse        String?
+  conditions     String?
+  gratuit        Boolean       @default(true)
+  /// Tarif affiché tel quel lorsque la participation est payante
+  tarif          String?
+  /// Nombre de places ; absent = pas de limite annoncée
+  places         Int?
+  statut         StatutContenu @default(brouillon)
+  noteModeration String?
+  publieLe       DateTime?
+  creeLe         DateTime      @default(now())
+  modifieLe      DateTime      @updatedAt
+
+  inscriptions InscriptionCampagne[]
+
+  @@index([statut, debut])
+  @@index([ville])
+  @@index([organisationId])
+}
+
+enum StatutInscription {
+  confirmee
+  annulee
+  presente
+  absente
+}
+
+/// Inscription d'un compte à une campagne : une seule ligne par personne et par campagne (idempotence).
+model InscriptionCampagne {
+  id            String            @id @default(uuid()) @db.Uuid
+  campagneId    String            @db.Uuid
+  campagne      Campagne          @relation(fields: [campagneId], references: [id], onDelete: Cascade)
+  utilisateurId String            @db.Uuid
+  utilisateur   Utilisateur       @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  statut        StatutInscription @default(confirmee)
+  creeLe        DateTime          @default(now())
+  modifieLe     DateTime          @updatedAt
+
+  @@unique([campagneId, utilisateurId])
+  @@index([utilisateurId])
+}
+
+enum TypeContenu {
+  article
+  capsule
+  video
+}
+
+/// Contenu Santé & Conseils. Publication impossible sans relecture par un `relecteur_sante`
+/// (règle appliquée par l'API ET par une contrainte CHECK en base).
+model Contenu {
+  id                String        @id @default(uuid()) @db.Uuid
+  slug              String        @unique
+  type              TypeContenu
+  /// Identifiant de thème (puberte, sante-sexuelle, ist-vih, paludisme, sante-mentale, don-de-sang, prevention, vbg)
+  theme             String
+  titre             String
+  resume            String
+  /// { sections?: { titre, paragraphes[] }[], diapositives?: { titre, texte, aRetenir? }[] }
+  corps             Json
+  /// [{ titre, editeur, annee?, url? }]
+  sources           Json
+  motsCles          String[]      @default([])
+  dureeMinutes      Int
+  illustration      String?
+  auteurId          String?       @db.Uuid
+  auteur            Utilisateur?  @relation("ContenuAuteur", fields: [auteurId], references: [id], onDelete: SetNull)
+  relecteurId       String?       @db.Uuid
+  relecteur         Utilisateur?  @relation("ContenuRelecteur", fields: [relecteurId], references: [id], onDelete: SetNull)
+  /// Nom et fonction du relecteur, figés au moment de la relecture (affichés au public)
+  relecteurNom      String?
+  relecteurFonction String?
+  reluLe            DateTime?
+  statut            StatutContenu @default(brouillon)
+  noteModeration    String?
+  enUne             Boolean       @default(false)
+  publieLe          DateTime?
+  creeLe            DateTime      @default(now())
+  misAJourLe        DateTime      @updatedAt
+
+  @@index([statut, theme])
 }

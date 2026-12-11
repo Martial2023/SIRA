@@ -106,6 +106,12 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
   /** Vrai dès la première modification : le brouillon n'existe que dans cette page. */
   const [modifie, setModifie] = useState(false);
   const [manquants, setManquants] = useState<{ champ: string; onglet: OngletId }[]>([]);
+  /**
+   * Avec l'API : l'éditeur reste verrouillé tant que l'organisation et son brouillon ne sont pas chargés.
+   * Sinon, une saisie rapide pourrait être écrasée par le brouillon arrivé ensuite, ou l'écraser par une page vide.
+   */
+  const [brouillon, setBrouillon] = useState<'local' | 'chargement' | 'pret' | 'erreur'>(API_URL ? 'chargement' : 'local');
+  const verrouille = brouillon === 'chargement' || brouillon === 'erreur';
 
   // Avertit avant de quitter ou de recharger la page tant que le brouillon n'est enregistré nulle part
   useEffect(() => {
@@ -129,8 +135,16 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
         setContenu(page.contenu);
         setTexteDomaines(page.contenu.presentation.domaines.join(', '));
         setTexteZones(page.contenu.localisation.zonesAction.join(', '));
+        setBrouillon('pret');
       })
-      .catch((e) => actif && setRetour({ ton: 'erreur', texte: messageErreurServeur(e, 'Le brouillon enregistré n’a pas pu être chargé.') }));
+      .catch((e) => {
+        if (!actif) return;
+        setBrouillon('erreur');
+        setRetour({
+          ton: 'erreur',
+          texte: `${messageErreurServeur(e, 'Le brouillon enregistré n’a pas pu être chargé.')} L’édition reste bloquée pour ne pas l’écraser : rechargez la page.`,
+        });
+      });
     return () => {
       actif = false;
     };
@@ -173,6 +187,7 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
   };
 
   const executer = async (type: 'enregistrer' | 'soumettre') => {
+    if (verrouille || (API_URL && !organisationId)) return;
     setMessage(null);
     if (contactsInvalides) {
       setManquants([]);
@@ -251,14 +266,20 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
           >
             <Eye className="w-4 h-4" /> Prévisualiser
           </motion.button>
-          <SubmitButton type="button" loading={action === 'enregistrer'} loadingLabel="Enregistrement…" onClick={() => executer('enregistrer')} className="bg-white! text-[#673AB7]! border-[#673AB7]! shadow-none!">
+          <SubmitButton type="button" disabled={verrouille} loading={action === 'enregistrer'} loadingLabel="Enregistrement…" onClick={() => executer('enregistrer')} className="bg-white! text-[#673AB7]! border-[#673AB7]! shadow-none!">
             <Save className="w-4 h-4" /> Enregistrer
           </SubmitButton>
-          <SubmitButton type="button" loading={action === 'soumettre'} loadingLabel="Envoi…" onClick={() => executer('soumettre')}>
+          <SubmitButton type="button" disabled={verrouille} loading={action === 'soumettre'} loadingLabel="Envoi…" onClick={() => executer('soumettre')}>
             <Send className="w-4 h-4" /> Soumettre pour validation
           </SubmitButton>
         </div>
       </div>
+
+      {brouillon === 'chargement' && (
+        <p role="status" className="p-4 rounded-2xl border text-sm font-semibold" style={{ backgroundColor: p.surfaceAlt, borderColor: p.border, color: p.ink }}>
+          Chargement du brouillon enregistré…
+        </p>
+      )}
 
       <AnimatePresence>
         {retour && (
@@ -328,6 +349,8 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
           </div>
 
           <div className="p-5 sm:p-6">
+            {/* `contents` : aucun effet sur la mise en page ; `disabled` bloque tous les champs pendant le chargement */}
+            <fieldset disabled={verrouille} aria-busy={brouillon === 'chargement'} className="contents">
             <AnimatePresence mode="wait">
               <motion.div
                 key={onglet}
@@ -475,6 +498,7 @@ export const EditeurPage: React.FC<{ organisationId: string | null }> = ({ organ
                 )}
               </motion.div>
             </AnimatePresence>
+            </fieldset>
           </div>
         </div>
 

@@ -16,8 +16,9 @@ export default defineConfig({
   globalSetup: './e2e-integration/preparer-base.ts',
   // Une seule base partagée : les tests s'exécutent un par un pour rester déterministes.
   workers: 1,
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // Délais larges : la base peut être distante (Neon, Frankfurt) et la connexion internet lente.
+  timeout: 180_000,
+  expect: { timeout: 30_000 },
   reporter: [['list']],
   use: { channel: 'chrome', baseURL: FRONT },
   webServer: [
@@ -27,14 +28,16 @@ export default defineConfig({
       url: `${API}/api/sante`,
       env: { PORT: '3100', ORIGINES_AUTORISEES: FRONT, LIMITE_AUTH_PAR_MINUTE: '1000' },
       reuseExistingServer: false,
-      timeout: 180_000,
+      // Démarrage : l'API attend une base distante joignable (/api/sante en 200) ; réseau parfois très lent.
+      timeout: 600_000,
     },
     {
       command: 'npx vite build --mode integration --outDir dist-integration && npx vite preview --outDir dist-integration --port 5174 --strictPort',
       url: FRONT,
       env: { C4A_API_CIBLE: API },
       reuseExistingServer: false,
-      timeout: 180_000,
+      // Démarrage : l'API attend une base distante joignable (/api/sante en 200) ; réseau parfois très lent.
+      timeout: 600_000,
     },
   ],
 });

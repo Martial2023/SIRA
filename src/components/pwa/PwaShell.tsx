@@ -3,22 +3,22 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   EyeOff,
   LogOut,
-  MapPin,
   MessagesSquare,
-  Phone,
   PlayCircle,
   Settings,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import { PwaTabId } from '../../types/care4all';
-import { LEARN_CATEGORIES, SIMULATED_ACTIVITIES } from '../../data/mockData';
+import { LEARN_CATEGORIES } from '../../data/mockData';
 import { Bibliotheque } from './conseils/Bibliotheque';
 import { FicheContenu } from './conseils/FicheContenu';
 import { LecteurCapsule } from './conseils/LecteurCapsule';
 import { PwaExplorer } from './PwaExplorer';
 import { PwaSiraView } from './PwaSiraView';
 import { PwaActivitiesView } from './PwaActivitiesView';
+import { PwaAnnuaire } from './PwaAnnuaire';
+import { MesInscriptions } from './MesInscriptions';
 import { PwaAccueil } from './PwaAccueil';
 import { useBackOr } from '../../routing';
 import { useNavigate } from 'react-router-dom';
@@ -45,7 +45,6 @@ export const PwaShell: React.FC<PwaShellProps> = ({
 }) => {
   const navigate = useNavigate();
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [registeredIds, setRegisteredIds] = useState<string[]>([]);
   const goBack = useBackOr(activeTab === 'accueil' ? '/' : '/app');
   useQuickExitShortcut();
 
@@ -59,9 +58,8 @@ export const PwaShell: React.FC<PwaShellProps> = ({
   const p = theme.palette;
 
 
-  const registerActivity = (id: string) => {
-    setRegisteredIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-  };
+  // Sira (lot S1+) : une action proposée ouvre la fiche de la campagne, où l'inscription est confirmée par le serveur.
+  const ouvrirCampagne = (id: string) => navigate(`/app/campagnes?campagne=${encodeURIComponent(id)}`);
 
 
 
@@ -102,48 +100,16 @@ export const PwaShell: React.FC<PwaShellProps> = ({
               {activeTab === 'sira' && (
                 <PwaSiraView
                   siraPortraitUrl={siraPortraitUrl}
-                  onConfirmActivityRegistration={registerActivity}
+                  onConfirmActivityRegistration={ouvrirCampagne}
                   onOpenTab={onChangeTab}
                 />
               )}
 
               {activeTab === 'activites' && (
-                <PwaActivitiesView
-                  registeredIds={registeredIds}
-                  onRegister={registerActivity}
-                />
+                <PwaActivitiesView />
               )}
 
-              {activeTab === 'annuaire' && (
-                <div className="space-y-4">
-                  <div className={`${theme.styles.card} p-6`}>
-                    <span className={theme.styles.badge} style={{ backgroundColor: p.tintTurquoise, color: p.ink }}>
-                      Annuaire Santé • Contacts simulés de démonstration
-                    </span>
-                    <h1 className={`mt-2 text-2xl ${theme.styles.sectionTitle}`}>
-                      ONG, Experts et Structures sanitaires
-                    </h1>
-                    <div className="mt-4 grid md:grid-cols-2 gap-4">
-                      {[
-                        { name: 'Centre Santé Jeunes Akpakpa [Démo]', kind: 'Structure sanitaire', city: 'Cotonou', phone: '+229 01 00 00 01 (démo)' },
-                        { name: 'ONG Bouclier Communautaire [Démo]', kind: 'ONG VBG & Prévention', city: 'Abomey-Calavi', phone: '+229 01 00 00 02 (démo)' },
-                        { name: 'Dr. Mireille Houngbédji [Fictif]', kind: 'Médecin santé publique', city: 'Porto-Novo', phone: 'Consultation sur RDV (démo)' },
-                      ].map((entry) => (
-                        <div key={entry.name} className="p-4 rounded-xl border bg-white space-y-1" style={{ borderColor: p.border }}>
-                          <div className="text-xs font-bold" style={{ color: p.primary }}>{entry.kind}</div>
-                          <div className="font-display font-bold text-base">{entry.name}</div>
-                          <div className="text-xs flex items-center gap-1" style={{ color: p.muted }}>
-                            <MapPin className="w-3.5 h-3.5" /> {entry.city}
-                          </div>
-                          <div className="text-xs flex items-center gap-1 font-semibold">
-                            <Phone className="w-3.5 h-3.5" /> {entry.phone}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
+              {activeTab === 'annuaire' && <PwaAnnuaire />}
 
               {activeTab === 'protection' && (
                 <div className="space-y-5">
@@ -224,18 +190,7 @@ export const PwaShell: React.FC<PwaShellProps> = ({
                         </ul>
                       </div>
 
-                      <div className="p-4 rounded-2xl border" style={{ borderColor: p.border }}>
-                        <div className="font-display font-bold text-sm">Mes inscriptions démo ({registeredIds.length})</div>
-                        <ul className="mt-2 space-y-1 text-xs" style={{ color: p.muted }}>
-                          {registeredIds.length === 0 ? (
-                            <li>Aucune inscription enregistrée pour le moment.</li>
-                          ) : (
-                            registeredIds.map((aid) => (
-                              <li key={aid}>• {SIMULATED_ACTIVITIES.find((a) => a.id === aid)?.title ?? aid}</li>
-                            ))
-                          )}
-                        </ul>
-                      </div>
+                      <MesInscriptions />
                     </div>
 
                     <div className="space-y-3 pt-2 border-t" style={{ borderColor: p.border }}>
@@ -262,7 +217,6 @@ export const PwaShell: React.FC<PwaShellProps> = ({
                         type="button"
                         onClick={() => {
                           setFavorites([]);
-                          setRegisteredIds([]);
                           setDeleteRequested(true);
                         }}
                         className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold border rounded-xl"

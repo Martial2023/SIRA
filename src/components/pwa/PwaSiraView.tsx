@@ -408,7 +408,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({
                         {msg.pendingAction.status === 'confirmed' && (
                           <div className="flex items-center gap-2 text-xs font-bold" style={{ color: p.ink }}>
                             <CheckCircle2 className="w-4 h-4" style={{ color: p.secondary }} />
-                            Action confirmée.
+                            Fiche ouverte : l’inscription ne sera enregistrée qu’après confirmation par Care4All.
                           </div>
                         )}
 

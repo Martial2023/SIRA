@@ -1,4 +1,5 @@
-/** Deux projets : tests unitaires (sans base) et tests e2e (base PostgreSQL de test, .env.test). */
+/** Deux projets : tests unitaires (sans base) et tests e2e (base PostgreSQL de test, .env.test).
+ * Le délai des tests e2e (base distante possible) est fixé dans test/auth.e2e-spec.ts. */
 const commun = { moduleFileExtensions: ['js', 'json', 'ts'], transform: { '^.+\\.ts$': 'ts-jest' }, testEnvironment: 'node' };
 module.exports = {
   projects: [

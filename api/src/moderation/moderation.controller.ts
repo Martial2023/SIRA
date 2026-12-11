@@ -1,7 +1,8 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Query } from '@nestjs/common';
-import { ApiProperty, ApiTags } from '@nestjs/swagger';
-import { StatutVerification } from '@prisma/client';
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { Prisma, StatutContenu, StatutVerification } from '@prisma/client';
+import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { projectionAnnuaire } from '../public/vues';
 import { Roles } from '../auth/decorateurs';
 import { PrismaService } from '../prisma/prisma.service';
 import { erreurApi } from '../securite/erreurs';
@@ -12,6 +13,22 @@ class DecisionDto {
   @ApiProperty({ enum: DECISIONS }) @IsIn(DECISIONS) statut: (typeof DECISIONS)[number];
   @ApiProperty({ required: false }) @IsOptional() @IsString() @MaxLength(1000) note?: string;
 }
+
+const DECISIONS_CONTENU = ['publie', 'refuse', 'archive'] as const;
+
+class DecisionContenuDto {
+  @ApiProperty({ enum: DECISIONS_CONTENU }) @IsIn(DECISIONS_CONTENU) statut: (typeof DECISIONS_CONTENU)[number];
+  @ApiProperty({ required: false }) @IsOptional() @IsString() @MaxLength(1000) note?: string;
+}
+
+class MiseEnAvantDto {
+  @ApiProperty() @IsBoolean() enAvant: boolean;
+}
+
+const statutContenu = (s?: string) => {
+  if (s && !Object.values(StatutContenu).includes(s as StatutContenu)) throw erreurApi(400, 'VALIDATION', 'Statut inconnu.');
+  return s as StatutContenu | undefined;
+};
 
 /** Outils de vérification : réservés aux rôles globaux `moderateur` et `administrateur`. */
 @ApiTags('Modération')
@@ -38,6 +55,84 @@ export class ModerationController {
       where: { id },
       data: { statutVerification: d.statut, noteModeration: d.note ?? null },
       select: { id: true, nom: true, type: true, statutVerification: true, noteModeration: true },
+    });
+  }
+
+  @Patch('organisations/:id/mise-en-avant')
+  @ApiOperation({ summary: 'Mettre en avant (ou non) un acteur dans l’annuaire' })
+  async mettreEnAvant(@Param('id', ParseUUIDPipe) id: string, @Body() d: MiseEnAvantDto) {
+    const org = await this.prisma.organisation.findUnique({ where: { id } });
+    if (!org) throw erreurApi(404, 'INTROUVABLE', 'Organisation introuvable.');
+    return this.prisma.organisation.update({ where: { id }, data: { enAvant: d.enAvant }, select: { id: true, nom: true, enAvant: true } });
+  }
+
+  /* ------------------------------------------------------------ Pages publiques */
+
+  @Get('pages')
+  @ApiOperation({ summary: 'Pages d’organisation à examiner (par défaut : soumises)' })
+  pages(@Query('statut') statut?: string) {
+    return this.prisma.pageOrganisation.findMany({
+      where: { statut: statutContenu(statut) ?? 'soumis' },
+      include: { organisation: { select: { id: true, nom: true, slug: true, type: true, statutVerification: true } } },
+      orderBy: { misAJourLe: 'asc' },
+    });
+  }
+
+  /**
+   * Publier une page : le brouillon soumis devient la version publique (`contenuPublie`), et la projection de
+   * l'annuaire (ville, domaines, services…) est recopiée sur l'organisation. Exige une organisation approuvée.
+   */
+  @Patch('pages/:organisationId')
+  @ApiOperation({ summary: 'Publier, refuser ou archiver la page d’une organisation' })
+  async deciderPage(@Param('organisationId', ParseUUIDPipe) organisationId: string, @Body() d: DecisionContenuDto) {
+    const page = await this.prisma.pageOrganisation.findUnique({ where: { organisationId }, include: { organisation: true } });
+    if (!page) throw erreurApi(404, 'INTROUVABLE', 'Page introuvable.');
+    if (d.statut === 'publie') {
+      if (page.statut !== 'soumis') throw erreurApi(409, 'STATUT_INCOMPATIBLE', 'Seule une page soumise peut être publiée.');
+      if (page.organisation.statutVerification !== 'approuve') throw erreurApi(409, 'ORGANISATION_NON_APPROUVEE', 'L’organisation doit d’abord être approuvée.');
+      const [maj] = await this.prisma.$transaction([
+        this.prisma.pageOrganisation.update({
+          where: { organisationId },
+          data: { statut: 'publie', contenuPublie: page.contenu as Prisma.InputJsonValue, publieLe: new Date(), noteModeration: d.note ?? null },
+        }),
+        this.prisma.organisation.update({ where: { id: organisationId }, data: projectionAnnuaire(page.contenu) }),
+      ]);
+      return { organisationId, statut: maj.statut, publieLe: maj.publieLe };
+    }
+    // Refus : le brouillon reste chez l'organisation, la version déjà publiée (s'il y en a une) reste en ligne.
+    // Archivage : la fiche est retirée de l'annuaire.
+    const maj = await this.prisma.pageOrganisation.update({
+      where: { organisationId },
+      data: { statut: d.statut, noteModeration: d.note ?? null, ...(d.statut === 'archive' ? { contenuPublie: Prisma.DbNull, publieLe: null } : {}) },
+    });
+    return { organisationId, statut: maj.statut, publieLe: maj.publieLe };
+  }
+
+  /* ------------------------------------------------------------ Campagnes */
+
+  @Get('campagnes')
+  @ApiOperation({ summary: 'Campagnes à examiner (par défaut : soumises)' })
+  campagnes(@Query('statut') statut?: string) {
+    return this.prisma.campagne.findMany({
+      where: { statut: statutContenu(statut) ?? 'soumis' },
+      include: { organisation: { select: { id: true, nom: true, slug: true, statutVerification: true } } },
+      orderBy: { debut: 'asc' },
+    });
+  }
+
+  @Patch('campagnes/:id')
+  @ApiOperation({ summary: 'Publier, refuser ou archiver une campagne' })
+  async deciderCampagne(@Param('id', ParseUUIDPipe) id: string, @Body() d: DecisionContenuDto) {
+    const c = await this.prisma.campagne.findUnique({ where: { id }, include: { organisation: true } });
+    if (!c) throw erreurApi(404, 'INTROUVABLE', 'Campagne introuvable.');
+    if (d.statut === 'publie') {
+      if (c.statut !== 'soumis') throw erreurApi(409, 'STATUT_INCOMPATIBLE', 'Seule une campagne soumise peut être publiée.');
+      if (c.organisation.statutVerification !== 'approuve') throw erreurApi(409, 'ORGANISATION_NON_APPROUVEE', 'L’organisation doit d’abord être approuvée.');
+    }
+    return this.prisma.campagne.update({
+      where: { id },
+      data: { statut: d.statut, noteModeration: d.note ?? null, ...(d.statut === 'publie' ? { publieLe: new Date() } : {}) },
+      select: { id: true, slug: true, titre: true, statut: true, publieLe: true, noteModeration: true },
     });
   }
 }

@@ -21,7 +21,8 @@ async function connexionStudio(page: Page, email: string) {
   await page.goto('/studio/connexion');
   await page.getByLabel('E-mail professionnel').fill(email);
   await page.getByLabel('Mot de passe').fill(MOT_DE_PASSE_TEST);
-  await page.getByRole('button', { name: 'Se connecter' }).click();
+  // L'en-tête du Studio a aussi un bouton « Se connecter » : on vise celui du formulaire.
+  await page.getByRole('main').getByRole('button', { name: 'Se connecter' }).click();
 }
 
 
@@ -111,7 +112,8 @@ test('H. session expirée : retour à la connexion avec message, destination con
   await page.goto('/app/connexion?suite=%2Fapp%2Fsante-conseils');
   await connexionPwa(page, 'citoyen@care4all.test');
   await expect(page).toHaveURL('/app/sante-conseils');
-  sqlTest(`UPDATE ${table('Session')} SET "expireLe" = now() - interval '1 minute' WHERE "revoqueeLe" IS NULL AND "utilisateurId" = (SELECT id FROM ${table('Utilisateur')} WHERE email = 'citoyen@care4all.test');`);
+  // Un jour dans le passé : insensible à un léger décalage d'horloge entre ce poste et le serveur de base.
+  sqlTest(`UPDATE ${table('Session')} SET "expireLe" = now() - interval '1 day' WHERE "revoqueeLe" IS NULL AND "utilisateurId" = (SELECT id FROM ${table('Utilisateur')} WHERE email = 'citoyen@care4all.test');`);
   await page.reload();
   await expect(page).toHaveURL(/\/app\/connexion\?raison=session-expiree&suite=%2Fapp%2Fsante-conseils/);
   await expect(page.getByText('Votre session a expiré.')).toBeVisible();

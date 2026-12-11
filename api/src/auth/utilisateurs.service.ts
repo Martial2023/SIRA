@@ -28,7 +28,7 @@ export interface UtilisateurConnecteVue {
   nom: string;
   email: string;
   emailVerifie: boolean;
-  roles: ('citoyen' | 'membre_organisation' | 'moderateur' | 'administrateur')[];
+  roles: ('citoyen' | 'membre_organisation' | 'moderateur' | 'administrateur' | 'relecteur_sante')[];
   organisations: AffiliationVue[];
 }
 

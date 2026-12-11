@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { AlertTriangle, BadgeCheck, BookOpen, Clock, Heart, Layers, Lightbulb, PlayCircle, ShieldCheck } from 'lucide-react';
-import { ContenuDetaille, contenusApi } from '../../../api/contenus';
+import { ContenuCarte, ContenuDetaille, contenusApi } from '../../../api/contenus';
 import { THEMES_SANTE } from '../../../theme/themes-sante';
 import { ServiceNonConnecteError } from '../../../lib/auth';
 import { CompositionPictos } from '../../ui/Illustration';
@@ -10,11 +10,11 @@ import { iconHover, liftable } from '../../motion/primitives';
 
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-export const libelleType = (c: ContenuDetaille) =>
-  c.type === 'capsule' ? `Capsule • ${c.diapositives?.length ?? 0} diapositives` : c.type === 'video' ? 'Vidéo' : 'Article';
+export const libelleType = (c: ContenuCarte) =>
+  c.type === 'capsule' ? `Capsule • ${c.nbDiapositives ?? (c as Partial<ContenuDetaille>).diapositives?.length ?? 0} diapositives` : c.type === 'video' ? 'Vidéo' : 'Article';
 
 /** Illustration de thème (composition originale tant que les illustrations officielles ne sont pas fournies). */
-export const IllustrationTheme: React.FC<{ c: ContenuDetaille; className?: string }> = ({ c, className = '' }) => {
+export const IllustrationTheme: React.FC<{ c: ContenuCarte; className?: string }> = ({ c, className = '' }) => {
   const t = THEMES_SANTE[c.themeId];
   return (
     <div className={className}>
@@ -24,7 +24,7 @@ export const IllustrationTheme: React.FC<{ c: ContenuDetaille; className?: strin
 };
 
 /** Bandeau de fiabilité : relecture réelle (serveur) ou avertissement de démonstration. */
-export const BandeauFiabilite: React.FC<{ c: ContenuDetaille; demonstration: boolean }> = ({ c, demonstration }) =>
+export const BandeauFiabilite: React.FC<{ c: ContenuCarte; demonstration: boolean }> = ({ c, demonstration }) =>
   c.relecture ? (
     <div className="flex items-start gap-3 p-4 rounded-2xl bg-[#DDF5F2] text-[0.9375rem]">
       <BadgeCheck className="w-5 h-5 shrink-0 mt-0.5 text-[#25232B]" aria-hidden="true" />
@@ -53,7 +53,7 @@ export function useFavoris() {
   useEffect(() => {
     contenusApi.favoris().then((l) => setIds(new Set(l))).catch(() => undefined);
   }, []);
-  const basculer = async (c: ContenuDetaille) => {
+  const basculer = async (c: ContenuCarte) => {
     const estFavori = ids.has(c.id);
     setEnCours(c.id);
     try {
@@ -98,7 +98,7 @@ export const BoutonFavori: React.FC<{ actif: boolean; chargement: boolean; onCli
 );
 
 /** Carte de contenu de la bibliothèque (style « ticket » coloré). */
-export const CarteContenu: React.FC<{ c: ContenuDetaille; onOuvrir: () => void; favori: ReturnType<typeof useFavoris>; demonstration: boolean; grande?: boolean }> = ({ c, onOuvrir, favori, demonstration, grande }) => {
+export const CarteContenu: React.FC<{ c: ContenuCarte; onOuvrir: () => void; favori: ReturnType<typeof useFavoris>; demonstration: boolean; grande?: boolean }> = ({ c, onOuvrir, favori, demonstration, grande }) => {
   const t = THEMES_SANTE[c.themeId];
   const Icone = c.type === 'video' ? PlayCircle : t.icone;
   return (

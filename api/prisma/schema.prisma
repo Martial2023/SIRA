@@ -71,12 +71,13 @@ model Utilisateur {
   creeLe                    DateTime     @default(now())
   modifieLe                 DateTime     @updatedAt
 
-  sessions          Session[]
-  adhesions         Adhesion[]
-  reinitialisations ReinitialisationMotDePasse[]
-  inscriptions      InscriptionCampagne[]
-  contenusRediges   Contenu[]                    @relation("ContenuAuteur")
-  contenusRelus     Contenu[]                    @relation("ContenuRelecteur")
+  sessions           Session[]
+  adhesions          Adhesion[]
+  reinitialisations  ReinitialisationMotDePasse[]
+  verificationsEmail VerificationEmail[]
+  inscriptions       InscriptionCampagne[]
+  contenusRediges    Contenu[]                    @relation("ContenuAuteur")
+  contenusRelus      Contenu[]                    @relation("ContenuRelecteur")
 }
 
 /// Session serveur : le navigateur ne détient qu'un jeton aléatoire (cookie HttpOnly) ;
@@ -105,6 +106,19 @@ model ReinitialisationMotDePasse {
   creeLe         DateTime    @default(now())
 }
 
+/// Lien de confirmation d'adresse e-mail (jeton à usage unique, seule son empreinte est conservée).
+model VerificationEmail {
+  id             String      @id @default(uuid()) @db.Uuid
+  jetonEmpreinte String      @unique
+  utilisateurId  String      @db.Uuid
+  utilisateur    Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  expireLe       DateTime
+  utiliseLe      DateTime?
+  creeLe         DateTime    @default(now())
+
+  @@index([utilisateurId])
+}
+
 model Organisation {
   id                 String             @id @default(uuid()) @db.Uuid
   slug               String             @unique
@@ -124,12 +138,33 @@ model Organisation {
   specialite String?
   enAvant    Boolean  @default(false)
 
-  adhesions Adhesion[]
-  page      PageOrganisation?
-  campagnes Campagne[]
+  /// Dossier de candidature Studio (fonction, numéro d'enregistrement…) : PRIVÉ, réservé à la modération,
+  /// jamais renvoyé par les routes publiques.
+  dossierCandidature Json?
+
+  adhesions     Adhesion[]
+  justificatifs JustificatifCandidature[]
+  page          PageOrganisation?
+  campagnes     Campagne[]
 
   @@index([statutVerification, type])
   @@index([ville])
+}
+
+/// Justificatif joint à une candidature Studio : PRIVÉ (modération uniquement), stocké en base
+/// (PDF, JPEG ou PNG, 10 Mo maximum, type vérifié sur le contenu du fichier).
+model JustificatifCandidature {
+  id              String       @id @default(uuid()) @db.Uuid
+  organisationId  String       @db.Uuid
+  organisation    Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  nomFichier      String
+  typeMime        String
+  taille          Int
+  empreinteSha256 String
+  contenu         Bytes
+  creeLe          DateTime     @default(now())
+
+  @@index([organisationId])
 }
 
 model Adhesion {

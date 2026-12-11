@@ -28,6 +28,7 @@ const ENTREE_PATHS: Record<EntreeId, string> = {
   connexion: '/app/connexion',
   inscription: '/app/inscription',
   oubli: '/app/mot-de-passe-oublie',
+  verification: '/app/verifier-email',
 };
 
 const STUDIO_PATHS: Partial<Record<StudioRoleId, string>> = {

@@ -44,6 +44,8 @@ export const ENDPOINTS_AUTH = {
   deconnexion: '/auth/deconnexion',
   oubli: '/auth/mot-de-passe/oubli',
   reinitialisation: '/auth/mot-de-passe/reinitialisation',
+  verificationEmail: '/auth/email/verification',
+  renvoiVerification: '/auth/email/verification/renvoi',
   moi: '/moi',
 } as const;
 
@@ -61,23 +63,27 @@ export const authApi = {
   /** 204 : mot de passe changé, toutes les sessions fermées ; 400 code JETON_INVALIDE. */
   reinitialisation: (jeton: string, motDePasse: string) =>
     apiFetch<void>(ENDPOINTS_AUTH.reinitialisation, { method: 'POST', json: { jeton, motDePasse } }),
+  /** 204 : adresse confirmée ; 400 code JETON_INVALIDE (lien invalide, expiré ou déjà utilisé). */
+  verifierEmail: (jeton: string) => apiFetch<void>(ENDPOINTS_AUTH.verificationEmail, { method: 'POST', json: { jeton } }),
+  /** Toujours 202 ; `emailEnvoye` : un service d'envoi est configuré (aucune divulgation des comptes existants). */
+  renvoyerVerification: (email: string) => apiFetch<{ emailEnvoye?: boolean } | undefined>(ENDPOINTS_AUTH.renvoiVerification, { method: 'POST', json: { email } }),
   /** 200 : utilisateur ; 401 code SESSION_EXPIREE : session expirée ; 401 sans code : pas de session. */
   moi: () => apiFetch<UtilisateurConnecte>(ENDPOINTS_AUTH.moi),
 };
 
-export type ContexteErreur = 'connexion' | 'inscription' | 'oubli' | 'reinitialisation';
+export type ContexteErreur = 'connexion' | 'inscription' | 'oubli' | 'reinitialisation' | 'verification';
 
 /** Message clair et honnête pour chaque type d'échec. */
 export function messageErreurAuth(err: unknown, contexte: ContexteErreur): { titre: string; detail: string } {
   if (err instanceof ServiceNonConnecteError) {
-    const titres = { connexion: 'La connexion n’est pas encore disponible.', inscription: 'La création de compte n’est pas encore disponible.', oubli: 'La réinitialisation n’est pas encore disponible.', reinitialisation: 'La réinitialisation n’est pas encore disponible.' };
+    const titres = { connexion: 'La connexion n’est pas encore disponible.', inscription: 'La création de compte n’est pas encore disponible.', oubli: 'La réinitialisation n’est pas encore disponible.', reinitialisation: 'La réinitialisation n’est pas encore disponible.', verification: 'La confirmation d’adresse n’est pas encore disponible.' };
     return { titre: titres[contexte], detail: 'Le service d’authentification de Care4All n’est pas encore connecté : aucune donnée n’a été envoyée ni enregistrée.' };
   }
   if (err instanceof ApiError) {
     const code = (err.details as { code?: string } | undefined)?.code;
     if (err.status === 401 && contexte === 'connexion') return { titre: 'Adresse e-mail ou mot de passe incorrect.', detail: 'Vérifiez vos informations ou réinitialisez votre mot de passe.' };
     if (err.status === 403 && code === 'EMAIL_NON_VERIFIE') return { titre: 'Adresse e-mail à confirmer.', detail: 'Ouvrez le lien reçu par e-mail pour activer votre compte.' };
-    if (err.status === 400 && code === 'JETON_INVALIDE') return { titre: 'Lien expiré ou déjà utilisé.', detail: 'Demandez un nouveau lien de réinitialisation.' };
+    if (err.status === 400 && code === 'JETON_INVALIDE') return { titre: 'Lien expiré ou déjà utilisé.', detail: contexte === 'verification' ? 'Demandez un nouveau lien de confirmation depuis l’écran de connexion.' : 'Demandez un nouveau lien de réinitialisation.' };
     if (err.status === 400) return { titre: 'Certaines informations sont invalides.', detail: err.message };
     if (err.status === 409) return { titre: 'Un compte existe déjà avec cette adresse.', detail: 'Connectez-vous ou réinitialisez votre mot de passe.' };
     if (err.status === 429) return { titre: 'Trop de tentatives.', detail: 'Patientez quelques minutes avant de réessayer.' };

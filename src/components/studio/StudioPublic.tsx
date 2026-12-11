@@ -11,6 +11,7 @@ import {
   FileUp,
   HeartHandshake,
   LayoutDashboard,
+  MailCheck,
   Lock,
   Send,
   Stethoscope,
@@ -23,7 +24,8 @@ import { StudioEntityType } from '../../types/care4all';
 import { StudioHeader } from './StudioHeader';
 import { Field, FieldError, ServiceNotice, SubmitButton } from '../forms/Field';
 import { Stagger, StaggerItem, pressable } from '../motion/primitives';
-import { appelCandidatureStudio, MODE_APERCU, ServiceNonConnecteError, suiteSure } from '../../lib/auth';
+import { MODE_APERCU, ServiceNonConnecteError, suiteSure } from '../../lib/auth';
+import { deposerCandidature, JUSTIFICATIFS, messageErreurCandidature, type ResultatCandidature } from '../../api/candidature';
 import { authApi, messageErreurAuth } from '../../api/auth';
 import { useSession } from '../../lib/session';
 import { etapesSuiviApercu } from '../../apercu/profils';
@@ -56,8 +58,10 @@ const PROFILS: { id: StudioEntityType; titre: string; desc: string; icon: typeof
 /* Parcours d'inscription /studio/inscription                           */
 /* ------------------------------------------------------------------ */
 
-const FORMAT_FICHIERS = ['application/pdf', 'image/jpeg', 'image/png'];
-const TAILLE_MAX = 10 * 1024 * 1024;
+const FORMAT_FICHIERS: readonly string[] = JUSTIFICATIFS.types;
+const TAILLE_MAX = JUSTIFICATIFS.tailleMax;
+/** Même règle que l'API (au moins 8 caractères, dont une lettre et un chiffre). */
+const mdpRobuste = (m: string) => m.length >= 8 && /[A-Za-zÀ-ÿ]/.test(m) && /\d/.test(m);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> = ({ profilInitial }) => {
@@ -68,7 +72,9 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
   const [dossier, setDossier] = useState({ organisation: '', fonction: '', ville: '', numero: '' });
   const [fichiers, setFichiers] = useState<File[]>([]);
   const [erreurFichier, setErreurFichier] = useState<string | null>(null);
-  const [consentements, setConsentements] = useState({ exactitude: false, examen: false });
+  const [consentements, setConsentements] = useState({ conditions: false, confidentialite: false, exactitude: false, examen: false });
+  const [echec, setEchec] = useState<string | null>(null);
+  const [resultat, setResultat] = useState<ResultatCandidature | null>(null);
   const [tentative, setTentative] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [indisponible, setIndisponible] = useState(false);
@@ -84,7 +90,7 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
     1: {
       nom: compte.nom.trim().length < 2 ? 'Indiquez votre nom complet.' : null,
       email: !EMAIL.test(compte.email.trim()) ? 'Saisissez une adresse e-mail professionnelle valide.' : null,
-      motDePasse: compte.motDePasse.length < 8 ? 'Le mot de passe doit contenir au moins 8 caractères.' : null,
+      motDePasse: !mdpRobuste(compte.motDePasse) ? 'Au moins 8 caractères, dont une lettre et un chiffre.' : null,
       confirmation: compte.confirmation !== compte.motDePasse || !compte.confirmation ? 'Les deux mots de passe ne correspondent pas.' : null,
     },
     2: {
@@ -94,6 +100,7 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
     },
     3: { fichiers: fichiers.length === 0 ? 'Ajoutez au moins un justificatif.' : null },
     4: {
+      comptes: !consentements.conditions || !consentements.confidentialite ? 'Acceptez les conditions d’utilisation et la politique de confidentialité.' : null,
       consentements: !consentements.exactitude || !consentements.examen ? 'Les deux engagements sont nécessaires pour soumettre.' : null,
     },
   };
@@ -105,6 +112,7 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
     setEtape(n);
     setTentative(false);
     setIndisponible(false);
+    setEchec(null);
   };
   const suivant = () => {
     setTentative(true);
@@ -120,26 +128,66 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
       if (!valide) refuses.push(f.name);
       return valide;
     });
-    setErreurFichier(refuses.length ? `Fichier refusé (PDF, JPG ou PNG de 10 Mo maximum) : ${refuses.join(', ')}` : null);
-    setFichiers((f) => [...f, ...ok.filter((n) => !f.some((x) => x.name === n.name))]);
+    setFichiers((f) => {
+      const tous = [...f, ...ok.filter((n) => !f.some((x) => x.name === n.name))];
+      const messages = [
+        refuses.length ? `Fichier refusé (PDF, JPG ou PNG de 10 Mo maximum) : ${refuses.join(', ')}` : null,
+        tous.length > JUSTIFICATIFS.max ? `${JUSTIFICATIFS.max} justificatifs au maximum : les fichiers en trop n’ont pas été ajoutés.` : null,
+      ].filter(Boolean);
+      setErreurFichier(messages.length ? messages.join(' ') : null);
+      return tous.slice(0, JUSTIFICATIFS.max);
+    });
   };
 
   const soumettre = async (e: React.FormEvent) => {
     e.preventDefault();
     setTentative(true);
     if (Object.values(erreurs).some(Boolean)) return;
+    if (!profil) return;
     setEnvoi(true);
     setIndisponible(false);
+    setEchec(null);
     try {
-      await appelCandidatureStudio({ profil, compte: { nom: compte.nom, email: compte.email }, dossier, fichiers: fichiers.map((f) => f.name) });
+      const r = await deposerCandidature(
+        { profil, nom: compte.nom, email: compte.email, motDePasse: compte.motDePasse, ...dossier, consentements },
+        fichiers,
+      );
+      setResultat(r); // enregistrée par le serveur
     } catch (er) {
       if (er instanceof ServiceNonConnecteError) setIndisponible(true);
+      else setEchec(messageErreurCandidature(er));
     } finally {
       setEnvoi(false);
     }
   };
 
   const progression = (etape + 1) / PARCOURS_STUDIO.length;
+
+  if (resultat) {
+    return (
+      <div style={{ backgroundColor: p.bg, color: p.ink }} className="min-h-screen">
+        <StudioHeader />
+        <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+          <div className={`${theme.styles.card} p-6 sm:p-8 space-y-4`} role="status">
+            <MailCheck className="w-10 h-10" style={{ color: p.primary }} aria-hidden="true" />
+            <h1 className={`text-3xl ${theme.styles.sectionTitle}`}>Candidature envoyée</h1>
+            <p className="leading-relaxed">
+              Votre dossier « {dossier.organisation.trim()} » et ses {fichiers.length} justificatif(s) ont été enregistrés par Care4All.
+              Une personne de l’équipe va les examiner ; l’accès au tableau de bord n’est ouvert qu’après approbation.
+            </p>
+            <p className="leading-relaxed">
+              {resultat.emailVerificationEnvoye
+                ? `Un lien de confirmation a été envoyé à ${compte.email.trim()} : ouvrez-le pour activer votre compte, puis connectez-vous à Studio pour suivre votre dossier.`
+                : 'Connectez-vous à Studio avec votre adresse et votre mot de passe pour suivre la vérification de votre dossier.'}
+            </p>
+            <Link to={studioPath('connexion')} className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm ${theme.styles.buttonPrimary}`}>
+              Se connecter à Studio <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div style={{ backgroundColor: p.bg, color: p.ink }} className="min-h-screen">
@@ -256,7 +304,7 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
                   <div className="grid sm:grid-cols-2 gap-4">
                     <Field label="Nom complet" autoComplete="name" value={compte.nom} onChange={(e) => setCompte((c) => ({ ...c, nom: e.target.value }))} error={err('nom')} valid={!erreurs.nom && compte.nom.length > 0} className="sm:col-span-2" />
                     <Field label="E-mail professionnel" type="email" autoComplete="email" value={compte.email} onChange={(e) => setCompte((c) => ({ ...c, email: e.target.value }))} error={err('email')} valid={!erreurs.email} className="sm:col-span-2" />
-                    <Field label="Mot de passe" type="password" autoComplete="new-password" hint="8 caractères minimum." value={compte.motDePasse} onChange={(e) => setCompte((c) => ({ ...c, motDePasse: e.target.value }))} error={err('motDePasse')} valid={!erreurs.motDePasse} />
+                    <Field label="Mot de passe" type="password" autoComplete="new-password" hint="Au moins 8 caractères, dont une lettre et un chiffre." value={compte.motDePasse} onChange={(e) => setCompte((c) => ({ ...c, motDePasse: e.target.value }))} error={err('motDePasse')} valid={!erreurs.motDePasse} />
                     <Field label="Confirmer le mot de passe" type="password" autoComplete="new-password" value={compte.confirmation} onChange={(e) => setCompte((c) => ({ ...c, confirmation: e.target.value }))} error={err('confirmation')} valid={!erreurs.confirmation} />
                   </div>
                 </>
@@ -278,8 +326,8 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
                 <>
                   <h2 className="font-display font-bold text-xl">Justificatifs</h2>
                   <p className="text-sm" style={{ color: p.muted }}>
-                    PDF, JPG ou PNG, 10 Mo maximum par fichier. Les fichiers restent sur votre appareil tant que la
-                    candidature n’est pas soumise.
+                    PDF, JPG ou PNG, 10 Mo maximum par fichier, {JUSTIFICATIFS.max} fichiers au maximum. Les fichiers restent sur
+                    votre appareil tant que la candidature n’est pas soumise ; ils ne seront visibles que par l’équipe de vérification.
                   </p>
                   <label
                     className="flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 border-dashed text-center cursor-pointer transition-colors hover:bg-[#F2ECFA]"
@@ -326,6 +374,13 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
                     <div><dt className="font-semibold">{libelles.organisation}</dt><dd>{dossier.organisation} • {dossier.ville}</dd></div>
                     <div><dt className="font-semibold">Justificatifs</dt><dd>{fichiers.length} fichier(s)</dd></div>
                   </dl>
+                  {(['conditions', 'confidentialite'] as const).map((k) => (
+                    <label key={k} className="flex items-start gap-2.5 text-sm leading-relaxed cursor-pointer">
+                      <input type="checkbox" className="mt-1 w-4 h-4 min-h-0 accent-[#673AB7]" checked={consentements[k]} onChange={(e) => setConsentements((c) => ({ ...c, [k]: e.target.checked }))} />
+                      <span>{k === 'conditions' ? 'J’accepte les conditions d’utilisation de Care4All.' : 'J’ai lu et j’accepte la politique de confidentialité.'}</span>
+                    </label>
+                  ))}
+                  <FieldError message={err('comptes')} />
                   {(['exactitude', 'examen'] as const).map((k) => (
                     <label key={k} className="flex items-start gap-2.5 text-sm leading-relaxed cursor-pointer">
                       <input type="checkbox" className="mt-1 w-4 h-4 min-h-0 accent-[#673AB7]" checked={consentements[k]} onChange={(e) => setConsentements((c) => ({ ...c, [k]: e.target.checked }))} />
@@ -337,6 +392,9 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
                     </label>
                   ))}
                   <FieldError message={err('consentements')} />
+                  <ServiceNotice visible={echec !== null}>
+                    <strong>La candidature n’a pas été enregistrée.</strong> {echec}
+                  </ServiceNotice>
                   <ServiceNotice visible={indisponible}>
                     <strong>La soumission n’est pas encore disponible.</strong> Le service de candidature Care4All Studio
                     n’est pas encore connecté : rien n’a été envoyé, aucun fichier n’a quitté votre appareil.

@@ -9,6 +9,7 @@ import { SessionGuard } from './auth/session.guard';
 import { SessionsService } from './auth/sessions.service';
 import { UtilisateursService } from './auth/utilisateurs.service';
 import { chargerConfiguration, CONFIGURATION } from './config/configuration';
+import { EmailService } from './email/email.service';
 import { MoiController } from './moi/moi.controller';
 import { ModerationController } from './moderation/moderation.controller';
 import { PrismaModule } from './prisma/prisma.module';
@@ -20,6 +21,7 @@ import { AntiCsrfMiddleware } from './securite/anti-csrf.middleware';
 import { SiraController } from './sira/sira.controller';
 import { AccesOrganisationService } from './studio/acces-organisation.service';
 import { CampagnesStudioController } from './studio/campagnes-studio.controller';
+import { CandidaturesController } from './studio/candidatures.controller';
 import { StudioController } from './studio/studio.controller';
 
 @Module({
@@ -29,6 +31,7 @@ import { StudioController } from './studio/studio.controller';
     MoiController,
     StudioController,
     CampagnesStudioController,
+    CandidaturesController,
     ModerationController,
     RedactionController,
     PublicController,
@@ -41,6 +44,7 @@ import { StudioController } from './studio/studio.controller';
     SessionsService,
     UtilisateursService,
     AuthService,
+    EmailService,
     AccesOrganisationService,
     PublicService,
     // Ordre : limitation de débit → session (identité) → rôles globaux

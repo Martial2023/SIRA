@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { Configuration, CONFIGURATION } from '../config/configuration';
+import { EmailService, modeles } from '../email/email.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { erreurApi } from '../securite/erreurs';
 import { empreinte, nouveauJeton } from '../securite/jetons';
@@ -22,13 +23,25 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly sessions: SessionsService,
+    private readonly email: EmailService,
     @Inject(CONFIGURATION) private readonly config: Configuration,
   ) {}
 
+  /** Crée un lien de confirmation d'adresse (48 h) et l'envoie. Renvoie `true` si l'e-mail est réellement parti. */
+  async envoyerVerification(u: { id: string; prenom: string; email: string }): Promise<boolean> {
+    if (!this.email.actif) return false;
+    const jeton = nouveauJeton();
+    await this.prisma.verificationEmail.create({
+      data: { utilisateurId: u.id, jetonEmpreinte: empreinte(jeton), expireLe: new Date(Date.now() + 48 * 3_600_000) },
+    });
+    return this.email.envoyer({ a: u.email, ...modeles.verification(u.prenom, this.email.lien(`/app/verifier-email?jeton=${jeton}`)) });
+  }
+
   async inscrire(d: InscriptionDto) {
     const maintenant = new Date();
+    let cree: { id: string; prenom: string; email: string };
     try {
-      await this.prisma.utilisateur.create({
+      cree = await this.prisma.utilisateur.create({
         data: {
           email: normaliserEmail(d.email),
           motDePasseHash: await argon2.hash(d.motDePasse, OPTIONS_ARGON2),
@@ -37,6 +50,7 @@ export class AuthService {
           conditionsAccepteesLe: maintenant,
           confidentialiteAccepteeLe: maintenant,
         },
+        select: { id: true, prenom: true, email: true },
       });
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
@@ -44,8 +58,30 @@ export class AuthService {
       }
       throw e;
     }
-    // Aucun service d'envoi d'e-mail n'est configuré : on ne prétend pas en avoir envoyé un.
-    return { emailVerificationEnvoye: false };
+    // On ne dit « e-mail envoyé » que s'il est réellement parti (jamais sans service d'envoi configuré).
+    return { emailVerificationEnvoye: await this.envoyerVerification(cree) };
+  }
+
+  /** Confirme l'adresse e-mail à partir du lien reçu (jeton à usage unique, 48 h). */
+  async verifierEmail(jeton: string) {
+    const v = await this.prisma.verificationEmail.findUnique({ where: { jetonEmpreinte: empreinte(jeton) } });
+    if (!v || v.utiliseLe || v.expireLe <= new Date()) {
+      throw erreurApi(400, 'JETON_INVALIDE', 'Ce lien de confirmation est invalide ou a expiré.');
+    }
+    await this.prisma.$transaction([
+      this.prisma.utilisateur.update({ where: { id: v.utilisateurId }, data: { emailVerifie: true } }),
+      this.prisma.verificationEmail.update({ where: { id: v.id }, data: { utiliseLe: new Date() } }),
+    ]);
+  }
+
+  /**
+   * Renvoi du lien de confirmation : réponse identique que le compte existe ou non (aucune divulgation).
+   * `emailEnvoye` indique seulement si un service d'envoi est configuré.
+   */
+  async renvoyerVerification(email: string): Promise<{ emailEnvoye: boolean }> {
+    const u = await this.prisma.utilisateur.findUnique({ where: { email: normaliserEmail(email) }, select: { id: true, prenom: true, email: true, emailVerifie: true } });
+    if (u && !u.emailVerifie) await this.envoyerVerification(u);
+    return { emailEnvoye: this.email.actif };
   }
 
   /** Vérifie les identifiants ; renvoie l'identifiant de l'utilisateur ou lève 401/403. */
@@ -65,19 +101,24 @@ export class AuthService {
   }
 
   /**
-   * Demande de réinitialisation : réponse identique que le compte existe ou non.
-   * Aucun e-mail n'est envoyé (service non configuré) : en développement, le lien est écrit dans le journal du serveur.
+   * Demande de réinitialisation : réponse identique que le compte existe ou non (aucune divulgation).
+   * `emailEnvoye` = un service d'envoi est configuré. Sans service, en développement, le lien est écrit dans le
+   * journal du serveur.
    */
-  async demanderReinitialisation(email: string) {
+  async demanderReinitialisation(email: string): Promise<{ emailEnvoye: boolean }> {
     const u = await this.prisma.utilisateur.findUnique({ where: { email: normaliserEmail(email) } });
-    if (!u) return;
-    const jeton = nouveauJeton();
-    await this.prisma.reinitialisationMotDePasse.create({
-      data: { utilisateurId: u.id, jetonEmpreinte: empreinte(jeton), expireLe: new Date(Date.now() + 30 * 60_000) },
-    });
-    if (this.config.environnement === 'development') {
-      this.journal.warn(`[DÉVELOPPEMENT] Lien de réinitialisation (aucun e-mail envoyé) : /app/mot-de-passe-oublie?jeton=${jeton}`);
+    if (u) {
+      const jeton = nouveauJeton();
+      await this.prisma.reinitialisationMotDePasse.create({
+        data: { utilisateurId: u.id, jetonEmpreinte: empreinte(jeton), expireLe: new Date(Date.now() + 30 * 60_000) },
+      });
+      const chemin = `/app/mot-de-passe-oublie?jeton=${jeton}`;
+      if (this.email.actif) await this.email.envoyer({ a: u.email, ...modeles.reinitialisation(u.prenom, this.email.lien(chemin)) });
+      else if (this.config.environnement === 'development') {
+        this.journal.warn(`[DÉVELOPPEMENT] Lien de réinitialisation (aucun e-mail envoyé) : ${this.email.lien(chemin)}`);
+      }
     }
+    return { emailEnvoye: this.email.actif };
   }
 
   async reinitialiser(jeton: string, motDePasse: string) {

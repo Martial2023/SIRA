@@ -8,6 +8,7 @@ import { CompositionPictos, Illustration } from '../ui/Illustration';
 import { Field, FieldError, ServiceNotice, SubmitButton } from '../forms/Field';
 import { marquerOnboardingVu, suiteSure } from '../../lib/auth';
 import { authApi, messageErreurAuth } from '../../api/auth';
+import { ApiError } from '../../api/http';
 import { EtatVide } from '../ui/Etats';
 import { Modale } from '../ui/Superpositions';
 import { entreePath } from '../../routing';
@@ -34,11 +35,11 @@ const SLIDES: {
     texte: 'Votre santé, notre engagement commun.',
     panneau: '#673AB7',
     encre: 'clair',
-    alt: 'Une communauté réunie autour de la santé',
+    alt: 'Une maison de santé aux couleurs de Care4All',
     visuel: (
       <Illustration
         cle="onboarding-bienvenue"
-        alt="Une communauté africaine réunie autour de la santé"
+        alt="Une maison de santé à l’emblème de Care4All, un cœur formé par deux mains qui se serrent"
         remplacement={<CompositionPictos principale={HeartHandshake} satellites={[Users, MapPin]} accent="#673AB7" pastilles={['#F5C84B', '#FCE5EF']} />}
       />
     ),
@@ -52,7 +53,7 @@ const SLIDES: {
     visuel: (
       <Illustration
         cle="onboarding-apprendre"
-        alt="Une jeune personne découvrant des contenus éducatifs"
+        alt="Une jeune femme souriante découvre des conseils santé sur son téléphone"
         remplacement={<CompositionPictos principale={BookOpen} satellites={[Sprout, Lightbulb]} accent="#673AB7" pastilles={['#DDF5F2', '#FCE5EF']} />}
       />
     ),
@@ -62,11 +63,11 @@ const SLIDES: {
     texte: 'Découvrez des campagnes, des professionnels et des actions de santé solidaires.',
     panneau: '#16B5B5',
     encre: 'sombre',
-    alt: 'Une campagne de santé communautaire',
+    alt: 'Des professionnels de santé près de vous',
     visuel: (
       <Illustration
         cle="onboarding-agir"
-        alt="Une campagne de santé communautaire en Afrique de l’Ouest"
+        alt="Une experte de santé et une infirmière devant un centre de santé"
         remplacement={<CompositionPictos principale={Megaphone} satellites={[Calendar, Stethoscope]} accent="#673AB7" pastilles={['#F5C84B', '#FFF0DA']} />}
       />
     ),
@@ -121,6 +122,7 @@ export const PwaEntree: React.FC<{ ecran: EntreeId }> = ({ ecran }) => {
   const suite = suiteSure(params.get('suite'), '/app', '/app');
   if (ecran === 'onboarding') return <Onboarding suite={suite} />;
   if (ecran === 'oubli') return <MotDePasseOublie />;
+  if (ecran === 'verification') return <VerificationEmail />;
   return <AuthForm key={ecran} mode={ecran} suite={suite} />;
 };
 
@@ -337,6 +339,8 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
   const [touche, setTouche] = useState<Record<string, boolean>>({});
   const [envoi, setEnvoi] = useState(false);
   const [echec, setEchec] = useState<{ titre: string; detail: string } | null>(null);
+  const [nonConfirmee, setNonConfirmee] = useState(false);
+  const [renvoi, setRenvoi] = useState<null | 'envoi' | string>(null);
   const [verificationEnvoyee, setVerificationEnvoyee] = useState<false | 'verification' | 'cree'>(false);
   const [docLegal, setDocLegal] = useState<null | 'conditions' | 'confidentialite'>(null);
 
@@ -365,6 +369,8 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
     e.preventDefault();
     setTouche(Object.fromEntries(Object.keys(erreurs).map((k) => [k, true])));
     setEchec(null);
+    setNonConfirmee(false);
+    setRenvoi(null);
     if (Object.values(erreurs).some(Boolean)) return;
     setEnvoi(true);
     try {
@@ -385,8 +391,24 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
       }
     } catch (err) {
       setEchec(messageErreurAuth(err, mode));
+      setNonConfirmee(err instanceof ApiError && err.status === 403 && (err.details as { code?: string } | undefined)?.code === 'EMAIL_NON_VERIFIE');
     } finally {
       setEnvoi(false);
+    }
+  };
+
+  const renvoyerLien = async () => {
+    setRenvoi('envoi');
+    try {
+      const r = await authApi.renvoyerVerification(v.email.trim());
+      setRenvoi(
+        r?.emailEnvoye
+          ? 'Un nouveau lien de confirmation vient d’être envoyé à cette adresse (pensez à vérifier les courriers indésirables).'
+          : 'L’envoi d’e-mails n’est pas encore activé sur Care4All : aucun lien n’a pu être envoyé. Contactez l’équipe Care4All.',
+      );
+    } catch (err) {
+      const m = messageErreurAuth(err, 'verification');
+      setRenvoi(`${m.titre} ${m.detail}`);
     }
   };
 
@@ -498,6 +520,17 @@ const AuthForm: React.FC<{ mode: 'connexion' | 'inscription'; suite: string }> =
 
         <ServiceNotice visible={echec !== null}>
           <strong>{echec?.titre}</strong> {echec?.detail}
+          {nonConfirmee && (
+            <span className="block mt-2">
+              {renvoi && renvoi !== 'envoi' ? (
+                <span role="status">{renvoi}</span>
+              ) : (
+                <button type="button" onClick={renvoyerLien} disabled={renvoi === 'envoi'} className="font-bold underline underline-offset-4 text-[#673AB7] disabled:opacity-50">
+                  {renvoi === 'envoi' ? 'Envoi…' : 'Renvoyer le lien de confirmation'}
+                </button>
+              )}
+            </span>
+          )}
         </ServiceNotice>
 
         <SubmitButton loading={envoi} loadingLabel={inscription ? 'Création du compte…' : 'Connexion…'} className="w-full">
@@ -608,6 +641,89 @@ const DemandeReinitialisation: React.FC = () => {
               Envoyer le lien
             </SubmitButton>
           </form>
+        </>
+      )}
+      <p className="mt-6 text-center text-[0.9375rem]">
+        <Link to={entreePath('connexion')} className="font-bold underline underline-offset-4 text-[#673AB7]">
+          Retour à la connexion
+        </Link>
+      </p>
+    </EntreeLayout>
+  );
+};
+
+/** Confirmation d'adresse e-mail depuis le lien reçu (/app/verifier-email?jeton=…), sur action explicite. */
+const VerificationEmail: React.FC = () => {
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const [jeton] = useState(() => params.get('jeton'));
+  useEffect(() => {
+    if (params.has('jeton')) {
+      params.delete('jeton');
+      setParams(params, { replace: true });
+    }
+  }, [params, setParams]);
+  const [envoi, setEnvoi] = useState(false);
+  const [echec, setEchec] = useState<{ titre: string; detail: string } | null>(null);
+  const [fait, setFait] = useState(false);
+
+  const confirmer = async () => {
+    if (!jeton) return;
+    setEnvoi(true);
+    setEchec(null);
+    try {
+      await authApi.verifierEmail(jeton);
+      setFait(true); // 204 : adresse confirmée par le serveur
+    } catch (err) {
+      setEchec(messageErreurAuth(err, 'verification'));
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  return (
+    <EntreeLayout>
+      {fait ? (
+        <>
+          <h1 className="sr-only">Adresse e-mail confirmée</h1>
+          <EtatVide
+            titre="Adresse e-mail confirmée"
+            message="Votre compte est activé. Vous pouvez maintenant vous connecter."
+            icone={<MailCheck className="w-9 h-9 text-[#673AB7]" aria-hidden="true" />}
+            action={{ libelle: 'Se connecter', onClick: () => navigate(entreePath('connexion')) }}
+          />
+        </>
+      ) : !jeton ? (
+        <>
+          <h1 className="sr-only">Lien de confirmation incomplet</h1>
+          <EtatVide
+            titre="Lien de confirmation incomplet"
+            message="Ouvrez le lien complet reçu par e-mail. Vous pouvez aussi demander un nouveau lien depuis l’écran de connexion."
+            icone={<MailCheck className="w-9 h-9 text-[#673AB7]" aria-hidden="true" />}
+            action={{ libelle: 'Aller à la connexion', onClick: () => navigate(entreePath('connexion')) }}
+          />
+        </>
+      ) : (
+        <>
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}>
+            <span className="inline-flex items-center rounded-full bg-[#F2ECFA] text-[#673AB7] px-3.5 py-1.5 text-sm font-bold">Confirmation</span>
+            <h1 className="mt-3 font-display font-extrabold text-[2rem] sm:text-[2.25rem] tracking-[-0.03em] leading-[1.08]">Confirmer votre adresse e-mail</h1>
+            <p className="mt-2 text-base text-[#625C6B]">Un clic suffit pour activer votre compte Care4All.</p>
+          </motion.div>
+          <div className="mt-6 rounded-[2rem] bg-white border border-[#E6DFD3] p-5 sm:p-7 space-y-4">
+            <ServiceNotice visible={echec !== null}>
+              <strong>{echec?.titre}</strong> {echec?.detail}
+            </ServiceNotice>
+            <button
+              type="button"
+              onClick={confirmer}
+              disabled={envoi}
+              aria-busy={envoi}
+              className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3 ${theme.styles.buttonPrimary} disabled:opacity-60`}
+            >
+              {envoi ? 'Confirmation…' : 'Confirmer mon adresse'}
+            </button>
+          </div>
         </>
       )}
       <p className="mt-6 text-center text-[0.9375rem]">

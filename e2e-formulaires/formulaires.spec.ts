@@ -124,6 +124,14 @@ test.describe('PWA — mot de passe oublié et réinitialisation', () => {
     expect(api.envoyees('/auth/mot-de-passe/oubli', 'POST').map((r) => r.corps)).toEqual([{ email: 'aicha@example.org' }]);
   });
 
+  test('202 avec e-mail réellement envoyé : l’écran invite à consulter la boîte e-mail', async ({ page, api }) => {
+    api.sur('POST /auth/mot-de-passe/oubli', { status: 202, body: { emailEnvoye: true } });
+    await page.goto('/app/mot-de-passe-oublie');
+    await page.getByLabel('Adresse e-mail').fill('aicha@example.org');
+    await page.getByRole('button', { name: 'Envoyer le lien' }).click();
+    await expect(page.getByText('Consultez votre boîte e-mail')).toBeVisible();
+  });
+
   for (const cas of PANNES) {
     test(`réponse ${cas.nom} : message clair`, async ({ page, api }) => {
       api.sur('POST /auth/mot-de-passe/oubli', cas.reponse);
@@ -191,7 +199,7 @@ test.describe('Studio — connexion', () => {
 });
 
 test.describe('Studio — candidature', () => {
-  test('soumission : aucun dossier n’est envoyé tant que le service n’existe pas, et l’écran le dit', async ({ page, api }) => {
+  const remplir = async (page: import('@playwright/test').Page) => {
     await page.goto('/studio/inscription');
     await page.getByRole('radio', { name: /ONG & Associations/ }).click();
     await page.getByRole('button', { name: 'Continuer' }).click();
@@ -207,12 +215,113 @@ test.describe('Studio — candidature', () => {
     await page.locator('input[type=file]').setInputFiles([{ name: 'recepisse.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }]);
     await page.getByRole('button', { name: 'Continuer' }).click();
     await expect(page.getByRole('heading', { name: 'Vérifier et soumettre' })).toBeVisible();
+  };
+
+  test('mot de passe : même règle que le serveur (une lettre et un chiffre)', async ({ page }) => {
+    await page.goto('/studio/inscription');
+    await page.getByRole('radio', { name: /ONG & Associations/ }).click();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await page.getByLabel('Mot de passe', { exact: true }).fill('motdepasse-sans-chiffre');
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await expect(page.getByText('Au moins 8 caractères, dont une lettre et un chiffre.').first()).toBeVisible();
+  });
+
+  test('quatre engagements obligatoires : rien n’est envoyé sans eux', async ({ page, api }) => {
+    await remplir(page);
+    await page.getByRole('button', { name: /Soumettre ma candidature/ }).click();
+    await expect(page.getByText('Acceptez les conditions d’utilisation et la politique de confidentialité.')).toBeVisible();
+    await expect(page.getByText('Les deux engagements sont nécessaires pour soumettre.')).toBeVisible();
+    expect(api.envoyees('/studio/candidatures')).toHaveLength(0);
+  });
+
+  test('succès : dossier et justificatif envoyés une seule fois, confirmation affichée', async ({ page, api }) => {
+    const corps: string[] = [];
+    api.sur('POST /studio/candidatures', (req) => {
+      corps.push(req.postDataBuffer()?.toString('latin1') ?? '');
+      return { status: 201, body: { organisationId: ORG.id, statut: 'soumis', emailVerificationEnvoye: true } };
+    });
+    await remplir(page);
+    for (const box of await page.getByRole('checkbox').all()) await box.check();
+    await page.getByRole('button', { name: /Soumettre ma candidature/ }).dblclick();
+    await expect(page.getByRole('heading', { name: 'Candidature envoyée' })).toBeVisible();
+    await expect(page.getByText(/Un lien de confirmation a été envoyé à contact@ong-test\.org/)).toBeVisible();
+    expect(corps).toHaveLength(1);
+    for (const [champ, valeur] of [['profil', 'ong'], ['nom', 'Responsable Test'], ['email', 'contact@ong-test.org'], ['organisation', 'ONG Test'], ['conditions', 'true'], ['confidentialite', 'true'], ['exactitude', 'true'], ['examen', 'true']]) {
+      expect(corps[0]).toMatch(new RegExp(`name="${champ}"\\r\\n\\r\\n${valeur}\\r\\n`));
+    }
+    expect(corps[0]).toMatch(/name="justificatifs"; filename="recepisse\.pdf"/);
+  });
+
+  test('succès sans e-mail envoyé : l’écran ne prétend pas qu’un lien est parti', async ({ page, api }) => {
+    api.sur('POST /studio/candidatures', { status: 201, body: { organisationId: ORG.id, statut: 'soumis', emailVerificationEnvoye: false } });
+    await remplir(page);
     for (const box of await page.getByRole('checkbox').all()) await box.check();
     await page.getByRole('button', { name: /Soumettre ma candidature/ }).click();
-    await expect(page.getByText('La soumission n’est pas encore disponible.')).toBeVisible();
-    // Aucune donnée de candidature (ni fichier, ni mot de passe) n'est partie vers le serveur.
-    expect(api.requetes.filter((r) => r.methode !== 'GET')).toEqual([]);
+    await expect(page.getByRole('heading', { name: 'Candidature envoyée' })).toBeVisible();
+    await expect(page.getByText(/lien de confirmation a été envoyé/)).toHaveCount(0);
   });
+
+  for (const cas of [
+    { nom: '409 adresse déjà utilisée', reponse: erreur(409, 'EMAIL_DEJA_UTILISE', 'x'), message: /Un compte existe déjà avec cette adresse/ },
+    { nom: '400 fichier refusé par le serveur', reponse: erreur(400, 'FICHIER_REFUSE', 'Fichier refusé (PDF, JPG ou PNG uniquement) : recepisse.pdf'), message: /Fichier refusé \(PDF, JPG ou PNG uniquement\) : recepisse\.pdf/ },
+    { nom: '413 fichier trop lourd', reponse: erreur(413, undefined, 'File too large'), message: /Un fichier dépasse 10 Mo/ },
+    { nom: '500 erreur serveur', reponse: erreur(500, undefined, 'x'), message: /votre dossier n’a pas été enregistré/ },
+    { nom: 'coupure réseau', reponse: 'coupure' as Reponse, message: /votre dossier n’a pas été envoyé/ },
+  ]) {
+    test(`réponse ${cas.nom} : échec annoncé, saisie conservée`, async ({ page, api }) => {
+      api.sur('POST /studio/candidatures', cas.reponse);
+      await remplir(page);
+      for (const box of await page.getByRole('checkbox').all()) await box.check();
+      await page.getByRole('button', { name: /Soumettre ma candidature/ }).click();
+      await expect(page.getByText(cas.message)).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Candidature envoyée' })).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'Vérifier et soumettre' })).toBeVisible();
+    });
+  }
+});
+
+/* ------------------------------------------------------------------ PWA : e-mail de confirmation */
+
+test.describe('PWA — confirmation d’adresse e-mail', () => {
+  const JETON = 'jeton-verification-0123456789abcdef';
+
+  test('lien reçu : confirmation sur action explicite, jeton retiré de l’adresse', async ({ page, api }) => {
+    api.sur('POST /auth/email/verification', { status: 204 });
+    await page.goto(`/app/verifier-email?jeton=${JETON}`);
+    await expect(page).toHaveURL(/\/app\/verifier-email$/);
+    expect(api.envoyees('/auth/email/verification')).toHaveLength(0); // rien d'automatique
+    await page.getByRole('button', { name: 'Confirmer mon adresse' }).click();
+    await expect(page.getByText('Adresse e-mail confirmée').first()).toBeVisible();
+    expect(api.envoyees('/auth/email/verification', 'POST').map((r) => r.corps)).toEqual([{ jeton: JETON }]);
+  });
+
+  test('lien expiré : message clair', async ({ page, api }) => {
+    api.sur('POST /auth/email/verification', erreur(400, 'JETON_INVALIDE', 'x'));
+    await page.goto(`/app/verifier-email?jeton=${JETON}`);
+    await page.getByRole('button', { name: 'Confirmer mon adresse' }).click();
+    await expect(page.getByText('Lien expiré ou déjà utilisé.')).toBeVisible();
+    await expect(page.getByText(/nouveau lien de confirmation/)).toBeVisible();
+  });
+
+  test('lien incomplet : aucune requête', async ({ page, api }) => {
+    await page.goto('/app/verifier-email');
+    await expect(page.getByText('Lien de confirmation incomplet').first()).toBeVisible();
+    expect(api.envoyees('/auth/email/verification')).toHaveLength(0);
+  });
+
+  for (const [emailEnvoye, message] of [[true, /Un nouveau lien de confirmation vient d’être envoyé/], [false, /L’envoi d’e-mails n’est pas encore activé/]] as const) {
+    test(`connexion refusée (adresse non confirmée) : renvoi du lien, ${emailEnvoye ? 'e-mail envoyé' : 'aucun service d’envoi'}`, async ({ page, api }) => {
+      api.sur('POST /auth/connexion', erreur(403, 'EMAIL_NON_VERIFIE', 'Adresse e-mail à confirmer.'));
+      api.sur('POST /auth/email/verification/renvoi', { status: 202, body: { emailEnvoye } });
+      await page.goto('/app/connexion');
+      await page.getByLabel('Adresse e-mail').fill('aicha@example.org');
+      await page.getByLabel('Mot de passe', { exact: true }).fill('MotDePasse2026');
+      await page.getByRole('button', { name: 'Se connecter' }).click();
+      await page.getByRole('button', { name: 'Renvoyer le lien de confirmation' }).click();
+      await expect(page.getByText(message)).toBeVisible();
+      expect(api.envoyees('/auth/email/verification/renvoi', 'POST').map((r) => r.corps)).toEqual([{ email: 'aicha@example.org' }]);
+    });
+  }
 });
 
 /* ------------------------------------------------------------------ Studio : éditeur de page */

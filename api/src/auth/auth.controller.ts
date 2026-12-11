@@ -5,7 +5,7 @@ import { LIMITE_AUTH } from '../securite/limites';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { Public } from './decorateurs';
-import { ConnexionDto, InscriptionDto, OubliDto, ReinitialisationDto } from './dto/auth.dto';
+import { ConnexionDto, InscriptionDto, OubliDto, ReinitialisationDto, VerificationEmailDto } from './dto/auth.dto';
 import { SessionsService } from './sessions.service';
 import { UtilisateursService } from './utilisateurs.service';
 
@@ -55,10 +55,26 @@ export class AuthController {
   @Post('mot-de-passe/oubli')
   @HttpCode(202)
   async oubli(@Body() d: OubliDto): Promise<{ emailEnvoye: boolean }> {
-    await this.auth.demanderReinitialisation(d.email);
-    // Même réponse que l'adresse existe ou non (aucune divulgation). Aucun service d'envoi n'est configuré :
-    // on ne prétend pas avoir envoyé d'e-mail.
-    return { emailEnvoye: false };
+    // Même réponse que l'adresse existe ou non (aucune divulgation) ; jamais de faux « e-mail envoyé ».
+    return this.auth.demanderReinitialisation(d.email);
+  }
+
+  /** 204 : adresse confirmée. 400 JETON_INVALIDE : lien invalide, expiré ou déjà utilisé. */
+  @Public()
+  @Throttle(LIMITE_AUTH)
+  @Post('email/verification')
+  @HttpCode(204)
+  async verifierEmail(@Body() d: VerificationEmailDto) {
+    await this.auth.verifierEmail(d.jeton);
+  }
+
+  /** Toujours 202 (aucune divulgation des comptes existants). */
+  @Public()
+  @Throttle(LIMITE_AUTH)
+  @Post('email/verification/renvoi')
+  @HttpCode(202)
+  renvoyerVerification(@Body() d: OubliDto) {
+    return this.auth.renvoyerVerification(d.email);
   }
 
   /** 204 : mot de passe changé et toutes les sessions fermées. 400 JETON_INVALIDE. */

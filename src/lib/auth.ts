@@ -35,16 +35,7 @@ export class ServiceNonConnecteError extends Error {
   }
 }
 
-/** Simule uniquement le délai d'un appel réseau, puis échoue : rien n'est transmis. */
-async function serviceIndisponible(service: string): Promise<never> {
-  await new Promise((r) => setTimeout(r, 600));
-  throw new ServiceNonConnecteError(service);
-}
-
-// Connexion et inscription PWA : voir `api/auth.ts` (appels NestJS réels).
-
-export const appelCandidatureStudio = (_dossier: Record<string, unknown>) =>
-  serviceIndisponible("de candidature Studio");
+// Connexion et inscription PWA : voir `api/auth.ts` ; candidature Studio : `api/candidature.ts` (appels NestJS réels).
 
 /**
  * Page de retour après connexion : uniquement un chemin interne de l'espace concerné

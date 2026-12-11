@@ -207,8 +207,8 @@ test.describe('Care4All Studio — parcours', () => {
 
     await page.getByLabel('Nom complet').fill('Responsable Démo');
     await page.getByLabel('E-mail professionnel').fill('adresse-invalide');
-    await page.getByLabel('Mot de passe', { exact: true }).fill('motdepasse-solide');
-    await page.getByLabel('Confirmer le mot de passe').fill('motdepasse-solide');
+    await page.getByLabel('Mot de passe', { exact: true }).fill('motdepasse-solide-2026');
+    await page.getByLabel('Confirmer le mot de passe').fill('motdepasse-solide-2026');
     await page.getByRole('button', { name: 'Continuer' }).click();
     await expect(page.getByText('Saisissez une adresse e-mail professionnelle valide.')).toBeVisible();
     await page.getByLabel('E-mail professionnel').fill('contact@ong-demo.org');

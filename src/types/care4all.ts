@@ -14,7 +14,7 @@ export type EspaceModuleId =
   | 'parametres';
 
 /** Écrans d'entrée de la PWA (publics) */
-export type EntreeId = 'onboarding' | 'connexion' | 'inscription' | 'oubli';
+export type EntreeId = 'onboarding' | 'connexion' | 'inscription' | 'oubli' | 'verification';
 
 export type PwaTabId =
   | 'accueil'

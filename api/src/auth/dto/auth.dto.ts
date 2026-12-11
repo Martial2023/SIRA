@@ -37,3 +37,7 @@ export class ReinitialisationDto {
   @Matches(REGLE_MOT_DE_PASSE, { message: 'Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre.' })
   motDePasse: string;
 }
+
+export class VerificationEmailDto {
+  @ApiProperty() @IsString() @Length(20, 100) jeton: string;
+}

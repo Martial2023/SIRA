@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Query, Res, StreamableFile } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { Prisma, StatutContenu, StatutVerification } from '@prisma/client';
 import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
@@ -42,9 +43,40 @@ export class ModerationController {
     if (statut && !Object.values(StatutVerification).includes(statut)) throw erreurApi(400, 'VALIDATION', 'Statut inconnu.');
     return this.prisma.organisation.findMany({
       where: statut ? { statutVerification: statut } : undefined,
-      select: { id: true, nom: true, type: true, statutVerification: true, noteModeration: true, creeLe: true },
+      select: {
+        id: true,
+        nom: true,
+        type: true,
+        statutVerification: true,
+        noteModeration: true,
+        creeLe: true,
+        // Dossier de candidature et liste des justificatifs (sans leur contenu) : réservés à la modération.
+        dossierCandidature: true,
+        justificatifs: { select: { id: true, nomFichier: true, typeMime: true, taille: true, empreinteSha256: true, creeLe: true }, orderBy: { creeLe: 'asc' } },
+        adhesions: { where: { role: 'proprietaire' }, select: { utilisateur: { select: { prenom: true, nom: true, email: true, emailVerifie: true } } } },
+      },
       orderBy: { creeLe: 'asc' },
     });
+  }
+
+  /** Téléchargement d'un justificatif : toujours en pièce jointe, type vérifié au dépôt, jamais mis en cache. */
+  @Get('organisations/:id/justificatifs/:justificatifId')
+  @ApiOperation({ summary: 'Télécharger un justificatif de candidature (modération uniquement)' })
+  async justificatif(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('justificatifId', ParseUUIDPipe) justificatifId: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const j = await this.prisma.justificatifCandidature.findFirst({ where: { id: justificatifId, organisationId: id } });
+    if (!j) throw erreurApi(404, 'INTROUVABLE', 'Justificatif introuvable.');
+    res.set({
+      'Content-Type': j.typeMime,
+      'Content-Disposition': `attachment; filename="justificatif${j.typeMime === 'application/pdf' ? '.pdf' : j.typeMime === 'image/png' ? '.png' : '.jpg'}"; filename*=UTF-8''${encodeURIComponent(j.nomFichier)}`,
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+    });
+    return new StreamableFile(Buffer.from(j.contenu));
   }
 
   @Patch('organisations/:id')

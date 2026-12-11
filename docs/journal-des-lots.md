@@ -348,3 +348,60 @@ Tests pendant l'audit :
 | Vitest | 42/42 |
 
 Les requêtes sur Neon ont toutes été en lecture seule. L'horloge du PC retarde de 71 s.
+
+## Lot S2 — données publiques (11/12/2026) — en attente de validation
+
+Détail : `LOT-S2-DONNEES-PUBLIQUES.md`.
+
+Ce qui a été fait :
+
+- La migration additive `20261211000000_campagnes_annuaire_contenus` a été appliquée sur `care4all_test`, puis sur `public`. Le script de retour arrière a été préparé mais n'a pas été exécuté.
+- Seed : « 8 comptes de test prêts ».
+
+Résultats des tests :
+
+| Suite | Résultat |
+|---|---|
+| Unitaires API | 23/23 |
+| e2e API S2 (`care4all_test`) | 15/15 |
+| Vitest | 45/45 |
+| `tsc -b`, `npm run build`, `verifier:public` | OK |
+| Playwright existant (aperçu et public) | 168 réussis, 32 en échec |
+| Relance des 32 échecs (`--last-failed`) | 7 réussis, 25 en échec |
+| Playwright intégration S2 (`e2e-integration/donnees-publiques.spec.ts`) | non concluant |
+
+- **Playwright existant** : les 25 échecs restants sont tous des dépassements du délai de 60 s, dont 20 sur `page.goto`. Aucune assertion n'a échoué.
+- **Playwright intégration S2** : quatre tentatives ont échoué sur le réseau (délais de démarrage, P1017, P1001). Ce test est à relancer quand la connexion sera stable.
+
+Anomalies :
+
+- La valeur `new_value` a été ajoutée hors migration à l'énumération `RoleMembre` de `public`. Elle n'est pas utilisée ; une décision est à prendre.
+- L'endpoint des favoris de contenus est absent.
+- `prisma generate` doit être relancé une fois le serveur de développement arrêté (DLL verrouillée).
+
+## Référentiel Bénin / Togo — préparation (11/12/2026) — en attente de validation
+
+Détail : `REFERENTIEL-ORGANISATIONS-BENIN-TOGO.md`. **Aucune écriture dans Neon.**
+
+Ce qui a été préparé :
+
+- 7 fiches de référence publique : ABMS, ABPF, ONG RACINES, ATBEF, Espoir Vie-Togo, AST Togo, ASI-TOGO. Les sources sont les sites officiels, vérifiés le 11/12/2026. Les données sont dans `api/prisma/referentiel/organisations-benin-togo.json`.
+- La migration proposée est hors de `prisma/migrations` : `api/prisma/propositions/20261212000000_referentiel_public/`.
+- Script d'import idempotent, en simulation par défaut : `npm run referentiel:simuler`.
+
+Code modifié :
+
+- Contrat : `origine`, `source`, `DOMAINES_ANNUAIRE`.
+- API : filtre `pays`.
+- PWA : filtres pays, domaine et nom ; libellé « Référence publique ».
+
+Vérifications :
+
+| Vérification | Résultat |
+|---|---|
+| Vitest | 45/45 |
+| Unitaires API | 23/23 |
+| `tsc` (frontend et API) | OK |
+| Aperçu du rendu | 10 captures, API interceptée |
+
+La simulation sur Neon (lecture seule) n'a pas abouti, car la base était injoignable (P1001). Elle est à relancer.

@@ -14,6 +14,8 @@
     "db:seed": "prisma db seed",
     "db:preparer": "prisma migrate deploy && prisma db seed",
     "db:reset": "prisma migrate reset",
+    "referentiel:simuler": "dotenv -e .env -- ts-node --transpile-only prisma/referentiel/importer.ts",
+    "referentiel:importer": "dotenv -e .env -- ts-node --transpile-only prisma/referentiel/importer.ts --appliquer",
     "test": "jest --config jest.config.js --selectProjects unit",
     "test:e2e": "dotenv -e .env.test -- prisma migrate deploy && dotenv -e .env.test -- jest --config jest.config.js --selectProjects e2e --runInBand",
     "start:local": "dotenv -e .env -- node dist/main.js"

@@ -26,7 +26,8 @@ export default defineConfig({
       command: 'npx nest build && npx dotenv -e .env.test -- node dist/main.js',
       cwd: './api',
       url: `${API}/api/sante`,
-      env: { PORT: '3100', ORIGINES_AUTORISEES: FRONT, LIMITE_AUTH_PAR_MINUTE: '1000' },
+      // Variables vides : Prisma ne complète pas avec api/.env (réglages de développement) ; .env.test reste la seule source.
+      env: { PORT: '3100', ORIGINES_AUTORISEES: FRONT, LIMITE_AUTH_PAR_MINUTE: '1000', CONFIRMATION_TEST_AUTO_SECONDES: '', SMTP_URL: '', EMAIL_EXPEDITEUR: '', URL_APPLICATION: '' },
       reuseExistingServer: false,
       // Démarrage : l'API attend une base distante joignable (/api/sante en 200) ; réseau parfois très lent.
       timeout: 600_000,

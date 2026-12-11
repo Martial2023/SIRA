@@ -501,3 +501,54 @@ La suite e2e « confirmation de test » couvre :
 - la candidature Studio, qui reste « soumise ».
 
 Les autres suites e2e (auth, candidatures, données publiques) n'ont pas pu être relancées. Neon coupait la connexion à chaque tentative : les erreurs réseau (« Can't reach database server ») correspondent exactement aux échecs. Ces mêmes suites passaient 44/44 plus tôt dans la journée.
+
+## Migrations appliquées sur Neon `public` (développement) et liste fermée des domaines de test (12/12/2026)
+
+Application validée sous conditions par le porteur du projet. Les conditions ont été vérifiées avant toute écriture :
+
+| Condition | Résultat |
+|---|---|
+| Neon accessible et stable | 12 requêtes sur 12 réussies, connexions poolée et directe |
+| `public` réservé au développement | `care4all_db` en `NODE_ENV=development` : 8 comptes de test `@care4all.test` et 5 organisations fictives seulement ; aucune base de production n'existe |
+| Contenu des deux migrations | Additif uniquement : `CREATE TABLE`, `ADD COLUMN` sans défaut, index et contraintes sur les nouvelles tables ; aucun `DROP`, `DELETE`, `UPDATE` ni `TRUNCATE` |
+| Sauvegarde | `D:\Care4All-SAUVEGARDE\neon-public-avant-migrations-20261212.dump` (`pg_dump`, schéma `public`), vérifiée table par table : 10 tables, nombres de lignes identiques à la base |
+| Migrations précédentes sur `public` | 2 sur 2 terminées, aucune annulée |
+| Les deux migrations sur `care4all_test` | Terminées, objets présents, tests e2e réussis |
+
+Migrations appliquées sur `public`, dans l'ordre : `20261212100000_candidatures_emails`, puis `20261212200000_confirmation_test`. Après application :
+
+- les tables et colonnes sont présentes ;
+- les 8 comptes et les 5 organisations sont identiques à la sauvegarde ;
+- `prisma migrate status` indique un schéma à jour.
+
+Vérification fonctionnelle sur `public` (API dédiée, vérification d'e-mail exigée) : 18 contrôles sur 18 réussis.
+
+- Création d'un compte `@care4all.test` : adresse non confirmée et connexion refusée avant 10 s ; adresse confirmée et persistée après 10 s.
+- Connexion, déconnexion et reconnexion ; permissions inchangées.
+- Une adresse `gmail.com` n'est jamais confirmée automatiquement.
+- Candidatures ONG, Expert et Structure : statut « soumis », justificatif privé, espace Studio refusé (403).
+- Dans le navigateur, « Suivi de candidature » s'affiche avec le tableau de bord verrouillé.
+
+Données de vérification créées dans `public` : comptes et organisations repérés par « mxjihw3s », tous en `@care4all.test` et marqués « (fictive) ».
+
+Correction : la liste des domaines éligibles est désormais fermée à `care4all.test`, `example.com`, `example.net` et `example.org`, en correspondance exacte, sans sous-domaine. `CONFIRMATION_TEST_DOMAINES` est refusé.
+
+Anomalies trouvées et corrigées pendant ces vérifications :
+
+- **Fuite des réglages de développement vers les tests.** Prisma charge automatiquement `api/.env` pour les variables absentes. La confirmation automatique, activée en développement, s'appliquait donc aussi à l'API de test, et le test d'intégration A échouait. Correction : les tests (jest `setupFiles` et serveur Playwright d'intégration) définissent ces variables vides, et une variable vide vaut « non définie » dans la configuration.
+- **Lien partagé perdu après connexion.** La route protégée ne conservait que le chemin, pas `?campagne=…` ni `?fiche=…`. Le test d'intégration 9 échouait. Correction : l'adresse complète est conservée (`App.tsx`).
+
+Tests après correction :
+
+| Suite | Résultat |
+|---|---|
+| e2e API sur Neon `care4all_test` | 53/53 (4 suites), sans erreur réseau |
+| Intégration React → NestJS → Neon | 20/20 |
+| Mode aperçu | 92/92 |
+| Version publique | 106/108, puis 108/108 |
+| Formulaires | 59/59 |
+| Unitaires API | 34/34 |
+| Vitest | 45/45 |
+| Build et `verifier:public` | OK |
+
+Pour la version publique, les 2 échecs du premier passage étaient des délais de chargement (`page.goto`). Relancés seuls, ces tests passent.

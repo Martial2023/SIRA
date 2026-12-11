@@ -21,17 +21,20 @@ export interface Configuration {
    * Activée seulement par CONFIRMATION_TEST_AUTO_SECONDES, jamais en production, jamais sur une base autre que
    * locale ou Neon de développement/test, et seulement pour des adresses réservées aux tests.
    */
-  confirmationTest?: { delaiSecondes: number; domaines: string[] };
+  confirmationTest?: { delaiSecondes: number; domaines: readonly string[] };
 }
 
-/** Domaines réservés aux tests et à la documentation (RFC 2606 / 6761) : ils ne peuvent appartenir à personne. */
-export const DOMAINES_RESERVES = ['test', 'example', 'invalid', 'localhost', 'example.com', 'example.net', 'example.org'];
+/**
+ * Seuls domaines éligibles à la confirmation automatique (liste FERMÉE, correspondance exacte, sans sous-domaine) :
+ * `care4all.test` (TLD .test réservé, RFC 6761) et les domaines de documentation réservés (RFC 2606).
+ */
+export const DOMAINES_RESERVES = ['care4all.test', 'example.com', 'example.net', 'example.org'] as const;
 
-/** L'adresse appartient-elle à un domaine réservé aux tests (ou à un domaine contrôlé explicitement listé) ? */
-export function adresseDeTest(email: string, domaines: string[]): boolean {
-  const domaine = email.trim().toLowerCase().split('@')[1] ?? '';
-  if (!domaine) return false;
-  return domaines.some((d) => domaine === d || domaine.endsWith(`.${d}`));
+/** L'adresse appartient-elle exactement à l'un des domaines réservés aux tests ? */
+export function adresseDeTest(email: string, domaines: readonly string[] = DOMAINES_RESERVES): boolean {
+  const morceaux = email.trim().toLowerCase().split('@');
+  if (morceaux.length !== 2 || !morceaux[0]) return false;
+  return domaines.includes(morceaux[1]);
 }
 
 export function chargerConfiguration(env: NodeJS.ProcessEnv = process.env): Configuration {
@@ -61,7 +64,8 @@ export function chargerConfiguration(env: NodeJS.ProcessEnv = process.env): Conf
       cookieSecurise: production,
     },
     verificationEmailObligatoire: env.VERIFICATION_EMAIL_OBLIGATOIRE === 'true' || production,
-    urlApplication: urlApplication(env.URL_APPLICATION ?? originesAutorisees[0], production),
+    // Variable vide = non définie (les tests e2e neutralisent ainsi les réglages de développement de api/.env)
+    urlApplication: urlApplication(env.URL_APPLICATION?.trim() || originesAutorisees[0], production),
     email: configurationEmail(env, production),
     confirmationTest: configurationConfirmationTest(env, environnement),
   };
@@ -99,12 +103,9 @@ function configurationConfirmationTest(env: NodeJS.ProcessEnv, environnement: Co
   if (refus) throw new Error(`CONFIRMATION_TEST_AUTO_SECONDES refusé : ${refus}`);
   const delaiSecondes = Number(valeur);
   if (!Number.isInteger(delaiSecondes) || delaiSecondes < 1 || delaiSecondes > 300) throw new Error('CONFIRMATION_TEST_AUTO_SECONDES : entier de 1 à 300 attendu');
-  const controles = (env.CONFIRMATION_TEST_DOMAINES ?? '')
-    .split(',')
-    .map((d) => d.trim().toLowerCase().replace(/^@/, ''))
-    .filter(Boolean);
-  for (const d of controles) if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) throw new Error(`CONFIRMATION_TEST_DOMAINES : domaine invalide « ${d} »`);
-  return { delaiSecondes, domaines: [...DOMAINES_RESERVES, ...controles] };
+  // Liste fermée : aucune variable ne permet d'ajouter un domaine (pas d'adresse réelle confirmée automatiquement).
+  if (env.CONFIRMATION_TEST_DOMAINES) throw new Error('CONFIRMATION_TEST_DOMAINES n’est plus accepté : seuls care4all.test, example.com, example.net et example.org sont éligibles');
+  return { delaiSecondes, domaines: DOMAINES_RESERVES };
 }
 
 export const CONFIGURATION = Symbol('CONFIGURATION');

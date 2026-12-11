@@ -4,6 +4,6 @@ const commun = { moduleFileExtensions: ['js', 'json', 'ts'], transform: { '^.+\\
 module.exports = {
   projects: [
     { ...commun, displayName: 'unit', rootDir: '.', roots: ['<rootDir>/src', '<rootDir>/prisma', '<rootDir>/test'], testRegex: '.*\\.spec\\.ts$' },
-    { ...commun, displayName: 'e2e', rootDir: 'test', testRegex: '.*\\.e2e-spec\\.ts$' },
+    { ...commun, displayName: 'e2e', rootDir: 'test', testRegex: '.*\\.e2e-spec\\.ts$', setupFiles: ['<rootDir>/environnement-isole.ts'] },
   ],
 };

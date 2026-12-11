@@ -91,7 +91,7 @@ VERIFICATION_EMAIL_OBLIGATOIRE=true   # pour tester le parcours réel (connexion
 **Garde-fous :**
 - L'API refuse de démarrer si la variable est présente en production.
 - Elle refuse aussi si la base n'est pas une base locale ou une base Neon de développement ou de test (`care4all_dev`, `care4all_db`, `care4all_test`). C'est la même garde que le script de seed.
-- Seules les adresses réservées aux tests sont éligibles : `…@xxx.test`, `…@example.org`, `.com`, `.net`, `…@xxx.example`. Des domaines contrôlés par l'équipe peuvent s'ajouter avec `CONFIRMATION_TEST_DOMAINES`. Une adresse Gmail ou toute autre adresse réelle n'est jamais confirmée automatiquement.
+- Seules les adresses `@care4all.test`, `@example.com`, `@example.net` et `@example.org` sont éligibles : la liste est fermée, la correspondance exacte et les sous-domaines refusés. Aucune variable ne permet d'en ajouter. Une adresse Gmail, `.com` ou `.net` quelconque n'est jamais confirmée automatiquement.
 - Le délai est décidé par le serveur. À la création du compte, il enregistre dans Neon la date d'éligibilité (`Utilisateur.confirmationTestLe`). Il la vérifie ensuite :
   - quand l'écran appelle `POST /api/auth/confirmation-test`, ce qui exige l'e-mail et le mot de passe du compte ;
   - à chaque connexion. Le compte est donc confirmé même si l'écran a été fermé.

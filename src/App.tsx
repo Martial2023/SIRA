@@ -105,7 +105,8 @@ export function App() {
   };
 
   return (
-    <RouteProtegee route={route} chemin={location.pathname}>
+    // Adresse complète (avec ?campagne=…, ?fiche=…) : un lien partagé retrouve sa cible après la connexion.
+    <RouteProtegee route={route} chemin={location.pathname + location.search}>
     <MotionConfig reducedMotion="user">
     <FournisseurToasts>
       <div className="min-h-screen flex flex-col bg-cream text-ink font-body">

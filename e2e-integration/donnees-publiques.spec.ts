@@ -83,7 +83,7 @@ test('8. accueil : données réelles, aucune erreur ni démonstration', async ({
 
 test('4. annuaire : fiche publiée, contacts publics, filtre et état vide', async ({ page }) => {
   await connexionCitoyen(page, '/app/annuaire');
-  await expect(page.getByText('Acteurs vérifiés par Care4All')).toBeVisible();
+  await expect(page.getByText('Acteurs vérifiés et références publiques')).toBeVisible();
   await expect(page.getByText(/\[Démo\]|\[Fictif\]/)).toHaveCount(0);
   await page.getByRole('button', { name: /ONG Lumière Communautaire/ }).click();
   await expect(page).toHaveURL(/fiche=test-ong-lumiere-communautaire/);

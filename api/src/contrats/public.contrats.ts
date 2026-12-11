@@ -53,6 +53,37 @@ export type StatutInscription = 'confirmee' | 'annulee' | 'presente' | 'absente'
 
 /* ------------------------------------------------------------------ Annuaire */
 
+/**
+ * Origine d'une fiche de l'annuaire.
+ * - `studio` : l'organisation a un compte Care4All Studio et sa fiche a été approuvée par la modération.
+ * - `reference_publique` : fiche rédigée par Care4All à partir des sources publiques officielles de
+ *   l'organisation. Elle n'est NI partenaire, NI titulaire d'un compte, NI vérifiée par la modération Studio,
+ *   et ne peut pas publier de campagne.
+ */
+export type OrigineProfil = 'studio' | 'reference_publique';
+
+/** Source publique d'une fiche de référence (site officiel consulté et date de vérification). */
+export interface SourcePublique {
+  url: string;
+  verifieeLe: DateIso;
+}
+
+/** Domaines d'intervention proposés comme filtres dans l'annuaire (vocabulaire contrôlé). */
+export const DOMAINES_ANNUAIRE = [
+  'Santé sexuelle et reproductive',
+  'Planification familiale',
+  'VIH/sida et IST',
+  'Santé maternelle et infantile',
+  'Paludisme',
+  'Hygiène et assainissement',
+  'Santé des jeunes et adolescents',
+  'Protection de l’enfance',
+  'Droits des femmes et genre',
+  'Soutien psychosocial',
+  'Éducation',
+] as const;
+export type DomaineAnnuaire = (typeof DOMAINES_ANNUAIRE)[number];
+
 /** Carte de l'annuaire : `GET /public/annuaire`. */
 export interface ActeurResume {
   id: Uuid;
@@ -63,8 +94,9 @@ export interface ActeurResume {
   specialite: string;
   ville: string;
   pays: string;
-  /** Toujours `true` dans l'annuaire : seules les organisations approuvées y figurent */
+  /** `true` uniquement pour une organisation Studio approuvée par la modération ; toujours `false` pour une référence publique */
   verifie: boolean;
+  origine: OrigineProfil;
   accroche: string;
   domaines: string[];
   logo?: string;
@@ -85,7 +117,9 @@ export interface FicheOrganisation extends ActeurResume {
   services: string[];
   contacts: ContactsPublicsVue;
   publieLe: DateIso;
-  /** Campagnes publiées à venir de l'organisation */
+  /** Présente uniquement pour une référence publique : d'où viennent les informations affichées */
+  source?: SourcePublique;
+  /** Campagnes publiées à venir de l'organisation (toujours vide pour une référence publique) */
   campagnes: CampagneResume[];
 }
 

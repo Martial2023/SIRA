@@ -57,6 +57,9 @@ export function vueActeur(o: OrgAvecPage): ActeurResume {
     ville: o.ville ?? '',
     pays: o.pays ?? '',
     verifie: o.statutVerification === 'approuve',
+    // Les fiches de référence publique arriveront avec la migration proposée (docs/REFERENTIEL-ORGANISATIONS-BENIN-TOGO.md) :
+    // tant qu'elle n'est pas appliquée, toutes les organisations visibles viennent du Studio.
+    origine: 'studio',
     accroche: chaine(identite.accroche),
     domaines: o.domaines,
     ...(logo ? { logo } : {}),

@@ -36,6 +36,10 @@ export class AnnuaireDto extends RechercheTexteDto {
   @ApiPropertyOptional({ enum: TYPES_ORG }) @IsOptional() @IsIn(TYPES_ORG)
   type?: (typeof TYPES_ORG)[number];
 
+  @ApiPropertyOptional({ description: 'Pays (ex. « Bénin », « Togo » ; casse ignorée)' })
+  @IsOptional() @Transform(texteNettoye) @IsString() @MaxLength(60)
+  pays?: string;
+
   @ApiPropertyOptional({ description: 'Domaine d’intervention (valeur exacte)' })
   @IsOptional() @Transform(texteNettoye) @IsString() @MaxLength(80)
   domaine?: string;

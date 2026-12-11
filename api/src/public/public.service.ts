@@ -48,6 +48,7 @@ export class PublicService {
         ORGANISATION_VISIBLE,
         f.type ? { type: f.type } : {},
         f.ville ? { ville: { equals: f.ville, mode: 'insensitive' } } : {},
+        f.pays ? { pays: { equals: f.pays, mode: 'insensitive' } } : {},
         f.domaine ? { domaines: { has: f.domaine } } : {},
         f.en_avant ? { enAvant: true } : {},
         f.q ? { OR: [{ nom: insensible(f.q) }, { specialite: insensible(f.q) }, { domaines: { has: f.q } }, { services: { has: f.q } }] } : {},

@@ -438,3 +438,30 @@ Relecture complète de la branche par un relecteur indépendant. Corrigé ensuit
 - **Déploiement** (Railway envisagé) et **notes vocales** : voir les limites dans le README.
 - **Relecture par un professionnel de santé** des expressions et textes d'urgence ; confirmation des numéros d'urgence.
 
+
+## Formulaires, candidatures Studio, e-mails et onboarding (11–12/12/2026)
+
+Ce qui a été fait :
+
+- **Tests de tous les formulaires** (`npm run test:e2e:formulaires`, API simulée fidèle à NestJS). Trois bugs ont été corrigés :
+  - le 202 vide de « mot de passe oublié » était lu comme une erreur ;
+  - l'écran affirmait à tort qu'un e-mail avait été envoyé ;
+  - le lien de réinitialisation n'avait pas de page.
+- **Candidature Studio réelle** (`POST /api/studio/candidatures`) : compte, organisation « soumise », adhésion et justificatifs privés, en une seule transaction. Détail dans `CANDIDATURES-ET-EMAILS.md`.
+- **E-mails transactionnels** par SMTP : confirmation d'adresse, renvoi du lien, réinitialisation, accusé de réception de candidature. L'envoi est désactivé tant qu'aucun fournisseur n'est configuré, et il est obligatoire en production.
+- **Onboarding** : trois visuels des maquettes validées, recadrés pour chaque écran.
+- **Migration additive** `20261212100000_candidatures_emails` : appliquée sur `care4all_test` uniquement. **Elle n'est pas appliquée sur `public`.**
+
+Résultats des tests :
+
+| Suite | Résultat |
+|---|---|
+| e2e API sur `care4all_test` | 44/44 |
+| Unitaires API | 28/28 |
+| Formulaires | 53/53 |
+| Vitest | 45/45 |
+| Parcours publics (`parcours`, `studio`) | 49/49 |
+| Build et `verifier:public` | OK |
+| Intégration Playwright React → NestJS → Neon | 4 réussis, 11 en échec, 5 non exécutés |
+
+Les échecs d'intégration ne proviennent pas du code. Neon est devenu injoignable au milieu de l'exécution (« Can't reach database server », délai de connexion dépassé), et GitHub était injoignable au même moment. Ces tests sont à relancer sur une connexion stable.

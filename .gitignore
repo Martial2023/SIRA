@@ -19,6 +19,7 @@ coverage/
 .env.*
 !.env.example
 !.env.integration
+!.env.development
 
 # Éditeurs et système
 .vscode/*

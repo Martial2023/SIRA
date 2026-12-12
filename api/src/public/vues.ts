@@ -40,8 +40,8 @@ const facultatif = (v: unknown): string | undefined => chaine(v).trim() || undef
 
 type OrgAvecPage = Organisation & { page: { contenuPublie: Prisma.JsonValue | null; publieLe: Date | null } | null };
 
-export function vueOrganisateur(o: Pick<Organisation, 'id' | 'slug' | 'nom' | 'type' | 'statutVerification'>): OrganisateurVue {
-  return { id: o.id, slug: o.slug, nom: o.nom, type: o.type, verifie: o.statutVerification === 'approuve' };
+export function vueOrganisateur(o: Pick<Organisation, 'id' | 'slug' | 'nom' | 'type' | 'statutVerification' | 'origineProfil'>): OrganisateurVue {
+  return { id: o.id, slug: o.slug, nom: o.nom, type: o.type, verifie: o.statutVerification === 'approuve', origine: o.origineProfil };
 }
 
 export function vueActeur(o: OrgAvecPage): ActeurResume {
@@ -57,9 +57,7 @@ export function vueActeur(o: OrgAvecPage): ActeurResume {
     ville: o.ville ?? '',
     pays: o.pays ?? '',
     verifie: o.statutVerification === 'approuve',
-    // Les fiches de référence publique arriveront avec la migration proposée (docs/REFERENTIEL-ORGANISATIONS-BENIN-TOGO.md) :
-    // tant qu'elle n'est pas appliquée, toutes les organisations visibles viennent du Studio.
-    origine: 'studio',
+    origine: o.origineProfil,
     accroche: chaine(identite.accroche),
     domaines: o.domaines,
     ...(logo ? { logo } : {}),
@@ -90,6 +88,9 @@ export function vueFiche(o: OrgAvecPage, campagnes: CampagneResume[]): FicheOrga
     services: o.services,
     contacts: vueContacts(c.contacts),
     publieLe: (o.page?.publieLe ?? o.modifieLe).toISOString(),
+    ...(o.origineProfil === 'reference_publique' && o.sourceUrl && o.sourceVerifieeLe
+      ? { source: { url: o.sourceUrl, verifieeLe: o.sourceVerifieeLe.toISOString() } }
+      : {}),
     campagnes,
   };
 }
@@ -111,7 +112,7 @@ export function projectionAnnuaire(contenu: unknown) {
 /* ------------------------------------------------------------------ Campagnes */
 
 export type CampagneAvecOrg = Campagne & {
-  organisation: Pick<Organisation, 'id' | 'slug' | 'nom' | 'type' | 'statutVerification'>;
+  organisation: Pick<Organisation, 'id' | 'slug' | 'nom' | 'type' | 'statutVerification' | 'origineProfil'>;
   _count?: { inscriptions: number };
 };
 
@@ -132,6 +133,10 @@ export function vueCampagne(c: CampagneAvecOrg): CampagneResume {
     ...(c.places != null ? { placesRestantes: Math.max(0, c.places - inscrits) } : {}),
     statut: 'publie',
     organisateur: vueOrganisateur(c.organisation),
+    inscriptionPossible: c.inscriptionsOuvertes,
+    ...(c.sourceUrl && c.sourceNom && c.sourceVerifieeLe
+      ? { signalee: { nom: c.sourceNom, url: c.sourceUrl, verifieeLe: c.sourceVerifieeLe.toISOString() } }
+      : {}),
   };
 }
 
@@ -173,8 +178,11 @@ export function vueContenu(c: Contenu): ContenuResume {
     publieLe: (c.publieLe ?? c.misAJourLe).toISOString(),
     source: sourcesDe(c.sources)[0]?.editeur ?? '',
     ...(urlSure(c.illustration) ? { illustration: c.illustration as string } : {}),
-    // Un contenu publié a forcément été relu (contrainte en base) : ces champs sont donc présents.
-    relecture: { par: c.relecteurNom ?? '', fonction: c.relecteurFonction ?? '', le: (c.reluLe ?? c.misAJourLe).toISOString() },
+    // Un contenu publié a été relu (contrainte en base), sauf en « phase de test » : pas de relecture annoncée.
+    ...(c.reluLe && c.relecteurNom
+      ? { relecture: { par: c.relecteurNom, fonction: c.relecteurFonction ?? '', le: c.reluLe.toISOString() } }
+      : {}),
+    ...(c.phaseTest ? { phaseTest: true as const } : {}),
     ...(c.type === 'capsule' ? { nbDiapositives: Array.isArray(objet(c.corps).diapositives) ? (objet(c.corps).diapositives as unknown[]).length : 0 } : {}),
   };
 }

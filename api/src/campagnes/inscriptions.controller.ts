@@ -41,6 +41,9 @@ export class InscriptionsController {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'inscription:' + id}))`;
         const campagne = await tx.campagne.findFirst({ where: { AND: [CAMPAGNE_VISIBLE, nonTerminee(new Date()), { id }] } });
         if (!campagne) throw erreurApi(404, 'INTROUVABLE', 'Campagne introuvable ou terminée.');
+        if (!campagne.inscriptionsOuvertes) {
+          throw erreurApi(409, 'INSCRIPTIONS_FERMEES', 'Cette campagne est organisée hors de Care4All : renseignez-vous auprès de l’organisateur.');
+        }
         const existante = await tx.inscriptionCampagne.findUnique({ where: { campagneId_utilisateurId: { campagneId: id, utilisateurId: u.id } } });
         if (existante?.statut === 'confirmee' || existante?.statut === 'presente') return { ligne: existante, creee: false };
         if (campagne.places != null) {

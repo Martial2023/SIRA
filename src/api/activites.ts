@@ -30,6 +30,10 @@ export interface CarteActivite {
   description?: string;
   conditions?: string;
   tarif?: string;
+  /** `false` : campagne organisée hors de Care4All, aucune inscription possible ici */
+  inscriptionsOuvertes: boolean;
+  /** Campagne signalée : organisateur réel (non membre), source officielle et date de vérification */
+  signalee?: { nom: string; url: string; verifieeLe: string };
   demonstration: boolean;
 }
 
@@ -58,11 +62,19 @@ export function versCarte(c: CampagneResume | CampagneDetail): CarteActivite {
     ville: c.ville,
     lieu: c.lieu,
     dateLabel: fmtDate.format(debut),
-    heureLabel: c.horaires ?? (fin ? `${fmtHeure.format(debut)} – ${fmtHeure.format(fin)}` : fmtHeure.format(debut)),
+    heureLabel:
+      c.horaires ??
+      (fin
+        ? `${fmtHeure.format(debut)} – ${fmtHeure.format(fin)}`
+        : c.signalee
+          ? 'date de fin non communiquée par l’organisateur'
+          : fmtHeure.format(debut)),
     ...(c.placesRestantes != null ? { placesRestantes: c.placesRestantes } : {}),
     ...(d.description ? { description: d.description } : {}),
     ...(d.conditions ? { conditions: d.conditions } : {}),
     ...(c.gratuit ? {} : { tarif: d.tarif ?? 'Participation payante' }),
+    inscriptionsOuvertes: c.inscriptionPossible !== false,
+    ...(c.signalee ? { signalee: c.signalee } : {}),
     demonstration: false,
   };
 }
@@ -83,6 +95,7 @@ const DEMO: CarteActivite[] = SIMULATED_ACTIVITIES.filter((a) => a.type !== 'liv
   placesRestantes: a.spotsRemaining,
   description: a.description,
   conditions: a.requirements,
+  inscriptionsOuvertes: false,
   demonstration: true,
 }));
 

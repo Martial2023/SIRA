@@ -1,5 +1,7 @@
 # Référentiel — organisations de santé du Bénin et du Togo (fiches de référence publique)
 
+> **Mise à jour du 12/12/2026 : référentiel APPLIQUÉ sur la base de développement** (voir la section 10). Les sections 5, 6 et 9 décrivent l'état d'avant validation.
+
 > **Statut : PRÉPARÉ — EN ATTENTE DE VALIDATION. Aucune écriture dans Neon n'a été effectuée.**
 > Vérification des sources : **11/12/2026**. Données : `api/prisma/referentiel/organisations-benin-togo.json`.
 
@@ -237,3 +239,47 @@ Les captures sont locales et ne sont pas publiées.
 2. Copier la migration dans `prisma/migrations`, puis adapter `schema.prisma` et le code (§6).
 3. Appliquer sur `care4all_test`, faire passer les tests e2e, puis appliquer sur `public` après une sauvegarde (branche Neon).
 4. Lancer l'import avec `CONFIRMER_IMPORT_REFERENTIEL=oui npm run referentiel:importer`, puis contrôler le résultat dans la PWA.
+
+## 10. Appliqué le 12/12/2026 (base de développement)
+
+Validation : « rechercher les organisations, les ONG de santé […] au Bénin et au Togo et les ajouter sur la plateforme », avec les choix suivants.
+
+- **Campagnes** : les organisateurs réels sont créés comme fiches « Référence publique » non partenaires.
+- **Experts** : institutions seulement. Aucune personne physique ; l'importeur refuse le type `expert`.
+- **Annuaire** : les structures de soins sont incluses.
+- **Contenus** : publiés « en phase de test ».
+
+### Migration `20261213000000_referentiel_public`
+
+Elle remplace la proposition retirée de `prisma/propositions/`. Elle est additive et son retour arrière se trouve dans `prisma/retour-arriere/`.
+
+- **Organisation** : `origineProfil`, `statutRevendication`, `statutEditorial`, `sourceUrl`, `sourceVerifieeLe` et `sourcesConsultees`. Deux garde-fous en base :
+  - une contrainte CHECK : une référence publique n'est jamais « approuvée », a une source en https et une date de vérification ;
+  - un déclencheur : aucune adhésion, donc aucun membre.
+- **Campagne** : `sourceUrl`, `sourceNom`, `sourceVerifieeLe` et `inscriptionsOuvertes`. Trois garde-fous :
+  - une campagne signalée a toujours sa source et ses inscriptions fermées (CHECK) ;
+  - une campagne d'une référence publique est forcément signalée (déclencheur) ;
+  - aucune inscription n'est possible sur une campagne fermée (déclencheur et API, réponse 409 `INSCRIPTIONS_FERMEES`).
+- **Contenu** : `phaseTest`. Un contenu peut être publié sans relecture s'il est en phase de test, et il doit alors citer au moins une source (CHECK). L'API ne le sert jamais avec `NODE_ENV=production`, et la PWA affiche « En cours de relecture médicale ».
+- **Fonctions des déclencheurs** : `SET search_path FROM CURRENT`. Prisma qualifie ses requêtes par le schéma sans fixer `search_path`.
+
+### Données importées
+
+L'import passe par `npm run referentiel:importer`, qui est idempotent et sans suppression. La sauvegarde préalable est `D:\Care4All-SAUVEGARDE\neon-public-avant-referentiel-20261212.dump`.
+
+| Fichier | Contenu |
+|---|---|
+| `organisations-benin-togo.json` | 19 fiches : les 7 ONG initiales, plus INF, ministère de la Santé, PNLMNT, ANTS, Croix-Rouge Béninoise et CNHU-HKM (Bénin), ainsi que Croix-Rouge Togolaise, CNTS, CHU Sylvanus Olympio, CHU de Kara, CNLS-IST et GF2D (Togo) |
+| `campagnes-signalees.json` | 1 campagne en cours vérifiée : le dépistage intégré VIH, syphilis et hépatite B lancé le 01/12/2026 dans les 77 communes du Bénin |
+| `contenus-sante.json` | 13 articles sourcés : OMS, gouvernements, PNUD, UNICEF |
+
+Les 13 articles couvrent :
+- **VBG** : 5 articles (reconnaître ; que faire au Bénin ; que faire au Togo ; violences numériques et sextorsion ; soins après une agression sexuelle) ;
+- **santé** : dépistage VIH, syphilis et hépatite B ; paludisme ; contraception ; don de sang ; hypertension et diabète ; drépanocytose ; dépression ; cancer du col de l'utérus.
+
+**Sources acceptées** : le site officiel de l'organisation, ou un domaine institutionnel (liste `SOURCES_INSTITUTIONNELLES` dans l'importeur). Les données non vérifiables sont laissées vides et listées dans `aConfirmer`.
+
+**Campagnes écartées faute de dates publiées ou parce qu'elles sont terminées** :
+- rattrapage de la vaccination HPV au Bénin (annoncé, dates non publiées) ;
+- Novembre Bleu au Togo (date de fin inconnue, gratuité non établie) ;
+- 16 jours d'activisme (terminés le 10/12).

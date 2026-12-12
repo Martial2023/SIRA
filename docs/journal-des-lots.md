@@ -552,3 +552,22 @@ Tests après correction :
 | Build et `verifier:public` | OK |
 
 Pour la version publique, les 2 échecs du premier passage étaient des délais de chargement (`page.goto`). Relancés seuls, ces tests passent.
+
+## Référentiel public, campagnes signalées, contenus « phase de test » et badge Sira (12/12/2026)
+
+- **Sira** : le badge devient « Agent de santé Sira de Care4All ». Les réponses automatiques ne sont toujours pas branchées, et chaque envoi l'indique honnêtement.
+- **Développement** : `npm run dev` est relié à l'API locale grâce à `.env.development`, qui ne contient pas de secret. La commande `npm run dev:complet` lance l'API et Vite ensemble.
+- **Migration `20261213000000_referentiel_public`** : appliquée sur `care4all_test`, puis sur `public` après sauvegarde. Détail dans `docs/REFERENTIEL-ORGANISATIONS-BENIN-TOGO.md` §10.
+- **Import dans `public`** : 19 fiches de référence publique, 1 campagne signalée et 13 contenus en phase de test.
+- **PWA** :
+  - campagne signalée : « Care4All n'est pas l'organisateur », source et date de consultation, aucun bouton d'inscription ;
+  - contenu en phase de test : bandeau et badge « En cours de relecture médicale ».
+- **Correctif** : les déclencheurs SQL se résolvaient dans `public` au lieu du schéma de test. Ils figent désormais leur `search_path`.
+- **Tests** :
+  - API e2e : 59/59 (6 nouveaux tests sur le référentiel) ;
+  - intégration React → NestJS → Neon : 20/20 ;
+  - formulaires : 59/59 ;
+  - suite principale : 187 réussis et 13 en délai dépassé sous charge, qui passent tous en relance seule (13/13) ;
+  - Vitest : 45/45 ;
+  - build et vérification de la version publique : OK.
+- **Données de test dans `public`** : compte `captures@care4all.test`, créé pour les captures d'écran.

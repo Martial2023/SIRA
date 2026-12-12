@@ -37,6 +37,8 @@ export interface ContenuCarte extends ContenuResume {
   publieLe: string;
   /** Relecture médicale : présente uniquement si un professionnel a validé le contenu (décision serveur). */
   relecture?: { par: string; fonction: string; le: string };
+  /** Publié en phase de test, avant relecture médicale (jamais en production) */
+  phaseTest?: true;
   /** Capsules : nombre de diapositives (liste serveur) */
   nbDiapositives?: number;
 }

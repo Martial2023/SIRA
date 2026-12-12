@@ -202,7 +202,13 @@ export const PwaActivitiesView: React.FC = () => {
             <div>
               <span className={theme.styles.badge} style={{ backgroundColor: '#FFFFFF', color: p.primary }}>
                 {selectedActivity.typeLabel}
-                {selectedActivity.organisateurVerifie ? ' • Organisateur vérifié' : selectedActivity.demonstration ? ' • Démonstration' : ''}
+                {selectedActivity.organisateurVerifie
+                  ? ' • Organisateur vérifié'
+                  : selectedActivity.signalee
+                    ? ' • Signalée par Care4All'
+                    : selectedActivity.demonstration
+                      ? ' • Démonstration'
+                      : ''}
               </span>
               <h2 className="mt-2 font-display font-bold text-xl">{selectedActivity.titre}</h2>
               <p className="text-xs font-semibold mt-1" style={{ color: p.muted }}>
@@ -245,6 +251,28 @@ export const PwaActivitiesView: React.FC = () => {
             <div role="note" className="p-3.5 rounded-xl bg-white border text-sm flex items-start gap-2" style={{ borderColor: p.border }}>
               <AlertCircle className="w-5 h-5 shrink-0" style={{ color: p.primary }} aria-hidden="true" />
               Activité de démonstration (mode aperçu) : aucune inscription n’est possible ni simulée.
+            </div>
+          ) : selectedActivity.signalee ? (
+            <div role="note" className="p-4 rounded-xl bg-white border text-sm space-y-2" style={{ borderColor: p.border }}>
+              <p className="flex items-start gap-2">
+                <AlertCircle className="w-5 h-5 shrink-0" style={{ color: p.primary }} aria-hidden="true" />
+                <span>
+                  <strong>Care4All n’est pas l’organisateur</strong> de cette campagne et n’est pas partenaire de{' '}
+                  {selectedActivity.organisateur}. Nous la signalons pour vous informer : aucune inscription ne se fait
+                  ici. Renseignez-vous auprès de l’organisateur ou du centre de santé le plus proche.
+                </span>
+              </p>
+              <p className="text-xs" style={{ color: p.muted }}>
+                Source :{' '}
+                <a href={selectedActivity.signalee.url} target="_blank" rel="noopener noreferrer" className="font-bold underline">
+                  {selectedActivity.signalee.nom}
+                </a>{' '}
+                (consultée le {new Date(selectedActivity.signalee.verifieeLe).toLocaleDateString('fr-FR')}).
+              </p>
+            </div>
+          ) : !selectedActivity.inscriptionsOuvertes ? (
+            <div role="note" className="p-3.5 rounded-xl bg-white border text-sm" style={{ borderColor: p.border }}>
+              Les inscriptions ne se font pas via Care4All pour cette campagne.
             </div>
           ) : inscriptions.ids.has(selectedActivity.id) ? (
             <div className="space-y-3 bg-white p-4 rounded-xl border" style={{ borderColor: p.secondary }}>
@@ -338,11 +366,15 @@ export const PwaActivitiesView: React.FC = () => {
                     <span className={theme.styles.badge} style={{ backgroundColor: p.surfaceAlt }}>
                       {act.typeLabel}
                     </span>
-                    {act.organisateurVerifie && (
+                    {act.organisateurVerifie ? (
                       <span className="inline-flex items-center gap-1 text-xs font-bold" style={{ color: p.ink }}>
                         <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" /> Organisateur vérifié
                       </span>
-                    )}
+                    ) : act.signalee ? (
+                      <span className="text-xs font-bold" style={{ color: p.ink }}>
+                        Signalée • source officielle
+                      </span>
+                    ) : null}
                   </div>
 
                   <h3 className="mt-3 font-display font-bold text-lg">{act.titre}</h3>
@@ -368,7 +400,7 @@ export const PwaActivitiesView: React.FC = () => {
                     </span>
                   ) : (
                     <span className="text-xs font-semibold" style={{ color: p.muted }}>
-                      {act.demonstration ? 'Démonstration' : 'Confirmation requise'}
+                      {act.demonstration ? 'Démonstration' : act.inscriptionsOuvertes ? 'Confirmation requise' : act.organisateur}
                     </span>
                   )}
                   <button
@@ -376,7 +408,7 @@ export const PwaActivitiesView: React.FC = () => {
                     onClick={() => ouvrir(act)}
                     className={`px-3.5 py-1.5 text-xs font-bold ${theme.styles.buttonPrimary}`}
                   >
-                    Voir & s’inscrire
+                    {act.inscriptionsOuvertes ? 'Voir & s’inscrire' : 'Voir la campagne'}
                   </button>
                 </div>
               </motion.div>

@@ -58,7 +58,7 @@ export type StatutInscription = 'confirmee' | 'annulee' | 'presente' | 'absente'
  * - `studio` : l'organisation a un compte Care4All Studio et sa fiche a été approuvée par la modération.
  * - `reference_publique` : fiche rédigée par Care4All à partir des sources publiques officielles de
  *   l'organisation. Elle n'est NI partenaire, NI titulaire d'un compte, NI vérifiée par la modération Studio,
- *   et ne peut pas publier de campagne.
+ *   et ne publie pas de campagne : Care4All peut seulement y signaler, avec leur source, des campagnes réelles.
  */
 export type OrigineProfil = 'studio' | 'reference_publique';
 
@@ -81,6 +81,10 @@ export const DOMAINES_ANNUAIRE = [
   'Droits des femmes et genre',
   'Soutien psychosocial',
   'Éducation',
+  'Don de sang',
+  'Soins hospitaliers',
+  'Maladies non transmissibles',
+  'Vaccination',
 ] as const;
 export type DomaineAnnuaire = (typeof DOMAINES_ANNUAIRE)[number];
 
@@ -119,7 +123,7 @@ export interface FicheOrganisation extends ActeurResume {
   publieLe: DateIso;
   /** Présente uniquement pour une référence publique : d'où viennent les informations affichées */
   source?: SourcePublique;
-  /** Campagnes publiées à venir de l'organisation (toujours vide pour une référence publique) */
+  /** Campagnes publiées à venir de l'organisation (pour une référence publique : uniquement des campagnes signalées) */
   campagnes: CampagneResume[];
 }
 
@@ -131,6 +135,15 @@ export interface OrganisateurVue {
   nom: string;
   type: TypeOrganisation;
   verifie: boolean;
+  /** `reference_publique` : organisateur réel non membre de Care4All (fiche rédigée à partir de sources publiques) */
+  origine: OrigineProfil;
+}
+
+/** Campagne signalée : organisée hors de Care4All, d'après une source officielle consultée à une date donnée. */
+export interface SourceCampagne {
+  nom: string;
+  url: string;
+  verifieeLe: DateIso;
 }
 
 /** Carte de campagne : `GET /public/campagnes`. */
@@ -150,6 +163,10 @@ export interface CampagneResume {
   placesRestantes?: number;
   statut: 'publie';
   organisateur: OrganisateurVue;
+  /** `false` : aucune inscription via Care4All (campagne signalée) */
+  inscriptionPossible: boolean;
+  /** Présent pour une campagne signalée : Care4All n'en est pas l'organisateur */
+  signalee?: SourceCampagne;
 }
 
 /** Fiche de campagne : `GET /public/campagnes/:idOuSlug`. */
@@ -197,8 +214,10 @@ export interface ContenuResume {
   /** Éditeur de la première source */
   source: string;
   illustration?: string;
-  /** Relecture médicale : toujours présente, car seuls des contenus relus sont publiés */
-  relecture: { par: string; fonction: string; le: DateIso };
+  /** Relecture médicale : présente pour tout contenu relu ; absente pour un contenu « phase de test » */
+  relecture?: { par: string; fonction: string; le: DateIso };
+  /** Publié en phase de test, AVANT relecture médicale (jamais en production) : la PWA l'indique clairement */
+  phaseTest?: true;
   /** Capsules : nombre de diapositives */
   nbDiapositives?: number;
 }

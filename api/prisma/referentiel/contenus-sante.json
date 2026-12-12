@@ -1,0 +1,767 @@
+{
+  "description": "Contenus Santé & Conseils rédigés par l’équipe Care4All à partir de sources officielles (OMS, gouvernements béninois et togolais, agences des Nations unies). Publiés en PHASE DE TEST (phaseTest = true), avant relecture médicale : jamais servis en production, affichés « En cours de relecture médicale ».",
+  "verifieeLe": "2026-12-12",
+  "contenus": [
+    {
+      "slug": "reconnaitre-violences-basees-sur-le-genre",
+      "type": "article",
+      "theme": "vbg",
+      "titre": "Reconnaître les violences basées sur le genre",
+      "resume": "Coups, menaces, contrôle, rapports forcés, privation d’argent, harcèlement en ligne : les violences ont plusieurs visages. Les reconnaître, c’est le premier pas pour se protéger ou aider.",
+      "dureeMinutes": 6,
+      "motsCles": [
+        "vbg",
+        "violence",
+        "violences conjugales",
+        "harcèlement",
+        "viol",
+        "femmes"
+      ],
+      "sections": [
+        {
+          "titre": "De quoi parle-t-on ?",
+          "paragraphes": [
+            "Les violences basées sur le genre (VBG) sont des violences commises contre une personne en raison de son sexe ou de son genre. Elles touchent surtout les femmes et les filles, mais peuvent concerner tout le monde.",
+            "Elles peuvent venir d’un ou d’une partenaire, d’un membre de la famille, d’une connaissance, d’un enseignant, d’un employeur ou d’un inconnu. Elles ne sont jamais la faute de la victime."
+          ]
+        },
+        {
+          "titre": "Les différentes formes",
+          "paragraphes": [
+            "Violences physiques : coups, gifles, brûlures, étranglement, enfermement.",
+            "Violences sexuelles : tout acte sexuel imposé, y compris dans le couple ou le mariage, attouchements, exploitation sexuelle, mariage forcé ou précoce, mutilations génitales féminines.",
+            "Violences psychologiques : insultes, humiliations, menaces, chantage, isolement de la famille et des amis, surveillance permanente du téléphone.",
+            "Violences économiques : confisquer l’argent ou les papiers, interdire de travailler, refuser de contribuer aux besoins du foyer pour contrôler l’autre.",
+            "Violences numériques : diffusion d’images intimes sans accord, sextorsion, harcèlement ou menaces sur les réseaux sociaux."
+          ]
+        },
+        {
+          "titre": "Des signes qui doivent alerter",
+          "paragraphes": [
+            "Une personne qui a peur de son ou sa partenaire, qui doit demander la permission pour tout, qui s’isole, qui porte des blessures inexpliquées ou change brusquement de comportement (tristesse, angoisse, absences à l’école ou au travail).",
+            "Chez un enfant ou un adolescent : peur d’un adulte en particulier, troubles du sommeil, comportements sexuels inhabituels pour son âge, chute des résultats scolaires."
+          ]
+        },
+        {
+          "titre": "Que faire si vous êtes concerné·e ou témoin ?",
+          "paragraphes": [
+            "Vous n’êtes pas seul·e. Parlez-en à une personne de confiance et contactez un service d’aide : au Bénin, le numéro vert gratuit 114 de l’Institut National de la Femme ; au Togo, le 1014 pour signaler un viol, ou le 1011 si la victime est un enfant.",
+            "En cas de danger immédiat, mettez-vous à l’abri et appelez la police. Si vous êtes témoin, ne vous mettez pas en danger : écoutez sans juger, croyez la personne et orientez-la vers ces services.",
+            "Après une violence sexuelle, rendez-vous le plus vite possible dans un centre de santé : certains soins sont plus efficaces dans les 72 heures."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Violence à l’encontre des femmes",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/violence-against-women"
+        },
+        {
+          "titre": "Une mobilisation collective pour protéger les femmes et les filles face aux violences numériques",
+          "editeur": "PNUD Bénin",
+          "url": "https://www.undp.org/fr/node/565536"
+        },
+        {
+          "titre": "Information for survivors of rape and sexual assault in Togo",
+          "editeur": "Gouvernement du Royaume-Uni",
+          "url": "https://www.gov.uk/government/publications/togo-information-for-survivors-of-rape-and-sexual-assault/information-for-survivors-of-rape-and-sexual-assault-in-togo"
+        }
+      ]
+    },
+    {
+      "slug": "vbg-benin-que-faire-ou-trouver-aide",
+      "type": "article",
+      "theme": "vbg",
+      "titre": "Victime ou témoin de violences au Bénin : que faire, où trouver de l’aide ?",
+      "resume": "Le numéro vert 114 de l’Institut National de la Femme, l’alerte WhatsApp, les centres de prise en charge et les démarches de plainte : les repères utiles au Bénin.",
+      "dureeMinutes": 5,
+      "motsCles": [
+        "vbg",
+        "bénin",
+        "inf",
+        "114",
+        "plainte",
+        "aide"
+      ],
+      "sections": [
+        {
+          "titre": "Appeler ou écrire à l’Institut National de la Femme (INF)",
+          "paragraphes": [
+            "Le 114 est le numéro vert gratuit de l’INF : vous pouvez y signaler une violence faite à une femme ou à une fille, pour vous-même ou pour une autre personne.",
+            "L’INF reçoit aussi les alertes par WhatsApp au 01 51 07 88 88, y compris pour les violences numériques (photos intimes diffusées, chantage, harcèlement en ligne).",
+            "L’INF peut saisir la justice même lorsque la victime n’a pas porté plainte."
+          ]
+        },
+        {
+          "titre": "Porter plainte",
+          "paragraphes": [
+            "Vous pouvez porter plainte dans un commissariat de police ou auprès du procureur de la République (parquet). Gardez une trace de tout ce qui peut servir de preuve : certificats médicaux, photos des blessures, messages, captures d’écran, noms des témoins.",
+            "Pour les violences numériques, le Centre national d’investigations numériques propose un formulaire de plainte en ligne permettant de transmettre les messages et autres éléments de preuve."
+          ]
+        },
+        {
+          "titre": "Se faire soigner et accompagner",
+          "paragraphes": [
+            "Des centres intégrés de prise en charge des victimes de violences basées sur le genre, prévus dans les centres hospitaliers départementaux, accueillent les victimes pour les soins, l’écoute et l’orientation.",
+            "Après une violence sexuelle, allez dans un centre de santé le plus tôt possible, idéalement dans les 72 heures : un traitement pour éviter le VIH et une contraception d’urgence peuvent vous être proposés. Le certificat médical est aussi une preuve importante."
+          ]
+        },
+        {
+          "titre": "Si vous êtes témoin",
+          "paragraphes": [
+            "Écoutez la personne sans la juger et sans la forcer. Proposez-lui d’appeler le 114 avec elle. Si un enfant est en danger, signalez-le : vous n’avez pas besoin d’être sûr·e de tout pour alerter."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Une mobilisation collective pour protéger les femmes et les filles face aux violences numériques",
+          "editeur": "PNUD Bénin",
+          "url": "https://www.undp.org/fr/node/565536"
+        },
+        {
+          "titre": "Clinique juridique innovante à Pobè : l’Institut National de la Femme intensifie la lutte contre les violences basées sur le genre",
+          "editeur": "Gouvernement du Bénin",
+          "url": "https://www.gouv.bj/article/3126/clinique-juridique-innovante-pobe-institut-national-femme-intensifie-lutte-contre-violences-basees-genre/"
+        },
+        {
+          "titre": "Lutte contre les violences numériques basées sur le genre au Bénin",
+          "editeur": "Gouvernement du Bénin",
+          "url": "https://www.gouv.bj/article/3363/lutte-contre-violences-numeriques-basees-genre-benin-jours-briser-mal/"
+        },
+        {
+          "titre": "Décret n° 2012-228 (centres intégrés de prise en charge des victimes de VBG)",
+          "editeur": "Secrétariat général du Gouvernement du Bénin",
+          "url": "https://sgg.gouv.bj/doc/decret-2012-228/download"
+        },
+        {
+          "titre": "Clinical management of rape and intimate partner violence survivors",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "annee": 2020,
+          "url": "https://www.who.int/publications/i/item/9789240001411"
+        }
+      ]
+    },
+    {
+      "slug": "vbg-togo-que-faire-ou-trouver-aide",
+      "type": "article",
+      "theme": "vbg",
+      "titre": "Victime ou témoin de violences au Togo : que faire, où trouver de l’aide ?",
+      "resume": "Le 1014 pour signaler un viol, le 1011 pour un enfant, la police, l’assistance juridique et les soins urgents : les repères utiles au Togo.",
+      "dureeMinutes": 5,
+      "motsCles": [
+        "vbg",
+        "togo",
+        "1014",
+        "1011",
+        "viol",
+        "plainte"
+      ],
+      "sections": [
+        {
+          "titre": "Les numéros à connaître",
+          "paragraphes": [
+            "1014 : numéro gratuit du ministère de la Sécurité, ouvert 24 h/24 et 7 j/7, pour signaler un viol ou un comportement suspect.",
+            "1011 : numéro à appeler lorsque la victime est un enfant.",
+            "117 : police secours, en cas de danger immédiat."
+          ]
+        },
+        {
+          "titre": "Être écoutée et conseillée",
+          "paragraphes": [
+            "Des organisations de défense des droits des femmes proposent une écoute confidentielle et une assistance juridique, comme le centre d’écoute et la clinique juridique du GF2D à Lomé, tenus par des juristes et des parajuristes.",
+            "Dans la région des Savanes, des maisons de transit ont été ouvertes à Dapaong pour accueillir les victimes de violences basées sur le genre."
+          ]
+        },
+        {
+          "titre": "Se faire soigner rapidement",
+          "paragraphes": [
+            "Après une violence sexuelle, rendez-vous dans un centre de santé ou un hôpital le plus vite possible, idéalement dans les 72 heures, pour recevoir les soins nécessaires : traitement pour prévenir le VIH, contraception d’urgence, dépistage des infections et soutien psychologique.",
+            "Demandez un certificat médical : il pourra servir de preuve si vous portez plainte."
+          ]
+        },
+        {
+          "titre": "Porter plainte et garder des preuves",
+          "paragraphes": [
+            "Vous pouvez porter plainte au commissariat ou à la gendarmerie. Conservez les vêtements, les messages, les photos et les noms des témoins. Vous pouvez vous faire accompagner par une personne de confiance ou une association."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Information for survivors of rape and sexual assault in Togo",
+          "editeur": "Gouvernement du Royaume-Uni",
+          "url": "https://www.gov.uk/government/publications/togo-information-for-survivors-of-rape-and-sexual-assault/information-for-survivors-of-rape-and-sexual-assault-in-togo"
+        },
+        {
+          "titre": "Halte au viol",
+          "editeur": "République togolaise",
+          "url": "https://www.republicoftogo.com/toutes-les-rubriques/medias/halte-au-viol"
+        },
+        {
+          "titre": "GF2D — ligne d’écoute",
+          "editeur": "Find A Helpline",
+          "url": "https://findahelpline.com/fr-FR/organizations/gf2d-groupe-de-reflexion-et-d-action-femme-democratie-et-developpement-helpline"
+        },
+        {
+          "titre": "Clinical management of rape and intimate partner violence survivors",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "annee": 2020,
+          "url": "https://www.who.int/publications/i/item/9789240001411"
+        }
+      ]
+    },
+    {
+      "slug": "violences-numeriques-sextorsion-se-proteger",
+      "type": "article",
+      "theme": "vbg",
+      "titre": "Violences numériques et sextorsion : se protéger et réagir",
+      "resume": "Photos intimes diffusées, chantage, faux comptes, harcèlement : comment réagir sans céder au chantage, garder les preuves et signaler.",
+      "dureeMinutes": 5,
+      "motsCles": [
+        "sextorsion",
+        "violences numériques",
+        "cyberharcèlement",
+        "chantage",
+        "réseaux sociaux"
+      ],
+      "sections": [
+        {
+          "titre": "Qu’est-ce que la sextorsion ?",
+          "paragraphes": [
+            "La sextorsion, c’est un chantage : une personne menace de diffuser des photos ou vidéos intimes (vraies ou truquées) si vous ne lui envoyez pas de l’argent, d’autres images ou si vous ne faites pas ce qu’elle demande.",
+            "D’autres violences numériques existent : diffusion d’images intimes sans accord, insultes et menaces répétées, usurpation de compte, surveillance du téléphone par un partenaire."
+          ]
+        },
+        {
+          "titre": "Les bons réflexes",
+          "paragraphes": [
+            "Ne payez pas et n’envoyez rien de plus : céder entraîne presque toujours de nouvelles demandes.",
+            "Ne supprimez pas les échanges : faites des captures d’écran (messages, profil de l’auteur, liens), puis bloquez la personne.",
+            "Signalez le compte et les contenus à la plateforme (Facebook, WhatsApp, TikTok…) pour demander leur retrait.",
+            "Parlez-en à une personne de confiance. Vous n’avez rien à vous reprocher : la faute est entièrement celle de l’auteur."
+          ]
+        },
+        {
+          "titre": "Où signaler au Bénin",
+          "paragraphes": [
+            "Institut National de la Femme : numéro vert gratuit 114 ou alerte WhatsApp au 01 51 07 88 88.",
+            "Le Centre national d’investigations numériques propose un formulaire de plainte en ligne pour transmettre les messages et preuves."
+          ]
+        },
+        {
+          "titre": "Prévenir",
+          "paragraphes": [
+            "Protégez vos comptes avec un mot de passe solide et la validation en deux étapes. Méfiez-vous des inconnus qui deviennent très vite intimes ou insistants. Une image envoyée peut toujours être copiée et partagée."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Une mobilisation collective pour protéger les femmes et les filles face aux violences numériques",
+          "editeur": "PNUD Bénin",
+          "url": "https://www.undp.org/fr/node/565536"
+        },
+        {
+          "titre": "Lutte contre les violences numériques basées sur le genre au Bénin",
+          "editeur": "Gouvernement du Bénin",
+          "url": "https://www.gouv.bj/article/3363/lutte-contre-violences-numeriques-basees-genre-benin-jours-briser-mal/"
+        },
+        {
+          "titre": "Violence à l’encontre des femmes",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/violence-against-women"
+        }
+      ]
+    },
+    {
+      "slug": "apres-agression-sexuelle-soins-rapides",
+      "type": "article",
+      "theme": "vbg",
+      "titre": "Après une agression sexuelle : les soins à recevoir rapidement",
+      "resume": "Certains soins sont d’autant plus efficaces qu’ils sont donnés tôt : traitement pour prévenir le VIH, contraception d’urgence, dépistage et soutien psychologique.",
+      "dureeMinutes": 4,
+      "motsCles": [
+        "viol",
+        "agression sexuelle",
+        "ppe",
+        "contraception d’urgence",
+        "72 heures"
+      ],
+      "sections": [
+        {
+          "titre": "Allez dans un centre de santé le plus vite possible",
+          "paragraphes": [
+            "Après une agression sexuelle, rendez-vous dans un centre de santé ou un hôpital le plus tôt possible. Vous pouvez vous y rendre avec une personne de confiance. Vous serez reçue même si vous ne voulez pas porter plainte."
+          ]
+        },
+        {
+          "titre": "Les soins qui peuvent vous être proposés",
+          "paragraphes": [
+            "Un traitement préventif contre le VIH (prophylaxie post-exposition) : il doit être commencé le plus tôt possible, au mieux dans les 72 heures après l’agression.",
+            "Une contraception d’urgence pour éviter une grossesse : elle peut être utilisée jusqu’à 5 jours (120 heures) après le rapport, et elle est d’autant plus efficace qu’elle est prise tôt.",
+            "Le dépistage et, si besoin, le traitement des infections sexuellement transmissibles, la vaccination contre l’hépatite B et les soins des blessures.",
+            "Une écoute et un soutien psychologique : la peur, la honte ou les troubles du sommeil sont des réactions fréquentes qui peuvent être soignées."
+          ]
+        },
+        {
+          "titre": "Le certificat médical",
+          "paragraphes": [
+            "Demandez un certificat médical décrivant vos blessures : il sera utile si vous décidez de porter plainte, maintenant ou plus tard. Si possible, gardez les vêtements portés au moment des faits dans un sac en papier."
+          ]
+        },
+        {
+          "titre": "Où demander de l’aide",
+          "paragraphes": [
+            "Au Bénin : numéro vert 114 de l’Institut National de la Femme. Au Togo : 1014 (viol) ou 1011 si la victime est un enfant."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Clinical management of rape and intimate partner violence survivors",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "annee": 2020,
+          "url": "https://www.who.int/publications/i/item/9789240001411"
+        },
+        {
+          "titre": "Contraception d’urgence",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/emergency-contraception"
+        },
+        {
+          "titre": "VIH et sida",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/hiv-aids"
+        }
+      ]
+    },
+    {
+      "slug": "depistage-vih-syphilis-hepatite-b",
+      "type": "article",
+      "theme": "ist-vih",
+      "titre": "Se faire dépister du VIH, de la syphilis et de l’hépatite B",
+      "resume": "Ces infections peuvent ne donner aucun signe pendant des années. Le dépistage est simple et confidentiel, et un résultat positif permet d’être soigné et de protéger ses proches.",
+      "dureeMinutes": 5,
+      "motsCles": [
+        "dépistage",
+        "vih",
+        "syphilis",
+        "hépatite b",
+        "ptme",
+        "grossesse"
+      ],
+      "sections": [
+        {
+          "titre": "Pourquoi se faire dépister ?",
+          "paragraphes": [
+            "Le VIH, la syphilis et l’hépatite B peuvent rester silencieux longtemps. Seul un test permet de savoir si l’on est infecté.",
+            "Connaître son statut permet de commencer un traitement tôt : une personne vivant avec le VIH qui suit bien son traitement peut vivre longtemps en bonne santé et ne transmet plus le virus par voie sexuelle lorsque sa charge virale est indétectable."
+          ]
+        },
+        {
+          "titre": "Comment ça se passe ?",
+          "paragraphes": [
+            "Le dépistage se fait dans un centre de santé, souvent par un test rapide avec une goutte de sang. Il est confidentiel : le résultat n’est communiqué qu’à vous.",
+            "Si le résultat est positif, l’équipe soignante vous explique les examens à faire et le traitement adapté."
+          ]
+        },
+        {
+          "titre": "Pendant la grossesse",
+          "paragraphes": [
+            "Le dépistage est particulièrement important pendant la grossesse, car ces trois infections peuvent se transmettre de la mère à l’enfant. Des traitements et la vaccination du nouveau-né contre l’hépatite B permettent d’éviter la plupart des transmissions.",
+            "Au Togo, le dépistage du VIH est proposé gratuitement et systématiquement lors de la première consultation prénatale."
+          ]
+        },
+        {
+          "titre": "Se protéger",
+          "paragraphes": [
+            "Le préservatif protège du VIH et de la plupart des infections sexuellement transmissibles. Le vaccin contre l’hépatite B est sûr et efficace."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "VIH et sida",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/hiv-aids"
+        },
+        {
+          "titre": "Hépatite B",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/hepatitis-b"
+        },
+        {
+          "titre": "SIDA : le combat continue",
+          "editeur": "UNICEF Togo",
+          "url": "https://www.unicef.org/togo/recits/sida-le-combat-continue"
+        }
+      ]
+    },
+    {
+      "slug": "paludisme-se-proteger-reagir-vite",
+      "type": "article",
+      "theme": "paludisme",
+      "titre": "Paludisme : se protéger et réagir vite",
+      "resume": "Dormir sous moustiquaire imprégnée, consulter dès la fièvre et faire un test : des gestes simples qui sauvent des vies, surtout chez les enfants et les femmes enceintes.",
+      "dureeMinutes": 4,
+      "motsCles": [
+        "paludisme",
+        "moustiquaire",
+        "fièvre",
+        "enfant",
+        "grossesse"
+      ],
+      "sections": [
+        {
+          "titre": "Une maladie transmise par les moustiques",
+          "paragraphes": [
+            "Le paludisme est dû à un parasite transmis par la piqûre de certains moustiques, surtout la nuit. Il peut devenir grave très vite, en particulier chez les jeunes enfants et les femmes enceintes."
+          ]
+        },
+        {
+          "titre": "Se protéger",
+          "paragraphes": [
+            "Dormir chaque nuit sous une moustiquaire imprégnée d’insecticide, en bon état et bien bordée, y compris les enfants.",
+            "Éliminer les eaux stagnantes autour de la maison (récipients, pneus, boîtes) où les moustiques se reproduisent.",
+            "Pendant la grossesse, suivre les consultations prénatales : un traitement préventif y est proposé."
+          ]
+        },
+        {
+          "titre": "Réagir vite en cas de fièvre",
+          "paragraphes": [
+            "Toute fièvre doit faire penser au paludisme. Consultez rapidement un centre de santé pour faire un test de diagnostic : il donne un résultat en quelques minutes.",
+            "Ne prenez pas de traitement sans test : un traitement adapté et commencé tôt évite les formes graves."
+          ]
+        },
+        {
+          "titre": "Les signes de gravité",
+          "paragraphes": [
+            "Allez immédiatement à l’hôpital en cas de convulsions, de somnolence ou de difficulté à réveiller la personne, de difficultés à respirer, de vomissements répétés, ou si un enfant ne peut plus boire ni téter."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Paludisme",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/malaria"
+        }
+      ]
+    },
+    {
+      "slug": "contraception-methodes-ou-s-informer",
+      "type": "article",
+      "theme": "sante-sexuelle",
+      "titre": "Contraception : les méthodes et où s’informer",
+      "resume": "Pilule, implant, injection, DIU, préservatif, contraception d’urgence : il existe des méthodes adaptées à chaque situation. Un professionnel peut vous aider à choisir.",
+      "dureeMinutes": 5,
+      "motsCles": [
+        "contraception",
+        "planification familiale",
+        "préservatif",
+        "implant",
+        "pilule"
+      ],
+      "sections": [
+        {
+          "titre": "Choisir sa contraception",
+          "paragraphes": [
+            "La contraception permet de décider si et quand avoir un enfant. Le bon choix dépend de votre âge, de votre santé, de vos projets et de vos préférences : un agent de santé peut vous conseiller en toute confidentialité."
+          ]
+        },
+        {
+          "titre": "Les principales méthodes",
+          "paragraphes": [
+            "Méthodes de longue durée : implant (sous la peau du bras, plusieurs années) et dispositif intra-utérin (DIU), très efficaces et réversibles.",
+            "Méthodes hormonales : pilule (à prendre chaque jour), injection (tous les 2 ou 3 mois selon le produit).",
+            "Préservatif masculin ou féminin : la seule méthode qui protège aussi du VIH et des infections sexuellement transmissibles.",
+            "Contraception d’urgence : après un rapport non protégé, elle peut être utilisée jusqu’à 5 jours après, et elle est d’autant plus efficace qu’elle est prise tôt."
+          ]
+        },
+        {
+          "titre": "Où s’informer",
+          "paragraphes": [
+            "Dans les centres de santé et les cliniques de planification familiale. Au Bénin, l’ABMS propose une ligne verte gratuite, le 7344, et l’ABPF des cliniques de santé sexuelle et reproductive. Au Togo, l’ATBEF propose des services de planification familiale.",
+            "Retrouvez leurs fiches dans l’annuaire Care4All."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Planification familiale/Contraception",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/family-planning-contraception"
+        },
+        {
+          "titre": "Contraception d’urgence",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/emergency-contraception"
+        },
+        {
+          "titre": "ABMS — Qui sommes-nous",
+          "editeur": "ABMS Bénin",
+          "url": "https://abmsbj.org/qui-sommes-nous/"
+        }
+      ]
+    },
+    {
+      "slug": "donner-son-sang-pourquoi-comment",
+      "type": "article",
+      "theme": "don-de-sang",
+      "titre": "Donner son sang : pourquoi et comment",
+      "resume": "Le sang ne se fabrique pas : chaque don aide des mères, des enfants atteints de paludisme grave, des accidentés. Le don est bénévole et se fait dans un cadre médical sûr.",
+      "dureeMinutes": 4,
+      "motsCles": [
+        "don de sang",
+        "transfusion",
+        "bénévole",
+        "ants",
+        "cnts"
+      ],
+      "sections": [
+        {
+          "titre": "Pourquoi donner ?",
+          "paragraphes": [
+            "Le sang est indispensable pour soigner les hémorragies lors des accouchements, les anémies graves dues au paludisme chez les enfants, les accidents et certaines maladies comme la drépanocytose. Aucun médicament ne peut le remplacer.",
+            "Les dons réguliers de donneurs bénévoles sont la source de sang la plus sûre."
+          ]
+        },
+        {
+          "titre": "Comment se passe un don ?",
+          "paragraphes": [
+            "Un entretien et un petit examen (tension, taux d’hémoglobine) vérifient que vous pouvez donner sans risque. L’âge, le poids et l’état de santé requis sont vérifiés sur place.",
+            "Le prélèvement dure une dizaine de minutes, avec du matériel stérile à usage unique. Prenez une collation et buvez bien après le don."
+          ]
+        },
+        {
+          "titre": "Où donner ?",
+          "paragraphes": [
+            "Au Bénin, l’Agence Nationale pour la Transfusion Sanguine (ANTS) organise des collectes fixes et mobiles ; le don y est bénévole et ne peut pas être rémunéré.",
+            "Au Togo, le Centre National de Transfusion Sanguine (CNTS) et ses points de collecte accueillent les donneurs.",
+            "Les collectes annoncées apparaissent dans Campagnes & Soins."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Sécurité transfusionnelle et approvisionnement en sang",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/blood-safety-and-availability"
+        },
+        {
+          "titre": "Décret n° 1999-639 portant réglementation du don de sang",
+          "editeur": "Secrétariat général du Gouvernement du Bénin",
+          "url": "https://sgg.gouv.bj/doc/decret-1999-639/download"
+        }
+      ]
+    },
+    {
+      "slug": "hypertension-diabete-se-faire-depister",
+      "type": "article",
+      "theme": "prevention",
+      "titre": "Hypertension et diabète : se faire dépister",
+      "resume": "Souvent silencieux, l’hypertension et le diabète peuvent abîmer le cœur, les reins et les yeux. Une simple mesure de la tension et de la glycémie permet de les repérer tôt.",
+      "dureeMinutes": 4,
+      "motsCles": [
+        "hypertension",
+        "diabète",
+        "tension",
+        "glycémie",
+        "dépistage"
+      ],
+      "sections": [
+        {
+          "titre": "Des maladies souvent silencieuses",
+          "paragraphes": [
+            "L’hypertension artérielle ne donne le plus souvent aucun symptôme : beaucoup de personnes l’ignorent. Elle augmente pourtant le risque d’accident vasculaire cérébral, d’infarctus et de maladie des reins.",
+            "Le diabète peut provoquer une soif intense, des envies fréquentes d’uriner, une fatigue ou une perte de poids, mais il peut aussi évoluer longtemps sans signe."
+          ]
+        },
+        {
+          "titre": "Se faire dépister",
+          "paragraphes": [
+            "Faites mesurer votre tension régulièrement dans un centre de santé et demandez un contrôle de la glycémie, en particulier en cas de surpoids ou si un membre de votre famille est atteint.",
+            "Des journées de dépistage gratuit sont régulièrement organisées : elles sont annoncées dans Campagnes & Soins."
+          ]
+        },
+        {
+          "titre": "Prévenir",
+          "paragraphes": [
+            "Réduire le sel et le sucre, manger plus de fruits et légumes, bouger chaque jour, éviter le tabac et limiter l’alcool.",
+            "Si un traitement vous est prescrit, prenez-le chaque jour, même si vous vous sentez bien."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Hypertension",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/hypertension"
+        },
+        {
+          "titre": "Diabète",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/diabetes"
+        }
+      ]
+    },
+    {
+      "slug": "drepanocytose-comprendre-depister",
+      "type": "article",
+      "theme": "prevention",
+      "titre": "Drépanocytose : comprendre et se faire dépister",
+      "resume": "Maladie héréditaire du sang fréquente en Afrique de l’Ouest, la drépanocytose se dépiste par une simple analyse. Connaître son statut aide à prendre soin de sa santé et de celle de ses futurs enfants.",
+      "dureeMinutes": 4,
+      "motsCles": [
+        "drépanocytose",
+        "électrophorèse",
+        "as",
+        "ss",
+        "génétique"
+      ],
+      "sections": [
+        {
+          "titre": "Qu’est-ce que la drépanocytose ?",
+          "paragraphes": [
+            "C’est une maladie héréditaire de l’hémoglobine, la protéine des globules rouges. Les globules rouges se déforment, ce qui provoque des crises douloureuses, une anémie et un risque accru d’infections.",
+            "Une personne « porteuse » (AS) n’est pas malade mais peut transmettre le gène. Lorsque les deux parents sont porteurs, chaque enfant a un risque sur quatre d’être atteint (SS)."
+          ]
+        },
+        {
+          "titre": "Se faire dépister",
+          "paragraphes": [
+            "Le dépistage se fait par une analyse de sang appelée électrophorèse de l’hémoglobine. Il est utile avant un projet de couple ou de grossesse, et chez les nouveau-nés.",
+            "Au Bénin, le Programme national de lutte contre les maladies non transmissibles organise des campagnes de dépistage gratuit, comme en juin 2026 dans les 12 départements."
+          ]
+        },
+        {
+          "titre": "Vivre avec la maladie",
+          "paragraphes": [
+            "Un suivi régulier, une bonne hydratation, la prévention du paludisme et des infections, et la vaccination réduisent les crises et les complications.",
+            "En cas de fièvre, de douleur intense, de difficulté à respirer ou de pâleur importante, consultez en urgence."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Drépanocytose",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/sickle-cell-disease"
+        },
+        {
+          "titre": "Dépistage gratuit de la drépanocytose dans les 12 départements du Bénin",
+          "editeur": "Programme National de Lutte contre les Maladies Non Transmissibles du Bénin",
+          "url": "https://pnlmnt.bj/depistage-gratuit-drepanocytose"
+        }
+      ]
+    },
+    {
+      "slug": "depression-reconnaitre-demander-aide",
+      "type": "article",
+      "theme": "sante-mentale",
+      "titre": "Dépression : reconnaître les signes et demander de l’aide",
+      "resume": "Tristesse qui dure, perte d’intérêt, fatigue, idées noires : la dépression est une maladie fréquente qui se soigne. En parler est une force, pas une faiblesse.",
+      "dureeMinutes": 4,
+      "motsCles": [
+        "dépression",
+        "santé mentale",
+        "tristesse",
+        "idées suicidaires",
+        "soutien"
+      ],
+      "sections": [
+        {
+          "titre": "Plus qu’un coup de blues",
+          "paragraphes": [
+            "La dépression est différente des variations d’humeur habituelles. On en parle lorsque, pendant au moins deux semaines, une personne se sent triste ou vide presque tous les jours, ou perd l’intérêt et le plaisir pour ses activités.",
+            "D’autres signes peuvent s’y ajouter : fatigue, troubles du sommeil ou de l’appétit, difficultés à se concentrer, sentiment de culpabilité ou d’inutilité, idées de mort."
+          ]
+        },
+        {
+          "titre": "Ça se soigne",
+          "paragraphes": [
+            "La dépression n’est ni une faiblesse ni une malédiction. Des traitements efficaces existent : soutien psychologique, et parfois médicaments prescrits par un médecin.",
+            "Parlez-en à un agent de santé, à un médecin ou à une personne de confiance."
+          ]
+        },
+        {
+          "titre": "Prendre soin de soi",
+          "paragraphes": [
+            "Garder un rythme de sommeil régulier, bouger un peu chaque jour, rester en lien avec ses proches, éviter l’alcool et les drogues qui aggravent la dépression."
+          ]
+        },
+        {
+          "titre": "En cas d’idées suicidaires",
+          "paragraphes": [
+            "Si vous pensez à mettre fin à vos jours, ou si un proche en parle, ne restez pas seul·e : contactez immédiatement un centre de santé, les urgences d’un hôpital ou une personne de confiance."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Dépression",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/depression"
+        }
+      ]
+    },
+    {
+      "slug": "cancer-col-uterus-vaccination-depistage",
+      "type": "article",
+      "theme": "prevention",
+      "titre": "Cancer du col de l’utérus : vaccination HPV et dépistage",
+      "resume": "Le cancer du col de l’utérus peut être évité : le vaccin contre le papillomavirus (HPV) protège les jeunes filles, et le dépistage permet de traiter les lésions avant qu’elles ne deviennent un cancer.",
+      "dureeMinutes": 4,
+      "motsCles": [
+        "cancer du col",
+        "hpv",
+        "vaccination",
+        "dépistage",
+        "femmes"
+      ],
+      "sections": [
+        {
+          "titre": "Un cancer que l’on peut prévenir",
+          "paragraphes": [
+            "Le cancer du col de l’utérus est presque toujours dû à une infection persistante par le papillomavirus humain (HPV), un virus transmis lors des rapports sexuels. Il évolue lentement, ce qui laisse le temps de le repérer et de le traiter."
+          ]
+        },
+        {
+          "titre": "La vaccination des filles de 9 à 14 ans",
+          "paragraphes": [
+            "Le vaccin contre le HPV, administré entre 9 et 14 ans, est très efficace pour prévenir l’infection et le cancer du col de l’utérus.",
+            "Au Bénin, la vaccination est disponible gratuitement dans les centres de santé publics pour les filles de 9 ans, et une campagne de rattrapage a été annoncée pour plus de 320 000 filles de 9 à 14 ans."
+          ]
+        },
+        {
+          "titre": "Le dépistage des femmes",
+          "paragraphes": [
+            "L’OMS recommande un dépistage régulier à partir de 30 ans, et dès 25 ans chez les femmes vivant avec le VIH. Il permet de détecter des lésions précancéreuses dont le traitement rapide empêche l’apparition d’un cancer.",
+            "Demandez le dépistage dans un centre de santé ou une clinique de santé sexuelle et reproductive."
+          ]
+        },
+        {
+          "titre": "Consultez en cas de signes",
+          "paragraphes": [
+            "Saignements en dehors des règles ou après les rapports, pertes inhabituelles, douleurs pelviennes : consultez sans attendre."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "titre": "Cancer du col de l’utérus",
+          "editeur": "Organisation mondiale de la Santé (OMS)",
+          "url": "https://www.who.int/fr/news-room/fact-sheets/detail/cervical-cancer"
+        },
+        {
+          "titre": "Bénin : 320 000 filles visées par une nouvelle campagne de vaccination contre le HPV",
+          "editeur": "La Nouvelle Tribune",
+          "annee": 2026,
+          "url": "https://lanouvelletribune.info/2026/11/benin-320-000-filles-visees-par-une-nouvelle-campagne-de-vaccination-contre-le-hpv/"
+        }
+      ]
+    }
+  ]
+}

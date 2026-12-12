@@ -45,6 +45,26 @@ enum RoleMembre {
   contributeur
 }
 
+/// Origine d'une fiche : compte Studio, ou référence publique rédigée par Care4All (jamais partenaire).
+enum OrigineProfil {
+  studio
+  reference_publique
+}
+
+enum StatutRevendication {
+  non_revendique
+  revendication_en_cours
+  revendique
+}
+
+/// Cycle éditorial d'une référence publique. Seul `publie` est visible du public.
+enum StatutEditorial {
+  a_verifier
+  verifie
+  publie
+  retire
+}
+
 enum StatutContenu {
   brouillon
   soumis
@@ -145,6 +165,14 @@ model Organisation {
   /// jamais renvoyé par les routes publiques.
   dossierCandidature Json?
 
+  /// Référence publique : fiche sourcée (contrainte CHECK en base), sans membre (déclencheur en base).
+  origineProfil       OrigineProfil        @default(studio)
+  statutRevendication StatutRevendication?
+  statutEditorial     StatutEditorial?
+  sourceUrl           String?
+  sourceVerifieeLe    DateTime?
+  sourcesConsultees   String[]             @default([])
+
   adhesions     Adhesion[]
   justificatifs JustificatifCandidature[]
   page          PageOrganisation?
@@ -152,6 +180,8 @@ model Organisation {
 
   @@index([statutVerification, type])
   @@index([ville])
+  @@index([origineProfil, statutEditorial])
+  @@index([pays])
 }
 
 /// Justificatif joint à une candidature Studio : PRIVÉ (modération uniquement), stocké en base
@@ -234,6 +264,14 @@ model Campagne {
   creeLe         DateTime      @default(now())
   modifieLe      DateTime      @updatedAt
 
+  /// Campagne signalée : organisée hors de Care4All, avec sa source officielle (CHECK en base : https,
+  /// nom de la source, date de vérification, inscriptions fermées).
+  sourceUrl            String?
+  sourceNom            String?
+  sourceVerifieeLe     DateTime?
+  /// `false` : aucune inscription via Care4All (déclencheur en base)
+  inscriptionsOuvertes Boolean   @default(true)
+
   inscriptions InscriptionCampagne[]
 
   @@index([statut, debut])
@@ -297,6 +335,9 @@ model Contenu {
   statut            StatutContenu @default(brouillon)
   noteModeration    String?
   enUne             Boolean       @default(false)
+  /// Publié AVANT relecture médicale, en phase de test uniquement : jamais servi en production,
+  /// affiché « En cours de relecture médicale ». Au moins une source obligatoire (CHECK en base).
+  phaseTest         Boolean       @default(false)
   publieLe          DateTime?
   creeLe            DateTime      @default(now())
   misAJourLe        DateTime      @updatedAt

@@ -32,6 +32,15 @@ export const BandeauFiabilite: React.FC<{ c: ContenuCarte; demonstration: boolea
         <strong>Contenu relu</strong> par {c.relecture.par}, {c.relecture.fonction}, le {formatDate(c.relecture.le)}.
       </p>
     </div>
+  ) : c.phaseTest ? (
+    <div role="note" className="flex items-start gap-3 p-4 rounded-2xl border border-[#F39924] bg-[#FFF0DA] text-[0.9375rem]">
+      <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-[#25232B]" aria-hidden="true" />
+      <p>
+        <strong>En cours de relecture médicale.</strong> Ce contenu a été rédigé par l’équipe Care4All à partir des
+        sources officielles citées en bas de page ; il n’a pas encore été validé par un professionnel de santé. Il ne
+        remplace pas l’avis d’un soignant.
+      </p>
+    </div>
   ) : demonstration ? (
     <div role="note" className="flex items-start gap-3 p-4 rounded-2xl border border-[#F39924] bg-[#FFF0DA] text-[0.9375rem]">
       <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-[#25232B]" aria-hidden="true" />
@@ -121,6 +130,8 @@ export const CarteContenu: React.FC<{ c: ContenuCarte; onOuvrir: () => void; fav
           </span>
           {c.relecture ? (
             <span className="inline-flex items-center gap-1 text-sm font-semibold"><ShieldCheck className="w-4 h-4 text-[#16B5B5]" aria-hidden="true" /> Relu par un professionnel</span>
+          ) : c.phaseTest ? (
+            <span className="inline-flex self-start items-center rounded-full bg-[#FFF0DA] px-2.5 py-1 text-[0.8125rem] font-bold">En cours de relecture médicale</span>
           ) : demonstration ? (
             <span className="inline-flex self-start items-center rounded-full bg-[#FFF0DA] px-2.5 py-1 text-[0.8125rem] font-bold">Démonstration • non relu</span>
           ) : null}

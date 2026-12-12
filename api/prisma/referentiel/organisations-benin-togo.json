@@ -1,5 +1,5 @@
 {
-  "description": "Référentiel de fiches de RÉFÉRENCE PUBLIQUE (origineProfil = reference_publique). Données relevées sur les sites officiels le 2026-12-11. Aucune de ces organisations n'est partenaire de Care4All, titulaire d'un compte Studio ni autorisée à publier des campagnes. Toute donnée non vérifiable est laissée à null / vide. Voir docs/REFERENTIEL-ORGANISATIONS-BENIN-TOGO.md.",
+  "description": "Référentiel de fiches de RÉFÉRENCE PUBLIQUE (origineProfil = reference_publique) : organisations, ONG et structures de santé du Bénin et du Togo, rédigées par Care4All à partir de sources officielles ou institutionnelles. Aucune n'est partenaire de Care4All ni titulaire d'un compte. Aucune personne physique. Toute donnée non vérifiable est laissée vide et listée dans aConfirmer. Voir docs/REFERENTIEL-ORGANISATIONS-BENIN-TOGO.md.",
   "verifieeLe": "2026-12-11",
   "organisations": [
     {
@@ -14,11 +14,40 @@
       "description": "Organisation non gouvernementale béninoise qui associe marketing social et communication pour le changement de comportement afin de rendre disponibles des produits et services de santé aux personnes à faibles revenus et aux populations vulnérables du Bénin.",
       "mission": "Contribuer efficacement, aux côtés du Gouvernement béninois et du secteur privé, à l’amélioration de la vie des familles béninoises en rendant disponibles les produits et services de santé de qualité à un coût abordable.",
       "specialite": "Santé sexuelle et reproductive",
-      "domaines": ["Santé sexuelle et reproductive", "Planification familiale", "VIH/sida et IST", "Hygiène et assainissement", "Santé des jeunes et adolescents"],
-      "services": ["Ligne verte gratuite 7344 (conseils et orientation)", "Cliniques du réseau ProFam", "Cliniques mobiles", "Centres Jeunes Amour&Vie (15–24 ans)", "Unité de vidéo mobile (sensibilisation)"],
-      "contacts": { "email": "info@abmsbj.org", "telephone": "+229 01 96 95 13 83", "siteWeb": "https://abmsbj.org/" },
-      "source": { "url": "https://abmsbj.org/qui-sommes-nous/", "pages": ["https://abmsbj.org/", "https://abmsbj.org/qui-sommes-nous/", "https://abmsbj.org/domaines-dinterventions/", "https://abmsbj.org/contacts/"] },
-      "aConfirmer": ["Zones d’intervention précises (départements/communes)", "Liste et adresses des cliniques ProFam et des centres Amour&Vie", "Lequel des trois numéros publiés est le standard (la page Contacts n’en affiche qu’un)", "Conditions de réutilisation du logo"]
+      "domaines": [
+        "Santé sexuelle et reproductive",
+        "Planification familiale",
+        "VIH/sida et IST",
+        "Hygiène et assainissement",
+        "Santé des jeunes et adolescents"
+      ],
+      "services": [
+        "Ligne verte gratuite 7344 (conseils et orientation)",
+        "Cliniques du réseau ProFam",
+        "Cliniques mobiles",
+        "Centres Jeunes Amour&Vie (15–24 ans)",
+        "Unité de vidéo mobile (sensibilisation)"
+      ],
+      "contacts": {
+        "email": "info@abmsbj.org",
+        "telephone": "+229 01 96 95 13 83",
+        "siteWeb": "https://abmsbj.org/"
+      },
+      "source": {
+        "url": "https://abmsbj.org/qui-sommes-nous/",
+        "pages": [
+          "https://abmsbj.org/",
+          "https://abmsbj.org/qui-sommes-nous/",
+          "https://abmsbj.org/domaines-dinterventions/",
+          "https://abmsbj.org/contacts/"
+        ]
+      },
+      "aConfirmer": [
+        "Zones d’intervention précises (départements/communes)",
+        "Liste et adresses des cliniques ProFam et des centres Amour&Vie",
+        "Lequel des trois numéros publiés est le standard (la page Contacts n’en affiche qu’un)",
+        "Conditions de réutilisation du logo"
+      ]
     },
     {
       "slug": "abpf-benin",
@@ -27,17 +56,56 @@
       "pays": "Bénin",
       "ville": null,
       "adresse": null,
-      "zonesAction": ["Tous les départements du Bénin (coordinations régionales)"],
+      "zonesAction": [
+        "Tous les départements du Bénin (coordinations régionales)"
+      ],
       "accroche": "Association créée en 1970, reconnue d’utilité publique en 2008, membre de l’IPPF.",
       "description": "L’ABPF fournit des services de santé sexuelle et reproductive à travers des cliniques fixes et mobiles, des laboratoires d’analyse biomédicale, des unités d’échographie et un réseau de services à base communautaire.",
       "mission": "Contribuer à l’amélioration qualitative du bien-être des populations et promouvoir le respect des droits des femmes, des hommes, des jeunes et des autres personnes vulnérables à effectuer des choix libres et informés en matière de santé sexuelle et reproductive.",
       "specialite": "Santé sexuelle et reproductive",
-      "domaines": ["Santé sexuelle et reproductive", "Planification familiale", "VIH/sida et IST", "Santé maternelle et infantile", "Santé des jeunes et adolescents"],
-      "services": ["Contraception et planification familiale", "Dépistage et traitement du VIH/sida et des IST", "Dépistage du cancer du col de l’utérus (test Pap, test HPV)", "Examen et dépistage du cancer du sein", "Obstétrique et gynécologie", "Services prénatals et postnatals", "Échographie", "Soutien et traitement de la fertilité", "Laboratoire d’analyses"],
-      "contacts": { "email": "abpf@abpf.org", "telephone": "+229 01 91 53 24 24", "siteWeb": "https://abpf.org/" },
-      "source": { "url": "https://abpf.org/a-propos/", "pages": ["https://abpf.org/", "https://abpf.org/a-propos/", "https://abpf.org/nous-contacter/", "https://abpf.org/clinic/"] },
-      "aConfirmer": ["Ville du siège social (non indiquée en clair sur les pages consultées)", "Adresse du siège", "Liste et adresses des cliniques (carte interactive non exploitable automatiquement)", "Conditions de réutilisation du logo"],
-      "remarques": ["Un texte d’appel aux dons de la page d’accueil mentionne une autre région du monde : non repris.", "Les avis d’usagers publiés sur la page d’accueil ne sont pas repris.", "Le service « soins liés à l’avortement et aux crises de grossesse » figure sur le site ; il n’est pas repris tant que la relecture santé n’a pas validé sa formulation (voir le document)."]
+      "domaines": [
+        "Santé sexuelle et reproductive",
+        "Planification familiale",
+        "VIH/sida et IST",
+        "Santé maternelle et infantile",
+        "Santé des jeunes et adolescents"
+      ],
+      "services": [
+        "Contraception et planification familiale",
+        "Dépistage et traitement du VIH/sida et des IST",
+        "Dépistage du cancer du col de l’utérus (test Pap, test HPV)",
+        "Examen et dépistage du cancer du sein",
+        "Obstétrique et gynécologie",
+        "Services prénatals et postnatals",
+        "Échographie",
+        "Soutien et traitement de la fertilité",
+        "Laboratoire d’analyses"
+      ],
+      "contacts": {
+        "email": "abpf@abpf.org",
+        "telephone": "+229 01 91 53 24 24",
+        "siteWeb": "https://abpf.org/"
+      },
+      "source": {
+        "url": "https://abpf.org/a-propos/",
+        "pages": [
+          "https://abpf.org/",
+          "https://abpf.org/a-propos/",
+          "https://abpf.org/nous-contacter/",
+          "https://abpf.org/clinic/"
+        ]
+      },
+      "aConfirmer": [
+        "Ville du siège social (non indiquée en clair sur les pages consultées)",
+        "Adresse du siège",
+        "Liste et adresses des cliniques (carte interactive non exploitable automatiquement)",
+        "Conditions de réutilisation du logo"
+      ],
+      "remarques": [
+        "Un texte d’appel aux dons de la page d’accueil mentionne une autre région du monde : non repris.",
+        "Les avis d’usagers publiés sur la page d’accueil ne sont pas repris.",
+        "Le service « soins liés à l’avortement et aux crises de grossesse » figure sur le site ; il n’est pas repris tant que la relecture santé n’a pas validé sa formulation (voir le document)."
+      ]
     },
     {
       "slug": "ong-racines-benin",
@@ -46,16 +114,52 @@
       "pays": "Bénin",
       "ville": "Cotonou",
       "adresse": "Lot 1680 Fidjrossè-Centre — 08 BP 85 Tri-postal Cotonou",
-      "zonesAction": ["Littoral", "Atlantique", "Collines", "Zou", "Mono", "Couffo", "Ouémé", "Borgou"],
+      "zonesAction": [
+        "Littoral",
+        "Atlantique",
+        "Collines",
+        "Zou",
+        "Mono",
+        "Couffo",
+        "Ouémé",
+        "Borgou"
+      ],
       "accroche": "Association béninoise créée en 1999, active dans la santé et l’éducation des populations vulnérables.",
       "description": "RACINES intervient principalement dans les secteurs de l’éducation et de la santé, avec le genre et l’autonomisation des femmes comme thématiques transversales. Elle gère notamment la Clinique Médicale RACINES (Godomey) et un site de prise en charge à Savalou.",
       "mission": "Promouvoir un développement durable au sein des communautés parmi les plus vulnérables, dans une logique d’implication active des populations concernées, notamment dans les domaines de l’éducation, de la santé, de l’environnement, de la microfinance, de la sécurité alimentaire et nutritionnelle, de la recherche-action et de l’appui-conseil.",
       "specialite": "VIH/sida et IST",
-      "domaines": ["VIH/sida et IST", "Paludisme", "Soutien psychosocial", "Protection de l’enfance", "Droits des femmes et genre", "Éducation"],
-      "services": ["Dépistage du VIH", "Prise en charge médicale des personnes vivant avec le VIH", "Prise en charge psychosociale", "Promotion de la santé en milieu scolaire", "Prévention du paludisme (communication pour le changement de comportement)"],
-      "contacts": { "telephone": "+229 01 21 30 21 14", "siteWeb": "https://ong-racines.org/" },
-      "source": { "url": "https://ong-racines.org/qui-sommes-nous/", "pages": ["https://ong-racines.org/", "https://ong-racines.org/qui-sommes-nous/", "https://ong-racines.org/contact/"] },
-      "aConfirmer": ["Adresse électronique publique (le site ne propose qu’un formulaire)", "Horaires et services actuels de la Clinique Médicale RACINES", "Conditions de réutilisation du logo"]
+      "domaines": [
+        "VIH/sida et IST",
+        "Paludisme",
+        "Soutien psychosocial",
+        "Protection de l’enfance",
+        "Droits des femmes et genre",
+        "Éducation"
+      ],
+      "services": [
+        "Dépistage du VIH",
+        "Prise en charge médicale des personnes vivant avec le VIH",
+        "Prise en charge psychosociale",
+        "Promotion de la santé en milieu scolaire",
+        "Prévention du paludisme (communication pour le changement de comportement)"
+      ],
+      "contacts": {
+        "telephone": "+229 01 21 30 21 14",
+        "siteWeb": "https://ong-racines.org/"
+      },
+      "source": {
+        "url": "https://ong-racines.org/qui-sommes-nous/",
+        "pages": [
+          "https://ong-racines.org/",
+          "https://ong-racines.org/qui-sommes-nous/",
+          "https://ong-racines.org/contact/"
+        ]
+      },
+      "aConfirmer": [
+        "Adresse électronique publique (le site ne propose qu’un formulaire)",
+        "Horaires et services actuels de la Clinique Médicale RACINES",
+        "Conditions de réutilisation du logo"
+      ]
     },
     {
       "slug": "atbef-togo",
@@ -69,11 +173,37 @@
       "description": "L’ATBEF propose des prestations de planification familiale, de santé maternelle et infantile, de gynécologie, de prise en charge des IST et du VIH/sida, de médecine générale et d’analyses médicales.",
       "mission": "",
       "specialite": "Planification familiale",
-      "domaines": ["Planification familiale", "Santé sexuelle et reproductive", "Santé maternelle et infantile", "VIH/sida et IST"],
-      "services": ["Planification familiale", "Santé maternelle et infantile", "Gynécologie", "IST / VIH / sida", "Médecine générale", "Analyses médicales"],
-      "contacts": { "email": "atbef@siegeatbeftogo.org", "telephone": "+228 22 23 30 00 / +228 22 21 41 93", "siteWeb": "https://www.atbeftogo.org/" },
-      "source": { "url": "https://www.atbeftogo.org/", "pages": ["https://www.atbeftogo.org/"] },
-      "aConfirmer": ["Mission officielle (page « Qui sommes-nous ? » inaccessible aux outils automatiques : HTTP 406)", "Zones d’intervention et liste des cliniques", "Date de création", "Conditions de réutilisation du logo"]
+      "domaines": [
+        "Planification familiale",
+        "Santé sexuelle et reproductive",
+        "Santé maternelle et infantile",
+        "VIH/sida et IST"
+      ],
+      "services": [
+        "Planification familiale",
+        "Santé maternelle et infantile",
+        "Gynécologie",
+        "IST / VIH / sida",
+        "Médecine générale",
+        "Analyses médicales"
+      ],
+      "contacts": {
+        "email": "atbef@siegeatbeftogo.org",
+        "telephone": "+228 22 23 30 00 / +228 22 21 41 93",
+        "siteWeb": "https://www.atbeftogo.org/"
+      },
+      "source": {
+        "url": "https://www.atbeftogo.org/",
+        "pages": [
+          "https://www.atbeftogo.org/"
+        ]
+      },
+      "aConfirmer": [
+        "Mission officielle (page « Qui sommes-nous ? » inaccessible aux outils automatiques : HTTP 406)",
+        "Zones d’intervention et liste des cliniques",
+        "Date de création",
+        "Conditions de réutilisation du logo"
+      ]
     },
     {
       "slug": "espoir-vie-togo",
@@ -82,16 +212,49 @@
       "pays": "Togo",
       "ville": "Lomé",
       "adresse": "Quartier Djidjolé Aflao Gakli, rue 132 — 7 BP 14543 Lomé 7",
-      "zonesAction": ["Lomé Commune", "Région Maritime (antenne d’Aného)", "Région Centrale (antenne de Sokodé)"],
+      "zonesAction": [
+        "Lomé Commune",
+        "Région Maritime (antenne d’Aného)",
+        "Région Centrale (antenne de Sokodé)"
+      ],
       "accroche": "ONG togolaise créée en 1995, au service des personnes vivant avec le VIH.",
       "description": "Espoir Vie-Togo accompagne les personnes vivant avec le VIH, les orphelins et enfants vulnérables (OEV) et les populations clés à travers la prévention, le dépistage et une prise en charge médicale, psychologique, sociale et nutritionnelle.",
       "mission": "Œuvrer avec les partenaires nationaux et internationaux pour assurer l’accès universel à la prévention, aux soins, traitements et appuis aux personnes vivant avec le VIH, aux OEV, aux populations vulnérables et aux populations clés plus exposées aux risques d’infection au VIH, y compris les bénéficiaires atteints d’infections récurrentes ou de pathologies chroniques.",
       "specialite": "VIH/sida et IST",
-      "domaines": ["VIH/sida et IST", "Soutien psychosocial", "Protection de l’enfance"],
-      "services": ["Numéro vert 80 00 00 11", "Dépistage et conseils", "Prévention", "Prise en charge médicale", "Prise en charge psychologique", "Prise en charge sociale et nutritionnelle", "Prise en charge des orphelins et enfants vulnérables (OEV)", "Prise en charge des populations clés"],
-      "contacts": { "email": "espoirvietogo@gmail.com", "telephone": "+228 90 06 15 08 / +228 22 51 46 56", "siteWeb": "https://www.evt.tg/" },
-      "source": { "url": "https://www.evt.tg/notre-ong/vision-mission-et-valeur-espoir-vie-oev-pvvih/", "pages": ["https://www.evt.tg/", "https://www.evt.tg/notre-ong/qui-sommes-nous-ong-espoir-vie-togo-vih-sida-togo/", "https://www.evt.tg/notre-ong/vision-mission-et-valeur-espoir-vie-oev-pvvih/", "https://www.evt.tg/nos-contacts/"] },
-      "aConfirmer": ["Adresse électronique : le site publie une adresse Gmail ; à confirmer comme adresse institutionnelle", "Coordonnées des antennes (publiées sur le site, non reprises pour l’instant)", "Conditions de réutilisation du logo"]
+      "domaines": [
+        "VIH/sida et IST",
+        "Soutien psychosocial",
+        "Protection de l’enfance"
+      ],
+      "services": [
+        "Numéro vert 80 00 00 11",
+        "Dépistage et conseils",
+        "Prévention",
+        "Prise en charge médicale",
+        "Prise en charge psychologique",
+        "Prise en charge sociale et nutritionnelle",
+        "Prise en charge des orphelins et enfants vulnérables (OEV)",
+        "Prise en charge des populations clés"
+      ],
+      "contacts": {
+        "email": "espoirvietogo@gmail.com",
+        "telephone": "+228 90 06 15 08 / +228 22 51 46 56",
+        "siteWeb": "https://www.evt.tg/"
+      },
+      "source": {
+        "url": "https://www.evt.tg/notre-ong/vision-mission-et-valeur-espoir-vie-oev-pvvih/",
+        "pages": [
+          "https://www.evt.tg/",
+          "https://www.evt.tg/notre-ong/qui-sommes-nous-ong-espoir-vie-togo-vih-sida-togo/",
+          "https://www.evt.tg/notre-ong/vision-mission-et-valeur-espoir-vie-oev-pvvih/",
+          "https://www.evt.tg/nos-contacts/"
+        ]
+      },
+      "aConfirmer": [
+        "Adresse électronique : le site publie une adresse Gmail ; à confirmer comme adresse institutionnelle",
+        "Coordonnées des antennes (publiées sur le site, non reprises pour l’instant)",
+        "Conditions de réutilisation du logo"
+      ]
     },
     {
       "slug": "ast-togo",
@@ -105,11 +268,41 @@
       "description": "Action Santé pour Tous est une ONG de prise en charge globale des personnes vivant avec le VIH, de prévention, d’alphabétisation et de promotion de l’équité de genre et de la santé sexuelle et reproductive, surtout auprès des jeunes et des adolescents. Elle dispose d’un centre annexe, le « Centre Convivial de Jeunes », à Djagblé.",
       "mission": "",
       "specialite": "VIH/sida et IST",
-      "domaines": ["VIH/sida et IST", "Santé sexuelle et reproductive", "Santé des jeunes et adolescents", "Droits des femmes et genre", "Éducation"],
-      "services": ["Consultation médicale", "Soins infirmiers", "Dépistage du VIH", "Visites à domicile", "Centre de jeunes : causeries éducatives et planification familiale", "Alphabétisation des femmes", "Parrainage d’enfants"],
-      "contacts": { "email": "asttogo@ong-ast.com", "telephone": "+228 22 27 20 23", "siteWeb": "https://ong-ast.com/" },
-      "source": { "url": "https://ong-ast.com/a-propos/", "pages": ["https://ong-ast.com/", "https://ong-ast.com/a-propos/", "https://ong-ast.com/contact/"] },
-      "aConfirmer": ["Actualité du site (pied de page daté de 2020, texte « 18 ans d’expérience »)", "Zones d’intervention", "Mission officielle formulée", "Conditions de réutilisation du logo"]
+      "domaines": [
+        "VIH/sida et IST",
+        "Santé sexuelle et reproductive",
+        "Santé des jeunes et adolescents",
+        "Droits des femmes et genre",
+        "Éducation"
+      ],
+      "services": [
+        "Consultation médicale",
+        "Soins infirmiers",
+        "Dépistage du VIH",
+        "Visites à domicile",
+        "Centre de jeunes : causeries éducatives et planification familiale",
+        "Alphabétisation des femmes",
+        "Parrainage d’enfants"
+      ],
+      "contacts": {
+        "email": "asttogo@ong-ast.com",
+        "telephone": "+228 22 27 20 23",
+        "siteWeb": "https://ong-ast.com/"
+      },
+      "source": {
+        "url": "https://ong-ast.com/a-propos/",
+        "pages": [
+          "https://ong-ast.com/",
+          "https://ong-ast.com/a-propos/",
+          "https://ong-ast.com/contact/"
+        ]
+      },
+      "aConfirmer": [
+        "Actualité du site (pied de page daté de 2020, texte « 18 ans d’expérience »)",
+        "Zones d’intervention",
+        "Mission officielle formulée",
+        "Conditions de réutilisation du logo"
+      ]
     },
     {
       "slug": "asi-togo",
@@ -123,12 +316,465 @@
       "description": "ASI-TOGO agit pour la protection, l’éducation et la santé des populations vulnérables, en particulier les enfants. Elle gère le Centre médico-social (CMS) Sainte Marie Madeleine à Attikoumé (Lomé) : consultations, maternité, laboratoire et prise en charge du VIH.",
       "mission": "Œuvrer pour la protection des enfants à travers une prise en charge globale, œuvrer à la promotion de la femme pour son autonomisation, garantir à toutes et à tous une bonne santé à travers la mise en place d’un CMS Sainte Marie Madeleine.",
       "specialite": "Protection de l’enfance",
-      "domaines": ["Protection de l’enfance", "Droits des femmes et genre", "VIH/sida et IST", "Paludisme", "Santé maternelle et infantile", "Éducation"],
-      "services": ["Centre médico-social Sainte Marie Madeleine (Attikoumé, Lomé)", "Consultations médicales", "Maternité et suivi prénatal", "Laboratoire", "Accompagnement des personnes vivant avec le VIH", "Parrainage et scolarisation d’enfants"],
-      "contacts": { "email": "contact@ongasitogo.org", "telephone": "+228 90 28 20 54", "siteWeb": "https://ongasitogo.org/" },
-      "source": { "url": "https://ongasitogo.org/", "pages": ["https://ongasitogo.org/"] },
-      "aConfirmer": ["Nom développé du sigle ASI (non indiqué sur la page consultée)", "Zones d’intervention", "Adresse précise du CMS (repère « face au petit marché d’Abové » seulement)", "Conditions de réutilisation du logo"],
-      "remarques": ["La page publie les noms du personnel : non repris (aucun nom de dirigeant ni de salarié)."]
+      "domaines": [
+        "Protection de l’enfance",
+        "Droits des femmes et genre",
+        "VIH/sida et IST",
+        "Paludisme",
+        "Santé maternelle et infantile",
+        "Éducation"
+      ],
+      "services": [
+        "Centre médico-social Sainte Marie Madeleine (Attikoumé, Lomé)",
+        "Consultations médicales",
+        "Maternité et suivi prénatal",
+        "Laboratoire",
+        "Accompagnement des personnes vivant avec le VIH",
+        "Parrainage et scolarisation d’enfants"
+      ],
+      "contacts": {
+        "email": "contact@ongasitogo.org",
+        "telephone": "+228 90 28 20 54",
+        "siteWeb": "https://ongasitogo.org/"
+      },
+      "source": {
+        "url": "https://ongasitogo.org/",
+        "pages": [
+          "https://ongasitogo.org/"
+        ]
+      },
+      "aConfirmer": [
+        "Nom développé du sigle ASI (non indiqué sur la page consultée)",
+        "Zones d’intervention",
+        "Adresse précise du CMS (repère « face au petit marché d’Abové » seulement)",
+        "Conditions de réutilisation du logo"
+      ],
+      "remarques": [
+        "La page publie les noms du personnel : non repris (aucun nom de dirigeant ni de salarié)."
+      ]
+    },
+    {
+      "adresse": null,
+      "zonesAction": [],
+      "mission": "Lutter contre les violences et les discriminations à l’égard des femmes et des filles au Bénin.",
+      "specialite": "Violences basées sur le genre",
+      "contacts": {
+        "telephone": "114 (numéro vert gratuit) • WhatsApp 01 51 07 88 88"
+      },
+      "aConfirmer": [
+        "Adresse du siège et site officiel (non trouvés sur les sources consultées)",
+        "Horaires de la ligne 114"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "inf-benin",
+      "nom": "Institut National de la Femme (INF)",
+      "type": "structure",
+      "pays": "Bénin",
+      "ville": null,
+      "accroche": "Institution publique béninoise de lutte contre les violences et les discriminations faites aux femmes et aux filles.",
+      "description": "Créé en 2021 et rattaché à la Présidence de la République, l’Institut National de la Femme reçoit les signalements de violences faites aux femmes et aux filles, y compris les violences numériques, oriente et accompagne les victimes. Il peut saisir les juridictions, même en l’absence de plainte de la victime.",
+      "domaines": [
+        "Droits des femmes et genre",
+        "Protection de l’enfance"
+      ],
+      "services": [
+        "Numéro vert gratuit 114",
+        "Alerte WhatsApp : 01 51 07 88 88",
+        "Écoute, orientation et accompagnement des victimes",
+        "Cliniques juridiques itinérantes (ex. Pobè, 2025)",
+        "Signalement des violences numériques"
+      ],
+      "source": {
+        "url": "https://www.undp.org/fr/node/565536",
+        "pages": [
+          "https://www.undp.org/fr/node/565536",
+          "https://www.gouv.bj/article/3126/clinique-juridique-innovante-pobe-institut-national-femme-intensifie-lutte-contre-violences-basees-genre/",
+          "https://www.gouv.bj/article/3363/lutte-contre-violences-numeriques-basees-genre-benin-jours-briser-mal/"
+        ]
+      }
+    },
+    {
+      "adresse": null,
+      "zonesAction": [],
+      "mission": "Définir et mettre en œuvre la politique de santé publique du Bénin.",
+      "specialite": "Santé publique",
+      "contacts": {},
+      "aConfirmer": [
+        "Adresse et contacts publics du ministère"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "ministere-sante-benin",
+      "nom": "Ministère de la Santé (Bénin)",
+      "type": "structure",
+      "pays": "Bénin",
+      "ville": "Cotonou",
+      "accroche": "Ministère chargé de la politique de santé publique au Bénin, organisateur des campagnes nationales de dépistage et de vaccination.",
+      "description": "Le ministère de la Santé conduit les campagnes nationales de santé publique, notamment les campagnes de dépistage (VIH, syphilis, hépatite B, cancers) et de vaccination, avec ses programmes nationaux et ses partenaires.",
+      "domaines": [
+        "VIH/sida et IST",
+        "Maladies non transmissibles",
+        "Vaccination",
+        "Santé maternelle et infantile"
+      ],
+      "services": [
+        "Campagnes nationales de dépistage",
+        "Campagnes de vaccination",
+        "Programmes nationaux de santé"
+      ],
+      "source": {
+        "url": "https://www.gouv.bj/article/3372/journee-mondiale-lutte-contre-sida-benin-reaffirme-engagement-dans-riposte-nationale/",
+        "pages": [
+          "https://www.gouv.bj/article/3372/journee-mondiale-lutte-contre-sida-benin-reaffirme-engagement-dans-riposte-nationale/"
+        ]
+      }
+    },
+    {
+      "adresse": null,
+      "zonesAction": [],
+      "mission": "Prévenir, dépister et améliorer la prise en charge des maladies non transmissibles au Bénin.",
+      "specialite": "Maladies non transmissibles",
+      "contacts": {
+        "siteWeb": "https://pnlmnt.bj/"
+      },
+      "aConfirmer": [
+        "Adresse et contacts du programme"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "pnlmnt-benin",
+      "nom": "Programme National de Lutte contre les Maladies Non Transmissibles (PNLMNT)",
+      "type": "structure",
+      "pays": "Bénin",
+      "ville": null,
+      "accroche": "Programme national béninois de prévention et de dépistage des maladies non transmissibles (drépanocytose, cancers, maladies cardiovasculaires).",
+      "description": "Le PNLMNT organise avec ses partenaires des campagnes nationales de dépistage gratuit, comme le dépistage de la drépanocytose par électrophorèse de l’hémoglobine dans les 12 départements (« Juin Vermeil »), et travaille sur le dépistage précoce des cancers prioritaires.",
+      "domaines": [
+        "Maladies non transmissibles",
+        "Santé maternelle et infantile"
+      ],
+      "services": [
+        "Campagnes de dépistage gratuit de la drépanocytose",
+        "Dépistage des cancers du sein et du col de l’utérus",
+        "Sensibilisation aux facteurs de risque cardiovasculaires"
+      ],
+      "source": {
+        "url": "https://pnlmnt.bj/depistage-gratuit-drepanocytose",
+        "pages": [
+          "https://pnlmnt.bj/depistage-gratuit-drepanocytose"
+        ]
+      }
+    },
+    {
+      "adresse": null,
+      "zonesAction": [],
+      "mission": "Assurer la disponibilité et la sécurité du sang au Bénin.",
+      "specialite": "Transfusion sanguine",
+      "contacts": {},
+      "aConfirmer": [
+        "Adresse, horaires et contacts des sites de collecte",
+        "Site officiel"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "ants-benin",
+      "nom": "Agence Nationale pour la Transfusion Sanguine (ANTS)",
+      "type": "structure",
+      "pays": "Bénin",
+      "ville": null,
+      "accroche": "Agence publique béninoise chargée de la collecte du sang et de la sécurité transfusionnelle.",
+      "description": "L’ANTS organise la collecte de sang au Bénin, notamment lors de collectes mobiles. Au Bénin, le don de sang est bénévole : aucune rémunération ne peut être versée au donneur.",
+      "domaines": [
+        "Don de sang"
+      ],
+      "services": [
+        "Collectes de sang fixes et mobiles",
+        "Promotion du don de sang bénévole"
+      ],
+      "source": {
+        "url": "https://www.afro.who.int/node/17924",
+        "pages": [
+          "https://www.afro.who.int/node/17924",
+          "https://sgg.gouv.bj/doc/decret-1999-639/download"
+        ]
+      }
+    },
+    {
+      "adresse": "Rue 29, Djassin, Porto-Novo",
+      "zonesAction": [],
+      "mission": "Prévenir et alléger les souffrances humaines, en appui aux pouvoirs publics.",
+      "specialite": "Santé communautaire et action humanitaire",
+      "contacts": {
+        "email": "secretariat.crb@croixrougebenin.org"
+      },
+      "aConfirmer": [
+        "Téléphone du secrétariat général",
+        "Site officiel"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "croix-rouge-beninoise",
+      "nom": "Croix-Rouge Béninoise",
+      "type": "ong",
+      "pays": "Bénin",
+      "ville": "Porto-Novo",
+      "accroche": "Société nationale de la Croix-Rouge, auxiliaire des pouvoirs publics dans le domaine humanitaire.",
+      "description": "La Croix-Rouge Béninoise s’appuie sur un large réseau de branches, d’unités locales et de volontaires dans tout le pays. Elle mène notamment des actions de santé communautaire avec des points focaux santé.",
+      "domaines": [
+        "Hygiène et assainissement",
+        "Soutien psychosocial"
+      ],
+      "services": [
+        "Santé communautaire (points focaux santé)",
+        "Volontariat",
+        "Réponse aux urgences"
+      ],
+      "source": {
+        "url": "https://www.ifrc.org/fr/national-societies-directory/croix-rouge-beninoise",
+        "pages": [
+          "https://www.ifrc.org/fr/national-societies-directory/croix-rouge-beninoise"
+        ]
+      }
+    },
+    {
+      "adresse": "Avenue Jean-Paul II, Cotonou",
+      "zonesAction": [],
+      "mission": "Soins de référence, enseignement et recherche.",
+      "specialite": "Hôpital universitaire de référence",
+      "contacts": {},
+      "aConfirmer": [
+        "Liste à jour des services",
+        "Téléphone du standard",
+        "Site officiel (cnhu-hkm.org non vérifié)"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "cnhu-hkm-cotonou",
+      "nom": "Centre National Hospitalier Universitaire Hubert Koutoukou Maga (CNHU-HKM)",
+      "type": "structure",
+      "pays": "Bénin",
+      "ville": "Cotonou",
+      "accroche": "Principal hôpital universitaire public du Bénin.",
+      "description": "Le CNHU-HKM de Cotonou est le centre hospitalier universitaire national du Bénin. Il dispose d’un service d’urgences, de soins intensifs et de nombreux services de spécialités médicales et chirurgicales.",
+      "domaines": [
+        "Soins hospitaliers"
+      ],
+      "services": [
+        "Urgences",
+        "Soins intensifs",
+        "Spécialités médicales",
+        "Spécialités chirurgicales",
+        "Pharmacie"
+      ],
+      "source": {
+        "url": "https://www.gouv.bj/article/3311/hopitaux-publics-membres-conseil-administration-cnhu-installes/",
+        "pages": [
+          "https://www.gouv.bj/article/3311/hopitaux-publics-membres-conseil-administration-cnhu-installes/",
+          "https://www.gov.uk/government/publications/benin-doctors/benin-list-of-medical-facilities"
+        ]
+      }
+    },
+    {
+      "adresse": null,
+      "zonesAction": [],
+      "mission": "Prévenir et alléger les souffrances humaines, en appui aux pouvoirs publics.",
+      "specialite": "Santé communautaire et action humanitaire",
+      "contacts": {},
+      "aConfirmer": [
+        "Adresse et téléphone actuels du siège",
+        "Site officiel"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "croix-rouge-togolaise",
+      "nom": "Croix-Rouge Togolaise",
+      "type": "ong",
+      "pays": "Togo",
+      "ville": "Lomé",
+      "accroche": "Société nationale de la Croix-Rouge au Togo, créée en 1959.",
+      "description": "La Croix-Rouge Togolaise mène des actions de santé communautaire avec ses volontaires (promotion de l’hygiène, lavage des mains, traitement de l’eau) et anime des « clubs des pères » engagés pour la santé reproductive et les droits des femmes.",
+      "domaines": [
+        "Hygiène et assainissement",
+        "Santé maternelle et infantile",
+        "Droits des femmes et genre"
+      ],
+      "services": [
+        "Santé communautaire",
+        "Clubs des pères (santé reproductive, consultations prénatales)",
+        "Réponse aux urgences"
+      ],
+      "source": {
+        "url": "https://www.ifrc.org/fr/article/champions-change-togolese-red-cross-fathers-club-fights-womens-rights",
+        "pages": [
+          "https://www.ifrc.org/fr/article/champions-change-togolese-red-cross-fathers-club-fights-womens-rights",
+          "https://www.republicoftogo.com/toutes-les-rubriques/sante/campagne-pour-une-hygiene-renforcee"
+        ]
+      }
+    },
+    {
+      "adresse": null,
+      "zonesAction": [],
+      "mission": "Assurer la disponibilité et la sécurité du sang au Togo.",
+      "specialite": "Transfusion sanguine",
+      "contacts": {
+        "telephone": "+228 22 21 64 30"
+      },
+      "aConfirmer": [
+        "Adresse du nouveau siège",
+        "Téléphone (relevé sur un annuaire de l’ONUDI)",
+        "Horaires de collecte"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "cnts-togo",
+      "nom": "Centre National de Transfusion Sanguine (CNTS) du Togo",
+      "type": "structure",
+      "pays": "Togo",
+      "ville": "Lomé",
+      "accroche": "Centre public chargé de la collecte, de la qualification et de la distribution du sang au Togo.",
+      "description": "Le CNTS collecte le sang des donneurs bénévoles, le qualifie et le distribue aux hôpitaux. Il s’appuie sur des points de collecte et de distribution pour rapprocher le don de sang de la population.",
+      "domaines": [
+        "Don de sang"
+      ],
+      "services": [
+        "Collecte de sang",
+        "Points de collecte et de distribution"
+      ],
+      "source": {
+        "url": "https://www.republicoftogo.com/toutes-les-rubriques/sante/le-togo-prend-livraison-du-nouveau-siege-du-cnts",
+        "pages": [
+          "https://www.republicoftogo.com/toutes-les-rubriques/sante/le-togo-prend-livraison-du-nouveau-siege-du-cnts",
+          "https://hub.unido.org/labnet/centre-national-de-transfusion-sanguine"
+        ]
+      }
+    },
+    {
+      "adresse": null,
+      "zonesAction": [],
+      "mission": "Soins de référence, enseignement et recherche.",
+      "specialite": "Hôpital universitaire de référence",
+      "contacts": {},
+      "aConfirmer": [
+        "Adresse et téléphone du standard",
+        "Liste à jour des services"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "chu-sylvanus-olympio",
+      "nom": "CHU Sylvanus Olympio",
+      "type": "structure",
+      "pays": "Togo",
+      "ville": "Lomé",
+      "accroche": "Plus grand centre hospitalier universitaire du Togo.",
+      "description": "Le CHU Sylvanus Olympio de Lomé est le plus grand hôpital universitaire du pays. Son service des urgences a été rénové avec l’appui du PNUD et il dispose d’une unité pour enfants brûlés.",
+      "domaines": [
+        "Soins hospitaliers"
+      ],
+      "services": [
+        "Urgences",
+        "Hémodialyse",
+        "Unité des enfants brûlés"
+      ],
+      "source": {
+        "url": "https://www.undp.org/fr/togo/actualites/togo-le-pnud-renove-le-service-des-urgences-du-chu-so",
+        "pages": [
+          "https://www.undp.org/fr/togo/actualites/togo-le-pnud-renove-le-service-des-urgences-du-chu-so",
+          "https://afro.who.int/node/6157"
+        ]
+      }
+    },
+    {
+      "adresse": null,
+      "zonesAction": [],
+      "mission": "Soins de référence, enseignement et recherche pour le nord du Togo.",
+      "specialite": "Hôpital universitaire de référence",
+      "contacts": {},
+      "aConfirmer": [
+        "Adresse et téléphone",
+        "Date d’ouverture du centre d’hémodialyse"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "chu-kara",
+      "nom": "CHU de Kara",
+      "type": "structure",
+      "pays": "Togo",
+      "ville": "Kara",
+      "accroche": "Centre hospitalier universitaire de référence pour le nord du Togo.",
+      "description": "Le CHU de Kara est l’hôpital universitaire de référence des régions du nord du Togo. Un centre de néphrologie et d’hémodialyse y est en construction pour les régions des Savanes, de la Kara et Centrale.",
+      "domaines": [
+        "Soins hospitaliers"
+      ],
+      "services": [
+        "Soins hospitaliers de référence",
+        "Centre de néphrologie et d’hémodialyse (en construction)"
+      ],
+      "source": {
+        "url": "https://www.republicoftogo.com/toutes-les-rubriques/sante/un-centre-de-nephrologie-et-d-hemodialyse-pour-le-chu-de-kara",
+        "pages": [
+          "https://www.republicoftogo.com/toutes-les-rubriques/sante/un-centre-de-nephrologie-et-d-hemodialyse-pour-le-chu-de-kara",
+          "https://www.undp.org/fr/node/499356"
+        ]
+      }
+    },
+    {
+      "adresse": null,
+      "zonesAction": [],
+      "mission": "Coordonner la lutte contre le VIH/sida et les IST au Togo.",
+      "specialite": "VIH/sida et IST",
+      "contacts": {},
+      "aConfirmer": [
+        "Adresse, contacts et site officiel"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "cnls-ist-togo",
+      "nom": "Conseil National de Lutte contre le Sida et les IST (CNLS-IST)",
+      "type": "structure",
+      "pays": "Togo",
+      "ville": "Lomé",
+      "accroche": "Instance nationale de coordination de la riposte au VIH et aux IST au Togo.",
+      "description": "Le CNLS-IST coordonne la riposte nationale au VIH. Au Togo, le dépistage du VIH est proposé gratuitement et systématiquement lors de la première consultation prénatale ; une femme dépistée séropositive est prise en charge dans le programme de prévention de la transmission mère-enfant (PTME).",
+      "domaines": [
+        "VIH/sida et IST",
+        "Santé maternelle et infantile"
+      ],
+      "services": [
+        "Coordination de la riposte nationale",
+        "Dépistage prénatal gratuit (PTME)"
+      ],
+      "source": {
+        "url": "https://www.unicef.org/togo/recits/sida-le-combat-continue",
+        "pages": [
+          "https://www.unicef.org/togo/recits/sida-le-combat-continue",
+          "https://www.unaids.org/sites/default/files/NASAreport_togo_2023_fr.pdf"
+        ]
+      }
+    },
+    {
+      "adresse": null,
+      "zonesAction": [],
+      "mission": "Promouvoir et défendre les droits des femmes au Togo.",
+      "specialite": "Droits des femmes et assistance juridique",
+      "contacts": {},
+      "aConfirmer": [
+        "Numéro de la ligne d’écoute et adresse actuelle",
+        "Site officiel"
+      ],
+      "verifieeLe": "2026-12-12",
+      "slug": "gf2d-togo",
+      "nom": "Groupe de réflexion et d’action Femme, Démocratie et Développement (GF2D)",
+      "type": "ong",
+      "pays": "Togo",
+      "ville": "Lomé",
+      "accroche": "ONG togolaise de défense des droits des femmes, avec écoute et assistance juridique.",
+      "description": "Le GF2D anime un centre d’écoute et d’assistance juridique (clinique juridique) tenu par des juristes et des parajuristes, qui traite notamment des violences, des questions familiales et d’état civil, ainsi qu’une ligne d’écoute confidentielle pour les femmes.",
+      "domaines": [
+        "Droits des femmes et genre",
+        "Soutien psychosocial"
+      ],
+      "services": [
+        "Ligne d’écoute confidentielle",
+        "Clinique juridique (écoute et assistance)",
+        "Aide juridique en ligne"
+      ],
+      "source": {
+        "url": "https://findahelpline.com/fr-FR/organizations/gf2d-groupe-de-reflexion-et-d-action-femme-democratie-et-developpement-helpline",
+        "pages": [
+          "https://findahelpline.com/fr-FR/organizations/gf2d-groupe-de-reflexion-et-d-action-femme-democratie-et-developpement-helpline",
+          "https://wildaf-ao.org/?p=9635"
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "description": "Campagnes RÉELLES organisées hors de Care4All, signalées avec leur source (inscriptions fermées). Seules des campagnes en cours ou à venir, dont la date de début est publiée, sont retenues. Aucune donnée inventée : un champ non publié par la source est laissé vide ou signalé comme non communiqué.",
+  "verifieeLe": "2026-12-12",
+  "campagnes": [
+    {
+      "slug": "benin-depistage-integre-vih-syphilis-hepatite-b-2026",
+      "organisation": "ministere-sante-benin",
+      "titre": "Dépistage intégré du VIH, de la syphilis et de l’hépatite B",
+      "description": "Campagne nationale lancée le 1er décembre 2026, Journée mondiale de lutte contre le sida, par le ministère de la Santé. Le dépistage du VIH, de la syphilis et de l’hépatite B est proposé dans les chefs-lieux des 77 communes du Bénin.\n\nLa date de fin, les sites précis et les horaires n’ont pas été publiés dans la source consultée : renseignez-vous auprès du centre de santé de votre commune.",
+      "type": "depistage",
+      "theme": "ist-vih",
+      "debut": "2026-12-01T08:00:00+01:00",
+      "fin": null,
+      "horaires": null,
+      "pays": "Bénin",
+      "ville": "Toutes les communes",
+      "lieu": "Chefs-lieux des 77 communes du Bénin",
+      "conditions": null,
+      "gratuit": false,
+      "tarif": "Gratuité non précisée par la source : renseignez-vous auprès du centre de santé",
+      "source": {
+        "nom": "La Nouvelle Tribune, 1er décembre 2026",
+        "url": "https://lanouvelletribune.info/2026/12/benin-bientot-une-injection-tous-les-six-mois-pour-prevenir-le-vih/"
+      }
+    }
+  ]
+}

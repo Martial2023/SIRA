@@ -11,29 +11,47 @@ const insensible = (valeur: string) => ({ contains: valeur, mode: 'insensitive' 
 
 /**
  * Règles de visibilité publiques — définies UNE fois ici et utilisées partout :
- * - organisation : approuvée par la modération ET page publiée (version approuvée) ;
- * - campagne : publiée ET organisation approuvée ; par défaut, uniquement celles qui ne sont pas terminées ;
- * - contenu : publié (donc relu : contrainte en base).
+ * - organisation : Studio approuvée par la modération, OU référence publique au statut éditorial « publié » ;
+ *   dans les deux cas avec une page publiée ;
+ * - campagne : publiée ET organisateur visible (Studio approuvé ou référence publique publiée) ;
+ *   par défaut, uniquement celles qui ne sont pas terminées ;
+ * - contenu : publié, donc relu (contrainte en base) — sauf « phase de test » (publié avant relecture,
+ *   sources obligatoires), JAMAIS servi en production.
  */
+const ORGANISATEUR_VISIBLE: Prisma.OrganisationWhereInput = {
+  OR: [
+    { origineProfil: 'studio', statutVerification: 'approuve' },
+    { origineProfil: 'reference_publique', statutEditorial: 'publie' },
+  ],
+};
 export const ORGANISATION_VISIBLE: Prisma.OrganisationWhereInput = {
-  statutVerification: 'approuve',
-  page: { is: { publieLe: { not: null } } },
+  AND: [ORGANISATEUR_VISIBLE, { page: { is: { publieLe: { not: null } } } }],
 };
 export const CAMPAGNE_VISIBLE: Prisma.CampagneWhereInput = {
   statut: 'publie',
-  organisation: { is: { statutVerification: 'approuve' } },
+  organisation: { is: ORGANISATEUR_VISIBLE },
 };
-export const CONTENU_VISIBLE: Prisma.ContenuWhereInput = { statut: 'publie' };
+export const contenuVisible = (environnement = process.env.NODE_ENV): Prisma.ContenuWhereInput =>
+  environnement === 'production' ? { statut: 'publie', phaseTest: false } : { statut: 'publie' };
+export const CONTENU_VISIBLE: Prisma.ContenuWhereInput = contenuVisible();
 
 /** Campagne + organisateur + nombre de places occupées (jamais l'identité des inscrits). */
 export const INCLURE_CAMPAGNE = {
-  organisation: { select: { id: true, slug: true, nom: true, type: true, statutVerification: true } },
+  organisation: { select: { id: true, slug: true, nom: true, type: true, statutVerification: true, origineProfil: true } },
   _count: { select: { inscriptions: { where: { statut: { in: ['confirmee', 'presente'] } } } } },
 } satisfies Prisma.CampagneInclude;
 
+/** Durée pendant laquelle une campagne signalée sans date de fin publiée reste affichée après son début. */
+export const DUREE_SIGNALEE_SANS_FIN_JOURS = 31;
+
 /** Campagnes non terminées à l'instant `maintenant`. */
 export const nonTerminee = (maintenant: Date): Prisma.CampagneWhereInput => ({
-  OR: [{ fin: { gte: maintenant } }, { fin: null, debut: { gte: new Date(maintenant.getTime() - 24 * 3600_000) } }],
+  OR: [
+    { fin: { gte: maintenant } },
+    { fin: null, debut: { gte: new Date(maintenant.getTime() - 24 * 3600_000) } },
+    // Campagne signalée dont l'organisateur n'a pas publié de date de fin : affichée un mois après son début.
+    { fin: null, sourceUrl: { not: null }, debut: { gte: new Date(maintenant.getTime() - DUREE_SIGNALEE_SANS_FIN_JOURS * 24 * 3600_000) } },
+  ],
 });
 
 @Injectable()

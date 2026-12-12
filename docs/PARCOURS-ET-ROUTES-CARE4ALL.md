@@ -124,7 +124,7 @@ Statuts utilisés :
 | 9 | Campagne → Fiche | Fiche en panneau. L'inscription est **simulée localement** (« Inscription confirmée (simulation locale) ») | **Incomplet / à corriger** (voir P1-03) | Code `PwaActivitiesView.tsx:161` |
 | 10 | Annuaire → ONG | 3 fiches de démonstration **sans page détaillée** ni lien vers une page d'organisation | **Incomplet** | Code `PwaShell.tsx:115-140` |
 | 11 | ONG → Contacts | Téléphones « (démo) » affichés en texte, sans action | **Incomplet** | Idem |
-| 12 | Accueil → Sira | Interface Sira, portrait officiel, état « Agent non connecté ». Aucun message n'est envoyé ni généré | Fonctionnel en aperçu (interface seule) | `stabilisation.spec.ts`, `pwa-lot-b.spec.ts` |
+| 12 | Accueil → Sira | Interface Sira, portrait officiel, badge « Agent de santé Sira de Care4All ». Aucun message n'est envoyé ni généré | Fonctionnel en aperçu (interface seule) | `stabilisation.spec.ts`, `pwa-lot-b.spec.ts` |
 | 13 | Profil → Paramètres | `/app/parametres` affiche « Rubrique en préparation » | **Incomplet** | `pwa-lot-a.spec.ts`, code `PwaShell.tsx:300` |
 | 14 | Vitrine → Studio | « Découvrir Care4All Studio » → `/studio` | Fonctionnel | `parcours.spec.ts`, `vitrine-hero.spec.ts` |
 | 15 | Studio → Choix du profil | `/studio/inscription` : ONG, Expert, Structure | Fonctionnel | `studio.spec.ts` |

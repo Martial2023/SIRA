@@ -56,7 +56,7 @@ interface PwaSiraViewProps {
 }
 
 const NOT_CONNECTED_NOTICE =
-  'Sira n’est pas encore connectée : votre message n’a été ni envoyé ni enregistré, et aucune réponse ne sera générée. En attendant, vous pouvez consulter les rubriques ci-dessous.';
+  'Mes réponses automatiques arrivent bientôt : votre message n’a été ni envoyé ni enregistré. En attendant, vous pouvez consulter les rubriques ci-dessous.';
 
 const RESOURCE_SHORTCUTS: { tab: PwaTabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { tab: 'apprendre', label: 'Santé & Conseils', icon: BookOpen },
@@ -80,7 +80,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({
     {
       id: 'm-preview',
       sender: 'system',
-      text: 'Aperçu de l’interface de Sira, l’agent IA de Care4All. L’agent n’est pas encore connecté dans cette version : aucune réponse automatique n’est produite.',
+      text: 'Bonjour, je suis Sira, l’agent de santé de Care4All. Je vous informe et vous oriente, sans poser de diagnostic ni prescrire de traitement. Mes réponses automatiques arrivent bientôt : en attendant, les rubriques ci-dessous sont disponibles.',
     },
   ]);
 
@@ -167,7 +167,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({
                 className="text-xs font-bold px-2 py-0.5 rounded-full"
                 style={{ backgroundColor: p.tintOrange, color: p.ink }}
               >
-                Aperçu • Agent non connecté
+                Agent de santé Sira de Care4All
               </span>
             </div>
             <p className="text-xs" style={{ color: p.muted }}>

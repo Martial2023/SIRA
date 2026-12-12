@@ -8,7 +8,7 @@
 |---|---|---|
 | Écran de bienvenue (présentation en 3 étapes, facultative) | ✅ | Texte honnête (« Bientôt disponible ») |
 | Portrait officiel de Sira | ✅ | `SiraPortrait` |
-| Badge « Aperçu • Agent non connecté » | ✅ | À remplacer par un état réel une fois Sira connectée |
+| Badge « Agent de santé Sira de Care4All » | ✅ | Les réponses automatiques restent à brancher (message honnête à chaque envoi) |
 | Suggestions de questions | ❌ Absentes | Seulement des raccourcis vers les rubriques (Santé & Conseils, Campagnes, Aide) |
 | Champ de saisie et bouton d'envoi | ✅ | Étiquette accessible (`sr-only`) ; aucun envoi réel : avis « non connectée » |
 | Micro | Désactivé | Libellé « disponible lorsque Sira sera connectée » |

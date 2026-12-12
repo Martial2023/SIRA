@@ -26,10 +26,10 @@ const send = (text: string) => {
   fireEvent.click(screen.getByRole('button', { name: /envoyer/i }));
 };
 
-describe('PwaSiraView — aperçu non connecté', () => {
-  it('annonce clairement que l’agent n’est pas connecté', () => {
+describe('PwaSiraView — agent de santé Sira (réponses pas encore actives)', () => {
+  it('présente Sira comme l’agent de santé de Care4All', () => {
     setup();
-    expect(screen.getByText('Aperçu • Agent non connecté')).toBeTruthy();
+    expect(screen.getByText('Agent de santé Sira de Care4All')).toBeTruthy();
   });
 
   // Cas qui produisaient auparavant une réponse inadaptée via le routage par mots-clés

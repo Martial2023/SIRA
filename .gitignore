@@ -3,6 +3,7 @@ node_modules/
 dist/
 dist-apercu/
 dist-integration/
+dist-admin/
 dist-formulaires/
 *.tsbuildinfo
 

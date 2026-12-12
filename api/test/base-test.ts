@@ -23,7 +23,7 @@ export function schemaDeTest(databaseUrl: string | undefined): string {
   );
 }
 
-const TABLES = ['InscriptionCampagne', 'Campagne', 'Contenu', 'Session', 'ReinitialisationMotDePasse', 'VerificationEmail', 'JustificatifCandidature', 'Adhesion', 'PageOrganisation', 'Organisation', 'Utilisateur'];
+const TABLES = ['SignalementCommunaute', 'ReponseCommunaute', 'QuestionCommunaute', 'InscriptionCampagne', 'Campagne', 'Contenu', 'Session', 'ReinitialisationMotDePasse', 'VerificationEmail', 'JustificatifCandidature', 'Adhesion', 'PageOrganisation', 'Organisation', 'Utilisateur'];
 
 /** Nom de table qualifié par le schéma de test (le SQL brut n'utilise jamais le schéma par défaut). */
 export const tableTest = (schema: string, table: string) => `"${schema}"."${table}"`;

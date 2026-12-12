@@ -37,7 +37,7 @@ test.describe('Navigation PWA', () => {
 
   test('rubriques en préparation : état explicite, retour et aide toujours accessibles', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const [chemin, titre] of [['/app/lives', 'Lives & Vidéos'], ['/app/communaute', 'Communauté'], ['/app/parametres', 'Paramètres']]) {
+    for (const [chemin, titre] of [['/app/lives', 'Lives & Vidéos'], ['/app/parametres', 'Paramètres']]) {
       await page.goto('/app');
       await page.goto(chemin);
       await expect(page.getByRole('heading', { level: 1, name: titre })).toBeVisible();
@@ -47,6 +47,15 @@ test.describe('Navigation PWA', () => {
     }
     await page.getByRole('button', { name: 'Aide & Protection' }).click();
     await expect(page).toHaveURL('/app/aide');
+  });
+
+  test('Communauté sans service connecté : état honnête, aucun message inventé, numéros d’aide visibles', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/app/communaute');
+    await expect(page.getByRole('heading', { level: 1, name: 'Communauté' })).toBeVisible();
+    await expect(page.getByText('Communauté bientôt disponible')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Questions de la Communauté' })).toHaveCount(0);
+    await expect(page.getByLabel('En cas d’urgence')).toContainText('114');
   });
 });
 

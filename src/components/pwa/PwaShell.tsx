@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   EyeOff,
   LogOut,
-  MessagesSquare,
   PlayCircle,
   Settings,
   ShieldCheck,
@@ -18,6 +17,7 @@ import { PwaExplorer } from './PwaExplorer';
 import { PwaSiraView } from './PwaSiraView';
 import { PwaActivitiesView } from './PwaActivitiesView';
 import { PwaAnnuaire } from './PwaAnnuaire';
+import { PwaCommunaute } from './PwaCommunaute';
 import { MesInscriptions } from './MesInscriptions';
 import { PwaAccueil } from './PwaAccueil';
 import { useBackOr } from '../../routing';
@@ -246,15 +246,7 @@ export const PwaShell: React.FC<PwaShellProps> = ({
                   onAccueil={() => onChangeTab('accueil')}
                 />
               )}
-              {activeTab === 'communaute' && (
-                <RubriqueEnPreparation
-                  titre="Communauté"
-                  message="Un espace d’échange modéré pour poser des questions et partager des expériences, dans le respect de chacun."
-                  icone={<MessagesSquare className="w-9 h-9 text-[#25232B]" aria-hidden="true" />}
-                  teinte="peche"
-                  onAccueil={() => onChangeTab('accueil')}
-                />
-              )}
+              {activeTab === 'communaute' && <PwaCommunaute />}
               {activeTab === 'parametres' && (
                 <div className="space-y-5">
                   <RubriqueEnPreparation

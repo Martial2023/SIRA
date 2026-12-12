@@ -17,7 +17,10 @@ test.describe('Explorer', () => {
   test('rubriques en préparation signalées honnêtement', async ({ page }) => {
     await page.goto('/app/explorer');
     await expect(page.getByRole('button', { name: /Lives & Vidéos.*\(en préparation\)/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Communauté.*\(en préparation\)/ })).toBeVisible();
+    // La Communauté est ouverte : elle n'est plus annoncée « en préparation »
+    const communaute = page.getByRole('list', { name: 'Rubriques de Care4All' }).getByRole('button', { name: /^Communauté/ });
+    await expect(communaute).toBeVisible();
+    await expect(communaute).not.toHaveAccessibleName(/en préparation/);
   });
 });
 

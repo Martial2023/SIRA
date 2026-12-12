@@ -22,6 +22,8 @@ import { SiraController } from './sira/sira.controller';
 import { AccesOrganisationService } from './studio/acces-organisation.service';
 import { CampagnesStudioController } from './studio/campagnes-studio.controller';
 import { CandidaturesController } from './studio/candidatures.controller';
+import { CommunauteController } from './communaute/communaute.controller';
+import { ModerationCommunauteController } from './communaute/moderation-communaute.controller';
 import { StudioController } from './studio/studio.controller';
 
 @Module({
@@ -38,6 +40,8 @@ import { StudioController } from './studio/studio.controller';
     InscriptionsController,
     SiraController,
     SanteController,
+    CommunauteController,
+    ModerationCommunauteController,
   ],
   providers: [
     { provide: CONFIGURATION, useFactory: () => chargerConfiguration() },

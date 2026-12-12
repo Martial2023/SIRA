@@ -11,6 +11,7 @@
     "build": "tsc -b && vite build",
     "build:apercu": "vite build --mode apercu --outDir dist-apercu",
     "build:integration": "vite build --mode integration --outDir dist-integration",
+    "build:admin": "tsc -b && vite build --mode admin",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",

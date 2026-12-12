@@ -31,7 +31,7 @@ const RUBRIQUES: Rubrique[] = [
   { id: 'campagnes', tab: 'activites', titre: 'Campagnes & Soins', accroche: 'Dépistages, dons de sang et consultations près de vous.', repere: 'Près de chez vous', fond: '#16B5B5', encre: '#25232B', grille: 'lg:col-span-5' },
   { id: 'annuaire', tab: 'annuaire', titre: 'Annuaire Santé', accroche: 'ONG, experts et structures sanitaires vérifiés.', repere: '3 types d’acteurs', fond: '#DDF5F2', encre: '#25232B', grille: 'lg:col-span-5' },
   { id: 'lives', tab: 'lives', titre: 'Lives & Vidéos', accroche: 'Des lives et replays avec des acteurs de santé.', repere: 'En préparation', enPreparation: true, fond: '#F39924', encre: '#25232B', grille: 'lg:col-span-6' },
-  { id: 'communaute', tab: 'communaute', titre: 'Communauté', accroche: 'Questions et échanges, dans le respect de chacun.', repere: 'En préparation', enPreparation: true, fond: '#FFF0DA', encre: '#25232B', grille: 'lg:col-span-6' },
+  { id: 'communaute', tab: 'communaute', titre: 'Communauté', accroche: 'Questions et échanges, dans le respect de chacun.', repere: 'Sous pseudonyme', fond: '#FFF0DA', encre: '#25232B', grille: 'lg:col-span-6' },
 ];
 
 export const PwaExplorer: React.FC<{ onChangeTab: (t: PwaTabId) => void }> = ({ onChangeTab }) => {

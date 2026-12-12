@@ -9,8 +9,16 @@ import tailwindcss from '@tailwindcss/vite'
  */
 const relaisApi = { '/api': { target: process.env.C4A_API_CIBLE ?? 'http://127.0.0.1:3000', changeOrigin: false } }
 
-export default defineConfig({
+/**
+ * Console d'administration : application séparée (`admin/index.html`), servie en développement sur `/admin/`
+ * et construite à part (`npm run build:admin` → `dist-admin/`). Elle n'entre jamais dans `dist/` (version publique) ;
+ * seule la construction d'intégration (tests sur la base de test) l'embarque à côté de l'application.
+ */
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
   server: { proxy: relaisApi },
   preview: { proxy: relaisApi },
-})
+  ...(mode === 'admin' ? { build: { outDir: 'dist-admin', rollupOptions: { input: 'admin/index.html' } } } : {}),
+  // Tests d'intégration (React → NestJS → base de test) : la console est construite avec l'application pour être testée.
+  ...(mode === 'integration' ? { build: { rollupOptions: { input: { main: 'index.html', admin: 'admin/index.html' } } } } : {}),
+}))

@@ -571,3 +571,39 @@ Pour la version publique, les 2 échecs du premier passage étaient des délais 
   - Vitest : 45/45 ;
   - build et vérification de la version publique : OK.
 - **Données de test dans `public`** : compte `captures@care4all.test`, créé pour les captures d'écran.
+
+## Communauté et console d'administration (12/12/2026)
+
+Détail complet dans `docs/COMMUNAUTE-ET-ADMINISTRATION.md`.
+
+### Communauté
+
+- Questions et réponses par thème, sous pseudonyme obligatoire.
+- Publication directe ; masquage automatique à 3 signalements.
+- Coordonnées refusées dans les messages : numéro, e-mail, lien.
+- Badge « Professionnel vérifié » pour les membres d'une organisation Studio approuvée.
+- Bandeau d'aide permanent : 114, 1014 et 1011.
+- La rubrique n'est plus marquée « En préparation ».
+
+### Console d'administration
+
+- Application séparée sur `/admin/`, absente de `dist/`.
+- `verifier:public` contrôle 3 marqueurs supplémentaires.
+- Onglets : candidatures, pages, campagnes, contenus santé (relecture de la phase de test), communauté et références publiques.
+
+### Base de données
+
+Migration `20261213100000_communaute` :
+
+- appliquée sur `care4all_test` ;
+- appliquée sur `public` après sauvegarde `D:\Care4All-SAUVEGARDE\neon-public-avant-communaute-20261212.dump`.
+
+### Correctifs trouvés pendant la vérification en navigateur
+
+- La modale du pseudonyme était imbriquée dans le formulaire de question. Cela provoquait un envoi natif et un rechargement de page : elle est maintenant rendue hors du formulaire.
+- Après le choix du pseudonyme, l'action rejouée affiche désormais ses erreurs.
+- Le pseudonyme ne peut plus reprendre le prénom ou le nom sans accent : « Aicha » est refusé pour « Aïcha ».
+
+### Tests mis à jour
+
+Deux tests e2e affirmaient « Communauté en préparation ». Ils vérifient désormais l'état réel de la rubrique, sans service connecté.

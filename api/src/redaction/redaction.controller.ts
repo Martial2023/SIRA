@@ -86,7 +86,7 @@ export class RedactionController {
     await this.trouver(id);
     return this.prisma.contenu.update({
       where: { id },
-      data: { ...this.donnees(d), statut: 'brouillon', relecteurId: null, relecteurNom: null, relecteurFonction: null, reluLe: null, publieLe: null },
+      data: { ...this.donnees(d), statut: 'brouillon', phaseTest: false, relecteurId: null, relecteurNom: null, relecteurFonction: null, reluLe: null, publieLe: null },
     });
   }
 
@@ -104,9 +104,21 @@ export class RedactionController {
   @Post(':id/relecture')
   @HttpCode(200)
   @Roles('relecteur_sante')
-  @ApiOperation({ summary: 'Relecture médicale : valider ou demander des corrections' })
+  @ApiOperation({ summary: 'Relecture médicale : valider ou demander des corrections (y compris un contenu « phase de test »)' })
   async relire(@UtilisateurCourant() u: ContexteUtilisateur, @Param('id', ParseUUIDPipe) id: string, @Body() d: RelectureDto) {
     const c = await this.trouver(id);
+    // Contenu publié en phase de test, pas encore relu : la validation le rend « relu » sans le dépublier ;
+    // une demande de corrections le retire immédiatement du public.
+    if (c.phaseTest && c.statut === 'publie' && !c.reluLe) {
+      if (c.auteurId === u.id) throw erreurApi(403, 'RELECTURE_PAR_AUTEUR', 'L’auteur d’un contenu ne peut pas le relire.');
+      if (d.avis === 'corrections') {
+        return this.prisma.contenu.update({ where: { id }, data: { statut: 'refuse', publieLe: null, noteModeration: d.note ?? null } });
+      }
+      return this.prisma.contenu.update({
+        where: { id },
+        data: { phaseTest: false, relecteurId: u.id, relecteurNom: `${u.prenom} ${u.nom}`.trim(), relecteurFonction: d.fonction, reluLe: new Date(), noteModeration: d.note ?? null },
+      });
+    }
     if (c.statut !== 'soumis') throw erreurApi(409, 'STATUT_INCOMPATIBLE', 'Ce contenu n’est pas en attente de relecture.');
     if (c.auteurId === u.id) throw erreurApi(403, 'RELECTURE_PAR_AUTEUR', 'L’auteur d’un contenu ne peut pas le relire.');
     if (d.avis === 'corrections') {

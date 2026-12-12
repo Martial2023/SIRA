@@ -26,6 +26,14 @@ class MiseEnAvantDto {
   @ApiProperty() @IsBoolean() enAvant: boolean;
 }
 
+const STATUTS_EDITORIAUX = ['a_verifier', 'verifie', 'publie', 'retire'] as const;
+
+class StatutEditorialDto {
+  @ApiProperty({ enum: STATUTS_EDITORIAUX, description: 'Seul « publie » rend la fiche visible dans l’annuaire' })
+  @IsIn(STATUTS_EDITORIAUX)
+  statutEditorial: (typeof STATUTS_EDITORIAUX)[number];
+}
+
 const statutContenu = (s?: string) => {
   if (s && !Object.values(StatutContenu).includes(s as StatutContenu)) throw erreurApi(400, 'VALIDATION', 'Statut inconnu.');
   return s as StatutContenu | undefined;
@@ -96,6 +104,29 @@ export class ModerationController {
     const org = await this.prisma.organisation.findUnique({ where: { id } });
     if (!org) throw erreurApi(404, 'INTROUVABLE', 'Organisation introuvable.');
     return this.prisma.organisation.update({ where: { id }, data: { enAvant: d.enAvant }, select: { id: true, nom: true, enAvant: true } });
+  }
+
+  /* ------------------------------------------------------------ Références publiques */
+
+  @Get('references')
+  @ApiOperation({ summary: 'Fiches de référence publique (non partenaires) et leur statut éditorial' })
+  references() {
+    return this.prisma.organisation.findMany({
+      where: { origineProfil: 'reference_publique' },
+      select: {
+        id: true, slug: true, nom: true, type: true, pays: true, ville: true, statutEditorial: true, statutRevendication: true,
+        sourceUrl: true, sourceVerifieeLe: true, sourcesConsultees: true, modifieLe: true,
+      },
+      orderBy: [{ pays: 'asc' }, { nom: 'asc' }],
+    });
+  }
+
+  @Patch('references/:id')
+  @ApiOperation({ summary: 'Publier, retirer ou remettre en vérification une fiche de référence publique' })
+  async statutReference(@Param('id', ParseUUIDPipe) id: string, @Body() d: StatutEditorialDto) {
+    const r = await this.prisma.organisation.updateMany({ where: { id, origineProfil: 'reference_publique' }, data: { statutEditorial: d.statutEditorial } });
+    if (!r.count) throw erreurApi(404, 'INTROUVABLE', 'Fiche de référence introuvable.');
+    return { id, statutEditorial: d.statutEditorial };
   }
 
   /* ------------------------------------------------------------ Pages publiques */

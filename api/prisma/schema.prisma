@@ -83,6 +83,9 @@ model Utilisateur {
   nom                       String
   emailVerifie              Boolean      @default(false)
   roles                     RoleGlobal[] @default([citoyen])
+  /// Pseudonyme public de la Communauté (unique sans tenir compte de la casse : index en base).
+  /// Seul nom affiché dans la Communauté : ni prénom, ni nom, ni photo.
+  pseudonyme                String?
   /// Consentements acceptés à l'inscription (horodatés)
   conditionsAccepteesLe     DateTime
   confidentialiteAccepteeLe DateTime
@@ -94,13 +97,16 @@ model Utilisateur {
   creeLe                    DateTime     @default(now())
   modifieLe                 DateTime     @updatedAt
 
-  sessions           Session[]
-  adhesions          Adhesion[]
-  reinitialisations  ReinitialisationMotDePasse[]
-  verificationsEmail VerificationEmail[]
-  inscriptions       InscriptionCampagne[]
-  contenusRediges    Contenu[]                    @relation("ContenuAuteur")
-  contenusRelus      Contenu[]                    @relation("ContenuRelecteur")
+  sessions               Session[]
+  adhesions              Adhesion[]
+  reinitialisations      ReinitialisationMotDePasse[]
+  verificationsEmail     VerificationEmail[]
+  inscriptions           InscriptionCampagne[]
+  contenusRediges        Contenu[]                    @relation("ContenuAuteur")
+  contenusRelus          Contenu[]                    @relation("ContenuRelecteur")
+  questionsCommunaute    QuestionCommunaute[]         @relation("QuestionsCommunaute")
+  reponsesCommunaute     ReponseCommunaute[]          @relation("ReponsesCommunaute")
+  signalementsCommunaute SignalementCommunaute[]      @relation("SignalementsCommunaute")
 }
 
 /// Session serveur : le navigateur ne détient qu'un jeton aléatoire (cookie HttpOnly) ;
@@ -343,4 +349,76 @@ model Contenu {
   misAJourLe        DateTime      @updatedAt
 
   @@index([statut, theme])
+}
+
+/**
+ * ------------------------------------------------------------------ Communauté
+ */
+
+/// Statut d'un message de la Communauté. Publication directe ; `masque` par un modérateur ou automatiquement
+/// après 3 signalements distincts ; `supprime` par son auteur. Seul `publie` est visible.
+enum StatutMessage {
+  publie
+  masque
+  supprime
+}
+
+/// Question posée par un membre (sous pseudonyme), classée par thème Santé & Conseils.
+model QuestionCommunaute {
+  id                    String        @id @default(uuid()) @db.Uuid
+  auteurId              String        @db.Uuid
+  auteur                Utilisateur   @relation("QuestionsCommunaute", fields: [auteurId], references: [id], onDelete: Cascade)
+  theme                 String
+  titre                 String
+  corps                 String
+  statut                StatutMessage @default(publie)
+  /// `true` : masquée automatiquement par les signalements, en attente de décision
+  masqueAutomatiquement Boolean       @default(false)
+  noteModeration        String?
+  creeLe                DateTime      @default(now())
+  modifieLe             DateTime      @updatedAt
+
+  reponses     ReponseCommunaute[]
+  signalements SignalementCommunaute[]
+
+  @@index([statut, theme, creeLe])
+  @@index([auteurId])
+}
+
+model ReponseCommunaute {
+  id                    String             @id @default(uuid()) @db.Uuid
+  questionId            String             @db.Uuid
+  question              QuestionCommunaute @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  auteurId              String             @db.Uuid
+  auteur                Utilisateur        @relation("ReponsesCommunaute", fields: [auteurId], references: [id], onDelete: Cascade)
+  corps                 String
+  statut                StatutMessage      @default(publie)
+  masqueAutomatiquement Boolean            @default(false)
+  noteModeration        String?
+  creeLe                DateTime           @default(now())
+  modifieLe             DateTime           @updatedAt
+
+  signalements SignalementCommunaute[]
+
+  @@index([questionId, statut, creeLe])
+  @@index([auteurId])
+}
+
+/// Signalement d'une question OU d'une réponse (exactement une cible : CHECK en base), une fois par personne.
+model SignalementCommunaute {
+  id         String              @id @default(uuid()) @db.Uuid
+  auteurId   String              @db.Uuid
+  auteur     Utilisateur         @relation("SignalementsCommunaute", fields: [auteurId], references: [id], onDelete: Cascade)
+  questionId String?             @db.Uuid
+  question   QuestionCommunaute? @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  reponseId  String?             @db.Uuid
+  reponse    ReponseCommunaute?  @relation(fields: [reponseId], references: [id], onDelete: Cascade)
+  motif      String
+  detail     String?
+  traite     Boolean             @default(false)
+  creeLe     DateTime            @default(now())
+
+  @@unique([auteurId, questionId])
+  @@unique([auteurId, reponseId])
+  @@index([traite, creeLe])
 }

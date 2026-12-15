@@ -11,7 +11,8 @@
 | Badge « Agent de santé Sira de Care4All » | ✅ | Les réponses automatiques restent à brancher (message honnête à chaque envoi) |
 | Suggestions de questions | ❌ Absentes | Seulement des raccourcis vers les rubriques (Santé & Conseils, Campagnes, Aide) |
 | Champ de saisie et bouton d'envoi | ✅ | Étiquette accessible (`sr-only`) ; aucun envoi réel : avis « non connectée » |
-| Micro | Désactivé | Libellé « disponible lorsque Sira sera connectée » |
+| Note vocale (micro) | ✅ | Enregistrement réel (`MediaRecorder`), minuteur, niveau sonore, annulation, réécoute ; 2 min max ; format webm/opus (m4a sur Safari), accepté par Sira `/v1/chat/voice`. Tant que Sira n'est pas connectée : ni envoyée ni enregistrée, effacée en quittant l'écran |
+| Écoute des réponses | ✅ | Bouton « Écouter » sur chaque message de Sira et lecture automatique facultative (synthèse vocale de l'appareil, voix locale privilégiée). Fon et autres langues nationales : attendront la synthèse de Sira (`/v1/speech/synthesize`) |
 | Réception des réponses | Composant prêt, non alimenté | Bulles, sources, zone `aria-live="polite"` |
 | État de chargement | ❌ | À ajouter (indicateur discret, sans « réflexion » simulée) |
 | Gestion des erreurs | Partielle | Uniquement l'avis « non connectée » |
@@ -91,3 +92,14 @@ Il faudra ajouter :
 - le bandeau d'urgence en `role="alert"` ;
 - le focus sur la carte de confirmation à son apparition ;
 - des cibles tactiles d'au moins 44 px.
+
+## Voix (15/12/2026)
+
+Code : `src/lib/voix.ts` (enregistreur et lecture) et `src/components/pwa/PwaSiraView.tsx`.
+
+- **Pas de dictée par le navigateur.** Dans Chrome, la reconnaissance vocale du navigateur envoie l'audio à Google, ce qui ne convient pas à des données de santé. Elle ne gère pas non plus le fon ni l'éwé. La transcription sera faite par Sira (`/v1/speech/transcribe` ou `/v1/chat/voice`).
+- **Au branchement de Sira**, il restera à :
+  - envoyer la note à NestJS en `multipart`, puis de NestJS à `/v1/chat/voice` ;
+  - afficher la transcription renvoyée ;
+  - jouer l'audio de la réponse (`response_mode: both`) à la place de la synthèse de l'appareil.
+- **Vérifié dans Chrome** (micro simulé) : note de 4 s en `audio/webm;codecs=opus`, réécoutable ; lecture avec une voix française locale.

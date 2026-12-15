@@ -607,3 +607,14 @@ Migration `20261213100000_communaute` :
 ### Tests mis à jour
 
 Deux tests e2e affirmaient « Communauté en préparation ». Ils vérifient désormais l'état réel de la rubrique, sans service connecté.
+
+## Voix de Sira (15/12/2026)
+
+- **Notes vocales** : enregistrées au micro, avec minuteur, niveau sonore, annulation et réécoute. Elles sont au format accepté par Sira et durent 2 minutes au maximum. Tant que Sira n'est pas connectée, rien n'est envoyé ni enregistré.
+- **Écoute** : bouton « Écouter » sur chaque message de Sira, et lecture automatique facultative. La lecture utilise la voix de l'appareil, en privilégiant une voix locale.
+- **Pas de dictée par le navigateur** : elle enverrait l'audio de santé à un service tiers. La transcription reviendra à Sira.
+- **Tests** :
+  - Vitest : 50/50 (5 nouveaux tests sur la voix) ;
+  - vérification dans Chrome avec un micro simulé ;
+  - build et contrôle de la version publique : OK.
+- **Outillage** : sous Windows, lancer Vitest depuis `D:\Care4All` (lettre de lecteur en majuscule). Avec `d:\`, Vitest se charge deux fois et tous les tests échouent avec « failed to find the current suite ».

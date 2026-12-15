@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AlertCircle,
@@ -13,12 +13,26 @@ import {
   Settings2,
   ShieldAlert,
   ShieldCheck,
+  Square,
+  Trash2,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { PwaTabId, SiraLanguageId } from '../../types/care4all';
 import { SIMULATED_ACTIVITIES, SIRA_LANGUAGES } from '../../data/mockData';
 import { SiraPortrait } from '../SiraPortrait';
 import { useBackOr } from '../../routing';
 import { theme } from '../../theme/theme';
+import {
+  DUREE_MAX_NOTE_SECONDES,
+  MESSAGES_ERREUR_MICRO,
+  enregistrementPossible,
+  formaterDuree,
+  langueLisible,
+  useEnregistreurVocal,
+  useLectureVocale,
+  type NoteVocale,
+} from '../../lib/voix';
 
 /**
  * Interface de Sira — APERÇU NON CONNECTÉ.
@@ -32,12 +46,19 @@ import { theme } from '../../theme/theme';
  *
  * Les composants de réponse (`sira`) et de confirmation d'action (`pendingAction`)
  * sont conservés pour l'intégration : ils seront alimentés par l'API Sira réelle.
+ *
+ * Voix (prête avant le branchement) :
+ * - note vocale enregistrée au micro, réécoutable, dans un format accepté par Sira (`/v1/chat/voice`) ;
+ *   tant que Sira n'est pas connectée, elle n'est ni envoyée ni enregistrée et disparaît en quittant l'écran ;
+ * - « Écouter » sur chaque message de Sira et lecture automatique facultative (synthèse vocale de l'appareil).
  */
 
 interface SiraMessage {
   id: string;
   sender: 'user' | 'sira' | 'system';
   text: string;
+  /** Note vocale de l'utilisateur (gardée en mémoire sur cet écran uniquement) */
+  audio?: { url: string; dureeSecondes: number };
   sources?: string[];
   activityCardId?: string;
   pendingAction?: {
@@ -57,6 +78,9 @@ interface PwaSiraViewProps {
 
 const NOT_CONNECTED_NOTICE =
   'Mes réponses automatiques arrivent bientôt : votre message n’a été ni envoyé ni enregistré. En attendant, vous pouvez consulter les rubriques ci-dessous.';
+
+const NOT_CONNECTED_VOICE_NOTICE =
+  'Mes réponses vocales arrivent bientôt : votre note vocale n’a été ni envoyée ni enregistrée. Elle reste seulement sur cet écran et disparaît quand vous le quittez.';
 
 const RESOURCE_SHORTCUTS: { tab: PwaTabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { tab: 'apprendre', label: 'Santé & Conseils', icon: BookOpen },
@@ -84,6 +108,43 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({
     },
   ]);
 
+  const enregistreur = useEnregistreurVocal();
+  const lecture = useLectureVocale();
+  const [lectureAuto, setLectureAuto] = useState(false);
+  const urlsAudio = useRef<string[]>([]);
+  const finConversation = useRef<HTMLDivElement>(null);
+  const ecoutePossible = lecture.disponible && langueLisible(selectedLang);
+
+  // Les notes vocales ne survivent pas à l'écran : leurs URL locales sont libérées en le quittant
+  useEffect(() => () => urlsAudio.current.forEach((u) => URL.revokeObjectURL(u)), []);
+
+  const ajouterReponseSysteme = (id: string, text: string) => {
+    setMessages((prev) => [...prev, { id, sender: 'system', text }]);
+    if (lectureAuto && ecoutePossible) lecture.lire(id, text, selectedLang);
+  };
+
+  const envoyerNoteVocale = (note: NoteVocale | null) => {
+    if (!note) return;
+    urlsAudio.current.push(note.url);
+    const stamp = Date.now();
+    // Note gardée en mémoire sur cet écran uniquement : rien n'est transmis ni conservé.
+    setMessages((prev) => [...prev, { id: `v-${stamp}`, sender: 'user', text: 'Note vocale', audio: { url: note.url, dureeSecondes: note.dureeSecondes } }]);
+    ajouterReponseSysteme(`n-${stamp}`, NOT_CONNECTED_VOICE_NOTICE);
+  };
+
+  // Durée maximale atteinte : la note est envoyée comme si l'utilisateur avait appuyé sur « Envoyer »
+  useEffect(() => {
+    if (enregistreur.noteAutoArretee) {
+      envoyerNoteVocale(enregistreur.noteAutoArretee);
+      enregistreur.consommerNoteAuto();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enregistreur.noteAutoArretee]);
+
+  useEffect(() => {
+    finConversation.current?.scrollIntoView?.({ block: 'end' });
+  }, [messages.length]);
+
   const p = theme.palette;
   const activeLangObj = SIRA_LANGUAGES.find((l) => l.id === selectedLang) ?? SIRA_LANGUAGES[0];
 
@@ -93,11 +154,28 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({
     setInput('');
     const stamp = Date.now();
     // Le message reste uniquement dans l'état local de cet écran : rien n'est transmis ni conservé.
-    setMessages((prev) => [
-      ...prev,
-      { id: `u-${stamp}`, sender: 'user', text: query },
-      { id: `n-${stamp}`, sender: 'system', text: NOT_CONNECTED_NOTICE },
-    ]);
+    setMessages((prev) => [...prev, { id: `u-${stamp}`, sender: 'user', text: query }]);
+    ajouterReponseSysteme(`n-${stamp}`, NOT_CONNECTED_NOTICE);
+  };
+
+  /** Bouton « Écouter / Arrêter » d'un message de Sira */
+  const boutonEcoute = (id: string, texte: string) => {
+    if (!lecture.disponible) return null;
+    const enCours = lecture.lectureId === id;
+    return (
+      <button
+        type="button"
+        disabled={!ecoutePossible}
+        onClick={() => (enCours ? lecture.arreter() : lecture.lire(id, texte, selectedLang))}
+        aria-pressed={enCours}
+        title={ecoutePossible ? undefined : `Écoute en ${activeLangObj.label} disponible lorsque Sira sera connectée`}
+        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold border bg-white disabled:opacity-50"
+        style={{ borderColor: enCours ? p.primary : p.border, color: enCours ? p.primary : p.ink, borderRadius: '8px' }}
+      >
+        {enCours ? <Square className="w-3.5 h-3.5" aria-hidden="true" /> : <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />}
+        {enCours ? 'Arrêter la lecture' : 'Écouter'}
+      </button>
+    );
   };
 
   const handleActionDecision = (msgId: string, decision: 'confirmed' | 'cancelled', activityId: string) => {
@@ -337,6 +415,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({
                       <Info className="w-4 h-4 shrink-0 mt-0.5" style={{ color: p.primary }} />
                       <p>{msg.text}</p>
                     </div>
+                    {boutonEcoute(msg.id, msg.text)}
                     {msg.id !== 'm-preview' && resourceShortcuts}
                   </div>
                 );
@@ -361,7 +440,14 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({
                         borderRadius: '14px',
                       }}
                     >
-                      <p>{msg.text}</p>
+                      {msg.audio ? (
+                        <div className="space-y-1.5">
+                          <div className="text-xs font-bold">Note vocale · {formaterDuree(msg.audio.dureeSecondes)}</div>
+                          <audio controls preload="metadata" src={msg.audio.url} className="max-w-full h-10" aria-label={`Réécouter ma note vocale de ${formaterDuree(msg.audio.dureeSecondes)}`} />
+                        </div>
+                      ) : (
+                        <p>{msg.text}</p>
+                      )}
                       {!isUser && msg.sources && msg.sources.length > 0 && (
                         <div
                           className="mt-2.5 pt-2 border-t text-xs"
@@ -371,6 +457,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({
                         </div>
                       )}
                     </div>
+                    {!isUser && boutonEcoute(msg.id, msg.text)}
 
                     {/* Récapitulatif + confirmation explicite avant toute action (alimenté par l'API Sira) */}
                     {linkedActivity && msg.pendingAction && (
@@ -424,6 +511,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({
                 </div>
               );
             })}
+            <div ref={finConversation} />
           </div>
 
           {/* Rubriques disponibles dès maintenant */}
@@ -434,47 +522,113 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({
             {resourceShortcuts}
           </div>
 
-          {/* Barre de saisie */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
-            }}
-            className="p-3 sm:p-4 border-t bg-white flex items-center gap-2"
-            style={{ borderColor: p.border }}
-          >
-            <button
-              type="button"
-              disabled
-              className="p-2.5 border shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ borderColor: p.border, backgroundColor: p.surfaceAlt, color: p.ink, borderRadius: '10px' }}
-              aria-label="Micro — disponible lorsque Sira sera connectée"
-              title="Micro — disponible lorsque Sira sera connectée"
-            >
-              <Mic className="w-4 h-4" />
-            </button>
+          {/* Erreur du micro (permission refusée, aucun micro, navigateur non compatible) */}
+          {enregistreur.erreur && (
+            <div role="alert" className="px-4 py-2.5 border-t text-xs font-semibold flex items-start justify-between gap-3" style={{ borderColor: p.border, backgroundColor: p.tintOrange, color: p.ink }}>
+              <span>{MESSAGES_ERREUR_MICRO[enregistreur.erreur]}</span>
+              <button type="button" onClick={enregistreur.effacerErreur} className="underline shrink-0">Fermer</button>
+            </div>
+          )}
 
-            <label htmlFor="sira-input" className="sr-only">
-              Message pour Sira
-            </label>
-            <input
-              id="sira-input"
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={`Écrire à Sira (${activeLangObj.label})…`}
-              className="flex-1 min-w-0 px-3.5 py-2.5 text-sm border bg-white"
-              style={{ borderColor: p.border, borderRadius: '10px' }}
-            />
-
-            <button
-              type="submit"
-              className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-sm ${theme.styles.buttonPrimary}`}
+          {/* Barre de saisie : texte, ou enregistrement d'une note vocale */}
+          {enregistreur.etat === 'enregistrement' ? (
+            <div className="p-3 sm:p-4 border-t bg-white flex items-center gap-2" style={{ borderColor: p.border }} role="group" aria-label="Enregistrement d’une note vocale">
+              <button
+                type="button"
+                onClick={enregistreur.annuler}
+                className="p-2.5 border shrink-0"
+                style={{ borderColor: p.border, borderRadius: '10px', color: p.ink }}
+                aria-label="Annuler la note vocale"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+              <div className="flex-1 min-w-0 flex items-center gap-3 px-3.5 py-2.5 border rounded-[10px]" style={{ borderColor: '#E94E91' }}>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#E94E91] animate-pulse shrink-0" aria-hidden="true" />
+                <span className="text-sm font-bold tabular-nums" aria-live="off">
+                  {formaterDuree(enregistreur.duree)}
+                </span>
+                <span className="text-xs truncate" style={{ color: p.muted }}>
+                  Enregistrement… (max. {formaterDuree(DUREE_MAX_NOTE_SECONDES)})
+                </span>
+                <span className="ml-auto flex items-end gap-0.5 h-5" aria-hidden="true">
+                  {[0.5, 0.8, 1, 0.7, 0.4].map((k, i) => (
+                    <span key={i} className="w-1 rounded-full bg-[#673AB7] transition-[height] duration-100" style={{ height: `${Math.max(15, Math.min(100, enregistreur.niveau * k * 100))}%` }} />
+                  ))}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={async () => envoyerNoteVocale(await enregistreur.arreter())}
+                className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-sm ${theme.styles.buttonPrimary}`}
+              >
+                <Send className="w-4 h-4" />
+                <span>Envoyer la note</span>
+              </button>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSend();
+              }}
+              className="p-3 sm:p-4 border-t bg-white flex items-center gap-2"
+              style={{ borderColor: p.border }}
             >
-              <Send className="w-4 h-4" />
-              <span className="hidden sm:inline">Envoyer</span>
-            </button>
-          </form>
+              <button
+                type="button"
+                onClick={() => {
+                  lecture.arreter();
+                  void enregistreur.demarrer();
+                }}
+                disabled={enregistreur.etat === 'demande' || !enregistrementPossible()}
+                className="p-2.5 border shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ borderColor: p.border, backgroundColor: p.surfaceAlt, color: p.ink, borderRadius: '10px' }}
+                aria-label={enregistrementPossible() ? 'Enregistrer une note vocale' : 'Note vocale — non disponible sur ce navigateur'}
+                title={enregistrementPossible() ? 'Enregistrer une note vocale' : 'Ce navigateur ne permet pas d’enregistrer une note vocale'}
+              >
+                <Mic className="w-4 h-4" />
+              </button>
+
+              <label htmlFor="sira-input" className="sr-only">
+                Message pour Sira
+              </label>
+              <input
+                id="sira-input"
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={`Écrire à Sira (${activeLangObj.label})…`}
+                className="flex-1 min-w-0 px-3.5 py-2.5 text-sm border bg-white"
+                style={{ borderColor: p.border, borderRadius: '10px' }}
+              />
+
+              {lecture.disponible && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (lectureAuto) lecture.arreter();
+                    setLectureAuto((v) => !v);
+                  }}
+                  aria-pressed={lectureAuto}
+                  disabled={!ecoutePossible}
+                  className="p-2.5 border shrink-0 disabled:opacity-50"
+                  style={{ borderColor: lectureAuto ? p.primary : p.border, color: lectureAuto ? p.primary : p.ink, borderRadius: '10px' }}
+                  aria-label="Lire les réponses de Sira à voix haute"
+                  title={lectureAuto ? 'Lecture automatique activée' : 'Lire automatiquement les réponses de Sira'}
+                >
+                  {lectureAuto ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                </button>
+              )}
+
+              <button
+                type="submit"
+                className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-sm ${theme.styles.buttonPrimary}`}
+              >
+                <Send className="w-4 h-4" />
+                <span className="hidden sm:inline">Envoyer</span>
+              </button>
+            </form>
+          )}
 
           <div
             className="px-4 py-2 text-xs flex items-start gap-2 border-t"

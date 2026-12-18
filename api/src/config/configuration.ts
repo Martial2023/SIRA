@@ -22,6 +22,11 @@ export interface Configuration {
    * locale ou Neon de développement/test, et seulement pour des adresses réservées aux tests.
    */
   confirmationTest?: { delaiSecondes: number; domaines: readonly string[] };
+  /**
+   * Passerelle vers l'agent Sira (API de l'équipe IA). Absente : Sira est annoncée « non connectée », rien n'est simulé.
+   * La clé de service ne quitte jamais le serveur Care4All.
+   */
+  sira?: { url: string; cle: string };
 }
 
 /**
@@ -68,7 +73,18 @@ export function chargerConfiguration(env: NodeJS.ProcessEnv = process.env): Conf
     urlApplication: urlApplication(env.URL_APPLICATION?.trim() || originesAutorisees[0], production),
     email: configurationEmail(env, production),
     confirmationTest: configurationConfirmationTest(env, environnement),
+    sira: configurationSira(env, production),
   };
+}
+
+function configurationSira(env: NodeJS.ProcessEnv, production: boolean): Configuration['sira'] {
+  const url = env.SIRA_API_URL?.trim();
+  const cle = env.SIRA_API_KEY?.trim();
+  if (!url && !cle) return undefined;
+  if (!url || !cle) throw new Error('SIRA_API_URL et SIRA_API_KEY vont ensemble : renseigner les deux, ou aucune');
+  const u = new URL(url);
+  if ((production || !['localhost', '127.0.0.1'].includes(u.hostname)) && u.protocol !== 'https:') throw new Error('SIRA_API_URL doit être en HTTPS');
+  return { url: u.origin, cle };
 }
 
 function urlApplication(valeur: string | undefined, production: boolean): string {

@@ -19,6 +19,7 @@ import { RedactionController } from './redaction/redaction.controller';
 import { SanteController } from './sante/sante.controller';
 import { AntiCsrfMiddleware } from './securite/anti-csrf.middleware';
 import { SiraController } from './sira/sira.controller';
+import { SiraService } from './sira/sira.service';
 import { AccesOrganisationService } from './studio/acces-organisation.service';
 import { CampagnesStudioController } from './studio/campagnes-studio.controller';
 import { CandidaturesController } from './studio/candidatures.controller';
@@ -51,6 +52,7 @@ import { StudioController } from './studio/studio.controller';
     EmailService,
     AccesOrganisationService,
     PublicService,
+    SiraService,
     // Ordre : limitation de débit → session (identité) → rôles globaux
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: SessionGuard },

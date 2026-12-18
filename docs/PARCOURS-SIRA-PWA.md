@@ -2,27 +2,26 @@
 
 > Audit de l'interface existante et parcours cibles. **Aucune refonte visuelle** : la direction A (Premium HealthTech), le portrait officiel de Sira, les couleurs et la navigation sont conservés. Les composants existants sont réutilisés.
 
-## 1. État actuel de l'écran (`src/components/pwa/PwaSiraView.tsx`)
+## 1. État actuel de l'écran (`src/components/pwa/PwaSiraView.tsx`) — branché sur l'API Sira (18/12/2026)
+
+Chemin : PWA → NestJS (`/api/sira/*`, session obligatoire) → API Sira (`X-API-Key`, mode asynchrone). La clé reste sur le serveur (`api/.env` : `SIRA_API_URL`, `SIRA_API_KEY`). Sans ces variables, l'écran affiche « Pas encore connectée » et n'invente aucune réponse.
 
 | Élément | État | Remarque |
 |---|---|---|
-| Écran de bienvenue (présentation en 3 étapes, facultative) | ✅ | Texte honnête (« Bientôt disponible ») |
-| Portrait officiel de Sira | ✅ | `SiraPortrait` |
-| Badge « Agent de santé Sira de Care4All » | ✅ | Les réponses automatiques restent à brancher (message honnête à chaque envoi) |
-| Suggestions de questions | ❌ Absentes | Seulement des raccourcis vers les rubriques (Santé & Conseils, Campagnes, Aide) |
-| Champ de saisie et bouton d'envoi | ✅ | Étiquette accessible (`sr-only`) ; aucun envoi réel : avis « non connectée » |
-| Note vocale (micro) | ✅ | Enregistrement réel (`MediaRecorder`), minuteur, niveau sonore, annulation, réécoute ; 2 min max ; format webm/opus (m4a sur Safari), accepté par Sira `/v1/chat/voice`. Tant que Sira n'est pas connectée : ni envoyée ni enregistrée, effacée en quittant l'écran |
-| Écoute des réponses | ✅ | Bouton « Écouter » sur chaque message de Sira et lecture automatique facultative (synthèse vocale de l'appareil, voix locale privilégiée). Fon et autres langues nationales : attendront la synthèse de Sira (`/v1/speech/synthesize`) |
-| Réception des réponses | Composant prêt, non alimenté | Bulles, sources, zone `aria-live="polite"` |
-| État de chargement | ❌ | À ajouter (indicateur discret, sans « réflexion » simulée) |
-| Gestion des erreurs | Partielle | Uniquement l'avis « non connectée » |
-| Carte de confirmation d'action | Prête, non alimentée | Récapitulatif avec **Confirmer / Annuler**. ⚠️ Aujourd'hui, « Confirmer » appellerait l'inscription **locale** (`registerActivity`) : à rebrancher sur NestJS avant toute utilisation |
-| Cartes ONG, structures, campagnes | ❌ | À créer à partir de `referrals` re-vérifiés |
-| Liens vers les fiches Care4All | ❌ | Nécessitent des routes et fiches publiques (annuaire, campagnes) |
-| Avertissement médical | ✅ | Pied de page permanent « aucun diagnostic… » ; à compléter par le `disclaimer` renvoyé |
-| Langues | Affichage « Langues envisagées » | Cohérent avec l'API : texte en fr et en ; fon et éwé seulement à la voix, à valider |
-| Confidentialité | ✅ | Rien n'est transmis ni conservé aujourd'hui |
-| Mobile | ✅ | Couvert par les tests Playwright existants (débordements et largeurs) |
+| Présentation en 3 étapes (facultative) | ✅ | Explique le pilote, les langues et l'annuaire de démonstration |
+| État de Sira | ✅ | `GET /sira/etat` (`/ready`) : Disponible / Se réveille (1 à 3 min) / Momentanément indisponible / Pas encore connectée. Réveil anticipé `POST /sira/reveil` (`/v1/warmup`) à l'ouverture |
+| Questions écrites | ✅ | Français, anglais. `POST /sira/messages` → tâche → suivi toutes les ~3 s (`/v1/chat/jobs/{id}`), 6 min max |
+| Notes vocales | ✅ | Français, anglais, fon, éwé. `POST /sira/voix` (multipart, 8 Mo max). La transcription (et sa traduction en français) s'affiche sous la note |
+| Attente | ✅ | « Sira réfléchit… » avec chronomètre réel ; après 20 s, explication (réveil, note en fon/éwé ~1 min 30) |
+| Réponse | ✅ | Texte, sources (`sources`), avertissement (`disclaimer`), audio de Sira si présent |
+| Orientations | ✅ | Cartes structure / professionnel / campagne. Fiches de l'annuaire de démonstration : badge « Exemple fictif (démo) », numéro non cliquable, pas de lien |
+| Urgence | ✅ | Bannière « Situation urgente » vers Aide & Protection. Les numéros 112/118 ne sont pas affichés tant qu'ils ne sont pas vérifiés |
+| Écoute | ✅ | Audio de Sira s'il existe ; sinon voix de l'appareil (fr, en). Lecture automatique facultative |
+| Historique | ✅ | Conversation reprise à l'ouverture (`GET /sira/conversation`) |
+| Nouvelle conversation | ✅ | Confirmation, puis effacement chez Sira (`DELETE /sira/conversation`) |
+| Erreurs | ✅ | Non connectée, réveil (503), trop de messages (429), session expirée, panne : messages clairs, aucune réponse simulée |
+| Confidentialité | ✅ | Sira reçoit un identifiant pseudonyme (empreinte SHA-256), jamais l'e-mail ni le nom. La ville du profil sert à l'orientation |
+| Ancienne carte « Confirmer une inscription » | Retirée | Les campagnes de Sira (démo) ne correspondent pas aux campagnes Care4All |
 
 ## 2. Parcours cibles
 

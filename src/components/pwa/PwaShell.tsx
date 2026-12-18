@@ -59,7 +59,6 @@ export const PwaShell: React.FC<PwaShellProps> = ({
 
 
   // Sira (lot S1+) : une action proposée ouvre la fiche de la campagne, où l'inscription est confirmée par le serveur.
-  const ouvrirCampagne = (id: string) => navigate(`/app/campagnes?campagne=${encodeURIComponent(id)}`);
 
 
 
@@ -100,7 +99,6 @@ export const PwaShell: React.FC<PwaShellProps> = ({
               {activeTab === 'sira' && (
                 <PwaSiraView
                   siraPortraitUrl={siraPortraitUrl}
-                  onConfirmActivityRegistration={ouvrirCampagne}
                   onOpenTab={onChangeTab}
                 />
               )}

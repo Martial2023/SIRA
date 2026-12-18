@@ -618,3 +618,20 @@ Deux tests e2e affirmaient « Communauté en préparation ». Ils vérifient dé
   - vérification dans Chrome avec un micro simulé ;
   - build et contrôle de la version publique : OK.
 - **Outillage** : sous Windows, lancer Vitest depuis `D:\Care4All` (lettre de lecteur en majuscule). Avec `d:\`, Vitest se charge deux fois et tous les tests échouent avec « failed to find the current suite ».
+
+## Sira branchée sur son API (18/12/2026)
+
+D'après la documentation Swagger de l'API Sira (OpenAPI 1.0.0) et les conseils d'intégration de l'équipe Sira.
+
+- **API Care4All** (`api/src/sira/`) : `GET /sira/etat`, `POST /sira/reveil`, `POST /sira/messages`, `POST /sira/voix`, `GET /sira/taches/:id`, `GET|DELETE /sira/conversation`.
+  - Mode asynchrone (`/v1/chat/async`, `/v1/chat/voice/async`, suivi des tâches) ; `/v1/warmup` à l'ouverture ; `warming` traité comme un réveil, pas comme une panne.
+  - Clé dans `api/.env` uniquement (`SIRA_API_URL`, `SIRA_API_KEY`, HTTPS obligatoire hors localhost). Jamais renvoyée au navigateur.
+  - Identifiant pseudonyme envoyé à Sira ; une tâche n'est lisible que par son auteur ; détails d'erreur internes masqués.
+- **PWA** : conversation réelle (voir `docs/PARCOURS-SIRA-PWA.md`), orientations de démonstration signalées, numéros d'urgence non vérifiés non affichés.
+- **Non modifié** : moteur Sira et WhatsApp (variables `WHATSAPP_*` propres au déploiement de Sira).
+- **Tests** :
+  - API : `test/sira.e2e-spec.ts` (11 tests, faux serveur Sira local) ; suite e2e complète 80/80 ;
+  - Vitest : 54/54 (`PwaSiraView.test.tsx` réécrit avec une API Sira simulée) ;
+  - Playwright : 88/88 (parcours, lots A et B, stabilisation) et formulaire Sira ;
+  - build et contrôle de la version publique : OK.
+- **Reste à faire** : test réel sur l'API Sira de l'équipe dès que la clé est placée dans `api/.env`.

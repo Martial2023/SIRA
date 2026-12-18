@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "VITE_API_URL=/api npm run build && npm run verifier:public",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/:chemin*", "destination": "https://sira-production-3ccd7340.up.railway.app/api/:chemin*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/api/:chemin*", "headers": [{ "key": "Vercel-CDN-Cache-Control", "value": "no-store" }] }
+  ]
+}

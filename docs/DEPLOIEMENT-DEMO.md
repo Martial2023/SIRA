@@ -57,8 +57,8 @@ Les protections du projet n'acceptent les données de test que sur une base loca
 
 ## 3. Application web (Vercel)
 
-1. **Add New** > **Project**, puis le dépôt. Le dossier racine est celui du dépôt ; `vercel.mjs` règle le reste.
-2. Variable d'environnement : `API_ORIGINE` = `https://<adresse-api>` (sans `/api`). Ce n'est pas un secret. **Ne mettez jamais la clé Sira dans Vercel.**
+1. **Add New** > **Project**, puis le dépôt. Le dossier racine est celui du dépôt ; `vercel.json` règle le reste.
+2. Aucune variable d'environnement. L'adresse de l'API est écrite dans `vercel.json` (`rewrites`) : modifiez-la si l'API change d'adresse. **Ne mettez jamais la clé Sira dans Vercel.**
 3. **Deploy**, puis reportez l'adresse obtenue dans `ORIGINES_AUTORISEES` et `URL_APPLICATION` de l'API.
 
 Avec l'offre gratuite de Vercel et un dépôt GitHub **privé**, seuls les commits du propriétaire du compte Vercel sont déployés, et le dépôt ne doit pas appartenir à une organisation GitHub.

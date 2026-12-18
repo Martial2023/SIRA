@@ -114,6 +114,29 @@ function urlAudio(a: { type: string; base64: string }): string | undefined {
   }
 }
 
+/** Mise en forme minimale du texte de Sira (gras `**…**`, listes `*`, `-`, `1.`), sans HTML injecté. */
+const enGras = (ligne: string) =>
+  ligne.split(/\*\*(.+?)\*\*/g).map((morceau, i) => (i % 2 ? <strong key={i}>{morceau}</strong> : morceau));
+
+/** Texte sans marques de mise en forme, pour la lecture à voix haute. */
+const sansMarques = (t: string) => t.replace(/\*+/g, '').replace(/^\s*[-•]\s+/gm, '');
+
+export const TexteSira: React.FC<{ texte: string }> = ({ texte }) => (
+  <div className="space-y-1.5">
+    {texte
+      .split(/\n+/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l, i) => {
+        const puce = l.match(/^[*\-•]\s+(.*)$/);
+        const numero = l.match(/^(\d+)[.)]\s+(.*)$/);
+        if (puce) return <p key={i} className="pl-4 -indent-3">• {enGras(puce[1])}</p>;
+        if (numero) return <p key={i} className="pl-4 -indent-3">{numero[1]}. {enGras(numero[2])}</p>;
+        return <p key={i}>{enGras(l)}</p>;
+      })}
+  </div>
+);
+
 const TYPES_ORIENTATION: Record<OrientationSira['type'], { libelle: string; icone: React.ComponentType<{ className?: string }> }> = {
   professionnel: { libelle: 'Professionnel de santé', icone: Stethoscope },
   structure: { libelle: 'Structure de santé', icone: MapPin },
@@ -259,7 +282,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({ siraPortraitUrl, onOpe
         void new Audio(audioUrl).play().catch(() => undefined);
         return;
       }
-      lecture.lire(id, r.reponse, r.langue);
+      lecture.lire(id, sansMarques(r.reponse), r.langue);
     },
     [lecture],
   );
@@ -347,7 +370,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({ siraPortraitUrl, onOpe
       <button
         type="button"
         disabled={!possible}
-        onClick={() => (enCours ? lecture.arreter() : lecture.lire(id, texte, langueTexte))}
+        onClick={() => (enCours ? lecture.arreter() : lecture.lire(id, sansMarques(texte), langueTexte))}
         aria-pressed={enCours}
         title={possible ? undefined : 'Lecture à voix haute indisponible dans cette langue sur cet appareil'}
         className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold border bg-white disabled:opacity-50"
@@ -623,7 +646,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({ siraPortraitUrl, onOpe
                 return (
                   <div key={msg.id} className="flex gap-3 justify-start">
                     <SiraPortrait customUrl={siraPortraitUrl} size="sm" />
-                    <div className="max-w-[85%] sm:max-w-[75%]">{bulle(<p className="whitespace-pre-line">{msg.texte}</p>, false)}</div>
+                    <div className="max-w-[85%] sm:max-w-[75%]">{bulle(<TexteSira texte={msg.texte} />, false)}</div>
                   </div>
                 );
               }
@@ -646,7 +669,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({ siraPortraitUrl, onOpe
                     )}
                     {bulle(
                       <div className="space-y-2">
-                        <p className="whitespace-pre-line">{r.reponse}</p>
+                        <TexteSira texte={r.reponse} />
                         {msg.audioUrl && <audio controls preload="metadata" src={msg.audioUrl} className="max-w-full h-10" aria-label="Écouter la réponse de Sira" />}
                         {r.sources.length > 0 && (
                           <div className="pt-2 border-t text-xs space-y-0.5" style={{ borderColor: p.border, color: p.muted }}>

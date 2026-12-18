@@ -634,4 +634,11 @@ D'après la documentation Swagger de l'API Sira (OpenAPI 1.0.0) et les conseils 
   - Vitest : 54/54 (`PwaSiraView.test.tsx` réécrit avec une API Sira simulée) ;
   - Playwright : 88/88 (parcours, lots A et B, stabilisation) et formulaire Sira ;
   - build et contrôle de la version publique : OK.
-- **Reste à faire** : test réel sur l'API Sira de l'équipe dès que la clé est placée dans `api/.env`.
+- **Essai réel sur Sira (staging, clé de test dans `api/.env`, non commitée)** :
+  - état `pret` après réveil ; question écrite : 15 s ; suite de conversation : 13 s ; urgence détectée : 19 s ; note vocale en français : 59 s, transcription exacte et réponse audio (mp3) ; historique puis effacement : OK ;
+  - orientations toutes marquées `demo: true`, sources renvoyées.
+- **Ajout** : mise en forme du texte de Sira (gras, listes) ; marques retirées avant la lecture à voix haute.
+- **Signalé à l'équipe Sira (moteur non modifié)** :
+  - sans orientation dans `referrals`, le texte de la réponse cite une structure (« Centre de Santé de la Mère et de l'Enfant, Gbegamey »), en double, présentée comme « structure partenaire » / « ressource Care4All » ;
+  - « Bonjour, je suis Sira » répété à chaque message d'une même conversation ;
+  - orientations parfois sans rapport (« Et est-ce gratuit ? » → campagnes vaccination, hypertension, moustiquaires).

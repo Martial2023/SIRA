@@ -147,6 +147,15 @@ describe('PwaSiraView — conversation avec Sira', () => {
     expect(await screen.findByText(/Patientez quelques minutes/)).toBeTruthy();
   });
 
+  it('met en forme le texte de Sira (gras, listes) sans afficher les astérisques', async () => {
+    sira.attendre.mockResolvedValue(terminee(reponse({ reponse: 'Conseils :\n1. **Moustiquaire :** chaque nuit.\n*   Consultez si fièvre.' })));
+    setup();
+    send('Paludisme ?');
+    expect((await screen.findByText('Moustiquaire :')).tagName).toBe('STRONG');
+    expect(screen.getByText('• Consultez si fièvre.')).toBeTruthy();
+    expect(screen.queryByText(/\*\*/)).toBeNull();
+  });
+
   it('n’envoie rien quand le message est vide', () => {
     setup();
     send('   ');

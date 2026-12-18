@@ -5,7 +5,7 @@ Ce service relie WhatsApp à Sira, l'agente santé de Care4All. Il reçoit les m
 Avant de répondre, il vérifie les urgences. Les réponses viennent ensuite de l'une de ces deux sources :
 
 - des **réponses mécaniques**, utilisées par défaut, qui suivent des règles et utilisent les données de démonstration de l'app ;
-- l'**API Sira** de l'équipe IA (`POST /v1/chat`), dès que `SIRA_BRAIN_URL` est renseigné.
+- l'**API Sira** de l'équipe IA (mode asynchrone), dès que `SIRA_BRAIN_URL` est renseigné.
 
 **État au 09/12/2026 :** testé sur un vrai téléphone avec les réponses mécaniques. Le branchement sur l'API Sira est prêt et testé automatiquement ; il attend la clé d'accès de l'équipe IA. 258 tests automatiques.
 
@@ -130,7 +130,7 @@ Le service écoute sur `PORT` (8000 par défaut) et `BIND_HOST` : `127.0.0.1` qu
 L'API Sira de l'équipe IA est documentée sur <https://hjuste-dev--sira-api.us-east.modal.run/docs>.
 
 1. Dans `.env`, renseignez :
-   - `SIRA_BRAIN_URL=https://hjuste-dev--sira-api.us-east.modal.run/v1/chat` ;
+   - `SIRA_BRAIN_URL=https://hjuste-dev--sira-api.us-east.modal.run` (l'ancienne adresse finissant par `/v1/chat` marche aussi) ;
    - `SIRA_BRAIN_API_KEY`, avec la clé fournie par l'équipe IA. Elle est envoyée dans l'en-tête `X-API-Key`.
 2. Relancez seulement notre service :
 
@@ -140,7 +140,18 @@ L'API Sira de l'équipe IA est documentée sur <https://hjuste-dev--sira-api.us-
 
    Dans le terminal, `uv run python -m sira_whatsapp.cli` utilise aussi l'API dès que `SIRA_BRAIN_URL` est renseignée.
 
-**Ce qui est envoyé à l'API** (`POST /v1/chat`)
+**Comment l'API est appelée**
+
+Les modèles de Sira se mettent en veille après environ 10 minutes sans message, et leur réveil prend une à trois minutes. Le service utilise donc le mode asynchrone :
+
+1. première salutation : `POST /v1/warmup` réveille les modèles pendant que la personne écrit sa question ;
+2. question : `POST /v1/chat/async` renvoie un `job_id` ;
+3. `GET /v1/chat/jobs/{job_id}` est interrogé toutes les 3 secondes, jusqu'à `SIRA_BRAIN_TIMEOUT` secondes au total (180 par défaut) ;
+4. si la réponse n'est pas arrivée après 4 secondes, la personne reçoit « Sira réfléchit… ».
+
+Une urgence écrite pendant ce temps reçoit une réponse immédiate : elle n'attend pas la fin de la réponse en cours.
+
+**Ce qui est envoyé à l'API** (`POST /v1/chat/async`)
 
 ```json
 {"message": "...", "session_id": "<valeur renvoyée par la réponse précédente, ou null>",
@@ -151,8 +162,8 @@ Le numéro de téléphone n'est jamais envoyé. Le texte du message peut toutefo
 
 **Comment la réponse est affichée**
 
-- `reply` devient le texte du message.
-- `referrals` devient au plus 3 fiches. Seuls les liens internes (`/app/...`) sont gardés. Les téléphones ne sont pas affichés.
+- `reply` devient le texte du message, suivi des `sources` (« Sources : Paludisme (OMS) »).
+- `referrals` devient au plus 3 fiches : spécialité, lieu, date, horaires, téléconsultation. Les fiches de démonstration portent la mention « exemple fictif ». Seuls les liens internes (`/app/...`) sont gardés. Les téléphones ne sont pas affichés.
 - Si `emergency` vaut `true`, toute la réponse est remplacée par notre message d'urgence fixe, avec les numéros du Bénin.
 - Les urgences sont aussi détectées **avant** l'appel à l'API.
 - Si l'API est en panne, refuse la clé, met plus de `SIRA_BRAIN_TIMEOUT` secondes à répondre ou renvoie une réponse invalide, la personne reçoit le message de secours.
@@ -163,7 +174,7 @@ Le numéro de téléphone n'est jamais envoyé. Le texte du message peut toutefo
 
 - L'API ne suit pas le format §10.3 du rapport d'architecture. Cet adaptateur fait la traduction ; le rapport est à mettre à jour, ou l'API à aligner, en équipe.
 - Le webhook Meta de l'API (`/v1/channels/whatsapp/webhook`) n'est pas utilisé : le canal WhatsApp passe par ce service. Un même numéro ne peut pas être branché à la fois sur l'API officielle de Meta et sur Evolution.
-- L'API est hébergée sur Modal, qui peut mettre du temps à se réveiller. Si le premier message reçoit souvent le message de secours, augmentez `SIRA_BRAIN_TIMEOUT` (60 s au maximum).
+- L'API est hébergée sur Modal. Si `/health` renvoie 404 avec « workspace … is disabled », l'espace Modal est désactivé : seul son propriétaire peut le réactiver.
 
 ## Liens vers l'app
 
@@ -209,9 +220,10 @@ Avant toute utilisation réelle :
 
 - **Connexion non officielle.** Baileys imite WhatsApp Web : le numéro peut être banni. Pour un vrai lancement, passer à l'API officielle de Meta (WhatsApp Cloud API) ; seul `evolution.py` serait à remplacer.
 - **Version figée.** Evolution 2.3.8 est la dernière version gratuite ; les versions 2.4.0 et suivantes demandent une licence.
-- **Notes vocales.** Elles reçoivent pour l'instant un message expliquant que Sira ne lit que le texte. L'API Sira sait les traiter (`/v1/chat/voice`, en fon et en éwé) : branchement à prévoir.
+- **Notes vocales.** Elles reçoivent pour l'instant un message expliquant que Sira ne lit que le texte. L'API Sira sait les traiter (`/v1/chat/voice/async`, en fon et en éwé) : branchement à prévoir.
 - **Déploiement.** Pas à pas dans [`DEPLOIEMENT-RAILWAY.md`](DEPLOIEMENT-RAILWAY.md). Sur Railway, les logs d'Evolution contiennent les messages en clair et ne peuvent pas être coupés : réservé à une démo avec des messages de test.
 - **À valider avant un usage réel :** les numéros d'urgence auprès des services concernés, et les expressions et textes d'urgence par un professionnel de santé.
+- **Redémarrage pendant une réponse.** Les réponses en attente sont en mémoire : si le service redémarre, elles sont perdues et la personne doit reposer sa question.
 - **Petits défauts connus :**
   - une réponse peut dépasser 4 000 caractères quand la présentation s'ajoute ;
   - la coupe d'un texte trop long peut casser un lien ;

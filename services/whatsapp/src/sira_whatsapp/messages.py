@@ -50,6 +50,10 @@ def welcome_text() -> str:
     )
 
 
+def thinking_text() -> str:
+    return "Sira réfléchit… 💭 La réponse peut prendre une à deux minutes."
+
+
 def fallback_reply(numbers: list[EmergencyNumber]) -> str:
     return (
         "Désolée, je n'arrive pas à répondre pour le moment. Réessayez dans quelques minutes.\n"

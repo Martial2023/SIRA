@@ -21,7 +21,12 @@ En local, `docker-compose.yml` utilise aussi Redis. Sur Railway, on s'en passe :
 ## Avant de commencer
 
 1. **Un compte Railway** avec un moyen de paiement ou un crédit d'essai. Railway est payant à l'usage : vérifiez les tarifs en cours. Evolution doit rester allumé en continu.
-2. **L'accès au dépôt GitHub** `victoria005-alm/Care4All`, pour que Railway puisse lire la branche `feat/whatsapp`. Sinon, voir « Sans accès GitHub » à la fin.
+2. **L'accès au code**, au choix :
+   - le dépôt personnel `Martial2023/Sira-Bot-Whatsapp`, qui ne contient que ce service ;
+   - le dépôt `victoria005-alm/Care4All`, si Victoria y autorise l'application GitHub de Railway ;
+   - aucun dépôt : voir « Sans accès GitHub » à la fin.
+
+   L'adresse e-mail du compte Railway peut être différente de celle de GitHub. Connectez-vous à Railway avec votre adresse Gmail, puis reliez GitHub dans **Account Settings**. Dans GitHub > **Settings** > **Applications** > **Railway App** > **Configure**, choisissez **Only select repositories** et le seul dépôt utile.
 3. **Quatre secrets**, à générer sur le Mac et à garder dans un gestionnaire de mots de passe :
 
    ```bash
@@ -82,9 +87,9 @@ La réponse doit contenir un message de bienvenue d'Evolution et la version `2.3
 
 ## Étape 3 — Créer notre service
 
-1. **+ Create** > **GitHub Repo** > `Care4All`. Renommez le service en `whatsapp`.
-2. **Settings** :
-   - **Source** > **Branch** : `feat/whatsapp` (puis `dev` une fois la PR fusionnée) ;
+1. **+ Create** > **GitHub Repo** > le dépôt choisi. Renommez le service en `whatsapp`.
+2. **Settings** (avec le dépôt personnel : branche `main`, **Root Directory** et **Watch Paths** vides) :
+   - **Source** > **Branch** : `dev` ;
    - **Root Directory** : `/services/whatsapp`. Railway y trouve le `Dockerfile` tout seul ;
    - **Watch Paths** : `/services/whatsapp/**`, pour ne pas redéployer à chaque changement de l'app web ;
    - **Healthcheck Path** : `/health` ;
@@ -100,7 +105,7 @@ La réponse doit contenir un message de bienvenue d'Evolution et la version `2.3
    CONVERSATION_SECRET=<CONVERSATION_SECRET>
    EMERGENCY_NUMBERS=SAMU-Bénin:112,Sapeurs-pompiers:118
    PORT=8000
-   SIRA_BRAIN_TIMEOUT=20
+   SIRA_BRAIN_TIMEOUT=180
    ```
 
    `PORT=8000` fixe le port pour que l'adresse du webhook ne change jamais.
@@ -142,13 +147,13 @@ Puis, depuis `services/whatsapp` sur le Mac :
 ## Étape 5 — Brancher l'API Sira (quand la clé est disponible)
 
 1. Railway > `whatsapp` > **Variables** > **+ New Variable** :
-   - `SIRA_BRAIN_URL` = `https://hjuste-dev--sira-api.us-east.modal.run/v1/chat`
+   - `SIRA_BRAIN_URL` = `https://hjuste-dev--sira-api.us-east.modal.run`
    - `SIRA_BRAIN_API_KEY` = la clé fournie par l'équipe IA
 2. Railway redéploie automatiquement **ce seul service**, en une minute environ. Les logs affichent alors `event=startup kind=sira-api` au lieu de `kind=mechanical`.
 
 Pas de QR code à refaire : la session WhatsApp est gardée par Evolution, qui n'est pas redémarré.
 
-Si les premiers messages reçoivent le message de secours (`result=fallback` dans les logs), l'API met peut-être du temps à se réveiller : passez `SIRA_BRAIN_TIMEOUT` à `45` (60 au maximum). Si tous les messages échouent, vérifiez la clé avec l'équipe IA.
+Si les premiers messages reçoivent le message de secours (`result=fallback` dans les logs), les modèles mettent peut-être plus de 3 minutes à se réveiller : passez `SIRA_BRAIN_TIMEOUT` à `300`. Si tous les messages échouent, vérifiez la clé avec l'équipe IA.
 
 ## Mises à jour
 

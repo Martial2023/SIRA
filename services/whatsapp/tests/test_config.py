@@ -45,7 +45,7 @@ def test_valid_brain_url_kept():
 
 def test_brain_format_and_timeout_defaults():
     s = Settings(_env_file=None)
-    assert s.sira_brain_format == "sira-v1" and s.sira_brain_timeout == 20.0
+    assert s.sira_brain_format == "sira-v1" and s.sira_brain_timeout == 180.0
 
 
 def test_brain_format_validated():

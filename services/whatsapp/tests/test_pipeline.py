@@ -7,7 +7,7 @@ from sira_whatsapp.brains.base import BrainError
 from sira_whatsapp.contract import BrainResponse
 from sira_whatsapp.evolution import IncomingMessage, SendError
 from sira_whatsapp.logs import log_event
-from sira_whatsapp.messages import emergency_reply, fallback_reply, media_reply, welcome_text
+from sira_whatsapp.messages import emergency_reply, fallback_reply, media_reply, thinking_text, welcome_text
 from sira_whatsapp.pipeline import Pipeline
 from tests.helpers import make_settings
 
@@ -269,3 +269,88 @@ async def test_real_http_clients_do_not_log_urls(caplog):
     p = Pipeline(SETTINGS, brain, sender, clock=Clock())
     assert await p.handle(msg("question"))
     assert "SECRETTOKEN" not in caplog.text and "evolution.test" not in caplog.text and "HTTP Request" not in caplog.text
+
+
+class SlowBrain(EchoBrain):
+    """Répond seulement quand `release` est déclenché."""
+
+    def __init__(self):
+        super().__init__()
+        self.release = asyncio.Event()
+        self.warmups = 0
+
+    async def reply(self, req):
+        await self.release.wait()
+        return await super().reply(req)
+
+    async def warmup(self):
+        self.warmups += 1
+
+
+async def until(condition):
+    async with asyncio.timeout(2):
+        while not condition():
+            await asyncio.sleep(0.001)
+
+
+def make_slow(sender=None, wait=0.01):
+    brain, sender = SlowBrain(), sender or FakeSender()
+    return Pipeline(SETTINGS, brain, sender, clock=Clock(), thinking_after=wait), brain, sender
+
+
+async def test_thinking_message_when_answer_is_slow():
+    p, brain, sender = make_slow()
+    task = asyncio.create_task(p.handle(msg("question")))
+    await until(lambda: sender.sent)
+    assert sender.sent == [(JID, thinking_text())]
+    brain.release.set()
+    assert (await task).endswith("r:question")
+    assert len(sender.sent) == 2
+
+
+async def test_no_thinking_message_when_answer_is_fast():
+    p, _, sender, _ = make()
+    await p.handle(msg("question"))
+    assert len(sender.sent) == 1
+
+
+async def test_failed_thinking_message_does_not_lose_the_answer():
+    class FirstFails(FakeSender):
+        tries = 0
+
+        async def send_text(self, number, text):
+            self.tries += 1
+            if self.tries == 1:
+                raise SendError("échec")
+            await super().send_text(number, text)
+
+    p, brain, sender = make_slow(FirstFails())
+    task = asyncio.create_task(p.handle(msg("question")))
+    await until(lambda: sender.tries)
+    brain.release.set()
+    assert (await task).endswith("r:question")
+
+
+async def test_emergency_is_answered_while_sira_is_thinking():
+    p, brain, sender = make_slow(wait=60)
+    slow = asyncio.create_task(p.handle(msg("question")))
+    await asyncio.sleep(0)
+    out = await asyncio.wait_for(p.handle(msg("il ne respire pas")), 1)
+    assert out == emergency_reply("general", NUMBERS, "https://app.test") and sender.sent == [(JID, out)]
+    brain.release.set()
+    await slow
+
+
+async def test_duplicate_of_a_message_in_progress_is_ignored_at_once():
+    p, brain, _ = make_slow(wait=60)
+    slow = asyncio.create_task(p.handle(msg("question", id="same")))
+    await asyncio.sleep(0)
+    assert await asyncio.wait_for(p.handle(msg("question", id="same")), 1) is None
+    brain.release.set()
+    await slow
+
+
+async def test_first_greeting_wakes_sira_up():
+    p, brain, _ = make_slow()
+    assert await p.handle(msg("Bonjour")) == welcome_text()
+    await until(lambda: brain.warmups == 1)

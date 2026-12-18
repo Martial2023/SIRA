@@ -15,7 +15,7 @@ async function demarrer() {
     SwaggerModule.setup('api/docs', app, doc, { jsonDocumentUrl: 'api/openapi.json' });
   }
   app.enableShutdownHooks();
-  await app.listen(config.port, '127.0.0.1');
+  await app.listen(config.port, config.hote);
   new Logger('Care4All').log(`API prête sur http://localhost:${config.port}/api (documentation : /api/docs)`);
 }
 void demarrer();

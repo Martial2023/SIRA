@@ -6,6 +6,10 @@ import { baseAutoriseePourSeed } from './base-developpement';
 export interface Configuration {
   environnement: 'development' | 'test' | 'production';
   port: number;
+  /** Adresse d'écoute : 127.0.0.1 par défaut ; « :: » (IPv4 et IPv6) dans l'image Docker. */
+  hote: string;
+  /** Proxys de confiance devant l'API (adresse IP réelle des visiteurs) : machine locale, ou nombre de proxys de l'hébergeur. */
+  proxyDeConfiance: 'loopback' | number;
   originesAutorisees: string[];
   session: { dureeJours: number; inactiviteHeures: number; nomCookie: string; cookieSecurise: boolean };
   verificationEmailObligatoire: boolean;
@@ -60,6 +64,8 @@ export function chargerConfiguration(env: NodeJS.ProcessEnv = process.env): Conf
   return {
     environnement,
     port: entier(env.PORT, 3000),
+    hote: env.HOTE?.trim() || '127.0.0.1',
+    proxyDeConfiance: proxyDeConfiance(env.PROXYS_DE_CONFIANCE?.trim()),
     originesAutorisees,
     session: {
       dureeJours: entier(env.SESSION_DUREE_JOURS, 7),
@@ -75,6 +81,12 @@ export function chargerConfiguration(env: NodeJS.ProcessEnv = process.env): Conf
     confirmationTest: configurationConfirmationTest(env, environnement),
     sira: configurationSira(env, production),
   };
+}
+
+function proxyDeConfiance(valeur: string | undefined): Configuration['proxyDeConfiance'] {
+  if (!valeur) return 'loopback';
+  if (!/^[1-5]$/.test(valeur)) throw new Error('PROXYS_DE_CONFIANCE : entier de 1 à 5 attendu (nombre de proxys devant l’API)');
+  return Number(valeur);
 }
 
 function configurationSira(env: NodeJS.ProcessEnv, production: boolean): Configuration['sira'] {

@@ -27,9 +27,10 @@ class Settings(BaseSettings):
     conversation_secret: SecretStr = SecretStr("")
     sira_brain_url: str | None = None
     sira_brain_api_key: SecretStr | None = None
-    # « sira-v1 » : API de l'équipe IA (POST /v1/chat, X-API-Key). « care4all-10.3 » : format du rapport §10.3.
+    # « sira-v1 » : API de l'équipe IA (mode asynchrone, X-API-Key). « care4all-10.3 » : format du rapport §10.3.
     sira_brain_format: Literal["sira-v1", "care4all-10.3"] = "sira-v1"
-    sira_brain_timeout: float = Field(default=20.0, gt=0, le=60)
+    # Attente totale de la réponse, réveil des modèles compris (secondes).
+    sira_brain_timeout: float = Field(default=180.0, gt=0, le=600)
     sira_app_url: str | None = None
     emergency_numbers: str = ""
     # Écoute du serveur. 127.0.0.1 par défaut (invisible du réseau local) ; l'image Docker met BIND_HOST=::

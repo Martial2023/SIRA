@@ -392,8 +392,8 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({ siraPortraitUrl, onOpe
       body: 'Elle explique avec des mots simples, cite ses sources et vous oriente vers des structures, des professionnels et des campagnes. Elle ne pose aucun diagnostic et ne prescrit rien.',
     },
     {
-      title: 'En phase pilote',
-      body: 'Sira répond en français et en anglais à l’écrit, et aussi en fon et en éwé par note vocale. Certaines orientations proviennent encore d’un annuaire de démonstration : elles sont signalées « Exemple fictif ».',
+      title: 'Parlez dans votre langue',
+      body: 'Écrivez en français ou en anglais, ou envoyez une note vocale en français, anglais, fon ou éwé. Sira vous répond par écrit et à voix haute.',
     },
   ];
 
@@ -500,8 +500,7 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({ siraPortraitUrl, onOpe
                   <Globe className="w-4 h-4" /> Langue de la conversation
                 </h2>
                 <p className="text-xs mt-0.5" style={{ color: p.muted }}>
-                  Français et anglais : à l’écrit et à l’oral. Fon et éwé : par note vocale (Sira répond aussi à voix haute). La qualité en
-                  fon et en éwé est en cours d’évaluation avec des locuteurs natifs.
+                  En fon et en éwé, parlez à Sira par note vocale : elle vous répond aussi à voix haute.
                 </p>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="Langue">
@@ -516,9 +515,6 @@ export const PwaSiraView: React.FC<PwaSiraViewProps> = ({ siraPortraitUrl, onOpe
                     style={{ borderColor: langue === l ? p.primary : p.border, boxShadow: langue === l ? `0 0 0 1px ${p.primary}` : undefined }}
                   >
                     <div className="text-xs font-bold">{LIBELLES_LANGUES_SIRA[l]}</div>
-                    <div className="text-xs mt-0.5" style={{ color: p.muted }}>
-                      {LANGUES_TEXTE_SIRA.includes(l) ? 'Écrit et vocal' : 'Vocal uniquement'}
-                    </div>
                   </button>
                 ))}
               </div>

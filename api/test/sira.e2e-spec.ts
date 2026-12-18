@@ -53,6 +53,8 @@ const reponseSira = (sessionId: string, extra: object = {}) => ({
   ...extra,
 });
 
+let hebergementArrete = false;
+
 function lire(req: IncomingMessage): Promise<string> {
   return new Promise((ok) => {
     const morceaux: Buffer[] = [];
@@ -70,6 +72,11 @@ beforeAll(async () => {
       res.writeHead(statut, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(d));
     };
+    if (hebergementArrete) {
+      // Réponse réelle de l'hébergeur quand le déploiement Sira est désactivé
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      return res.end('modal-http: workspace is disabled');
+    }
     if (chemin === '/ready') return json(200, { status: 'warming' });
     if (req.headers['x-api-key'] !== CLE) return json(401, { detail: 'clé invalide' });
     if (chemin === '/v1/warmup') return json(202, { status: 'warming' });
@@ -266,6 +273,18 @@ describe('Sira connectée (passerelle NestJS → API Sira)', () => {
     expect((await citoyen.get('/api/sira/conversation')).body).toEqual([]);
     await citoyen.post('/api/sira/messages', { message: 'Nouvelle question' });
     expect(JSON.parse(recues.filter((x) => x.chemin === '/v1/chat/async').at(-1)!.corps).session_id).toBeNull();
+  });
+
+  it('hébergement de Sira arrêté : état « panne » et envoi refusé clairement (aucune tâche fantôme)', async () => {
+    hebergementArrete = true;
+    try {
+      expect((await citoyen.get('/api/sira/etat')).body.etat).toBe('panne');
+      const r = await citoyen.post('/api/sira/messages', { message: 'Bonjour' });
+      expect(r.status).toBe(502);
+      expect(r.body.code).toBe('SIRA_INJOIGNABLE');
+    } finally {
+      hebergementArrete = false;
+    }
   });
 
   it('la clé de service n’apparaît jamais dans les réponses de l’API Care4All', async () => {

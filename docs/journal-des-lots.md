@@ -642,3 +642,9 @@ D'après la documentation Swagger de l'API Sira (OpenAPI 1.0.0) et les conseils 
   - sans orientation dans `referrals`, le texte de la réponse cite une structure (« Centre de Santé de la Mère et de l'Enfant, Gbegamey »), en double, présentée comme « structure partenaire » / « ressource Care4All » ;
   - « Bonjour, je suis Sira » répété à chaque message d'une même conversation ;
   - orientations parfois sans rapport (« Et est-ce gratuit ? » → campagnes vaccination, hypertension, moustiquaires).
+
+## Sira : page des langues et panne d'hébergement (19/12/2026)
+
+- Page Sira : retrait des mentions « en cours d'évaluation » / « phase pilote » et des étiquettes « Écrit et vocal » / « Vocal uniquement ». Le fon et l'éwé restent proposés par note vocale (le champ écrit l'indique).
+- Le 18/12 vers 19 h 50, l'API Sira de staging répond 404 « modal-http: workspace … is disabled » sur toutes ses routes : l'espace d'hébergement Modal de l'équipe Sira est désactivé. Essais réels par langue (fr, en, fon, éwé) en attente de sa réactivation.
+- Correctif : un 404 non JSON (hébergeur) est désormais traité comme une indisponibilité (`SIRA_INJOIGNABLE`) au lieu de créer une tâche vide. Test ajouté (12/12 sur `sira.e2e-spec.ts`). Vitest 55/55, build et contrôle public : OK.

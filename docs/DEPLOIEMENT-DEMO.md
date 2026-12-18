@@ -33,7 +33,7 @@ Les protections du projet n'acceptent les données de test que sur une base loca
   CONFIRMER_IMPORT_REFERENTIEL=oui npm --prefix api run referentiel:importer
   ```
 
-  Les comptes de test, dont un administrateur, sont alors sur Internet : gardez le mot de passe aléatoire écrit dans `api/COMPTES-TEST.local.md`. Remettez ensuite les adresses locales dans `api/.env`.
+  Les comptes de test, dont un modérateur, sont alors sur Internet : gardez le mot de passe aléatoire écrit dans `api/COMPTES-TEST.local.md`. Remettez ensuite les adresses locales dans `api/.env`.
 
 ## 2. API (Railway)
 

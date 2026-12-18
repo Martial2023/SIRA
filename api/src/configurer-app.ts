@@ -8,7 +8,7 @@ import { Configuration, CONFIGURATION } from './config/configuration';
 export function configurerApp(app: INestApplication) {
   const config = app.get<Configuration>(CONFIGURATION);
   const express = app as NestExpressApplication;
-  express.set('trust proxy', 'loopback');
+  express.set('trust proxy', config.proxyDeConfiance);
   express.useBodyParser('json', { limit: '200kb' });
   app.setGlobalPrefix('api');
   app.use(helmet());

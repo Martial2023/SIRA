@@ -12,6 +12,12 @@ describe('chargerConfiguration', () => {
     expect(prod.session).toMatchObject({ nomCookie: '__Host-c4a_session', cookieSecurise: true });
     expect(prod.verificationEmailObligatoire).toBe(true);
   });
+  it('hébergement : écoute locale et proxy local par défaut, réglables', () => {
+    expect(chargerConfiguration(base)).toMatchObject({ hote: '127.0.0.1', proxyDeConfiance: 'loopback' });
+    expect(chargerConfiguration({ ...base, HOTE: '::', PROXYS_DE_CONFIANCE: '2' })).toMatchObject({ hote: '::', proxyDeConfiance: 2 });
+    expect(chargerConfiguration({ ...base, HOTE: '', PROXYS_DE_CONFIANCE: '' })).toMatchObject({ hote: '127.0.0.1', proxyDeConfiance: 'loopback' });
+    for (const v of ['true', '0', '1.5', '9']) expect(() => chargerConfiguration({ ...base, PROXYS_DE_CONFIANCE: v })).toThrow(/PROXYS_DE_CONFIANCE/);
+  });
   it('refuse une origine HTTP en production', () => {
     expect(() => chargerConfiguration({ ...base, NODE_ENV: 'production', ORIGINES_AUTORISEES: 'http://x' })).toThrow(/HTTPS/);
   });

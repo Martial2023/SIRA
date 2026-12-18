@@ -1,0 +1,3 @@
+# Vercel n'héberge que l'application web. Sans ces lignes, il prend chaque fichier de api/ pour une fonction serveur.
+/api
+/services

@@ -16,7 +16,8 @@ npm install
 
 | Commande | Rôle |
 |---|---|
-| `npm run dev` | Serveur de développement, version **publique** : les espaces privés redirigent vers la connexion |
+| `npm run dev` | Lance **l'API et le site ensemble** (version publique, reliée à l'API locale) ; Ctrl+C arrête les deux |
+| `npm run dev:site` | Le site seul (Vite), sans l'API : les appels `/api` échouent tant que l'API n'est pas lancée à part |
 | `npm run dev:apercu` | Serveur de développement, mode **aperçu développeur** : écrans protégés visibles, bannière permanente, aucun compte simulé |
 | `npm run typecheck` | Vérification TypeScript |
 | `npm run build` | Typecheck + build de production (`dist/`) |

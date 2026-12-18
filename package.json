@@ -4,8 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev-complet.mjs",
     "dev:complet": "node scripts/dev-complet.mjs",
+    "dev:site": "vite",
     "dev:apercu": "vite --mode apercu",
     "dev:integration": "vite --mode integration",
     "build": "tsc -b && vite build",

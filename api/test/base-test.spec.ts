@@ -15,6 +15,8 @@ describe('schemaDeTest (garde des tests destructifs)', () => {
     expect(() => schemaDeTest(undefined)).toThrow(/absente/);
   });
   it('le vidage ne vise que le schéma de test', () => {
-    expect(sqlViderTest('care4all_test')).toMatch(/^TRUNCATE "care4all_test"\."InscriptionCampagne", .*"care4all_test"\."Session", .*"care4all_test"\."Utilisateur" CASCADE;$/);
+    const sql = sqlViderTest('care4all_test');
+    expect(sql).toMatch(/^TRUNCATE ("care4all_test"\."\w+", )+"care4all_test"\."Utilisateur" CASCADE;$/);
+    for (const table of ['InscriptionCampagne', 'Session', 'QuestionCommunaute']) expect(sql).toContain(`"care4all_test"."${table}"`);
   });
 });

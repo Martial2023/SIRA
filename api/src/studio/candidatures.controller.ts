@@ -1,5 +1,5 @@
 /// <reference types="multer" />
-import { Body, Controller, HttpCode, Post, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, Inject, Post, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -12,6 +12,7 @@ import { normaliserEmail, OPTIONS_ARGON2, AuthService } from '../auth/auth.servi
 import { Public } from '../auth/decorateurs';
 import { REGLE_MOT_DE_PASSE } from '../auth/dto/auth.dto';
 import { creerSlug } from '../commun/slug';
+import { Configuration, CONFIGURATION } from '../config/configuration';
 import { EmailService, modeles } from '../email/email.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { erreurApi } from '../securite/erreurs';
@@ -71,6 +72,7 @@ export class CandidaturesController {
     private readonly prisma: PrismaService,
     private readonly auth: AuthService,
     private readonly email: EmailService,
+    @Inject(CONFIGURATION) private readonly config: Configuration,
   ) {}
 
   @Public()
@@ -100,6 +102,9 @@ export class CandidaturesController {
     // Compte de TEST (développement) : adresse confirmée automatiquement après le délai. L'organisation, elle,
     // reste « soumise » : seule la modération peut l'approuver.
     const confirmationTestLe = this.auth.dateConfirmationTest(d.email, maintenant);
+    // PHASE DE TEST : approbation automatique prévue (voir UtilisateursService), uniquement si le réglage est actif.
+    const approbation = this.config.approbationTest;
+    const approbationAutoLe = approbation ? new Date(maintenant.getTime() + approbation.delaiSecondes * 1000).toISOString() : undefined;
     let resultat: { utilisateur: { id: string; prenom: string; email: string }; organisationId: string };
     try {
       resultat = await this.prisma.$transaction(async (tx) => {
@@ -128,6 +133,7 @@ export class CandidaturesController {
               ...(d.numero ? { numero: d.numero } : {}),
               engagements: { exactitude: maintenant.toISOString(), examen: maintenant.toISOString() },
               soumisLe: maintenant.toISOString(),
+              ...(approbationAutoLe ? { approbationAutoLe } : {}),
             },
             adhesions: { create: { utilisateurId: utilisateur.id, role: 'proprietaire' } },
             justificatifs: { create: pieces },
@@ -146,6 +152,11 @@ export class CandidaturesController {
     const suite = await this.auth.suiteCreation(resultat.utilisateur, confirmationTestLe);
     // Aucun e-mail réel vers une adresse de test.
     if (this.email.actif && !confirmationTestLe) await this.email.envoyer({ a: resultat.utilisateur.email, ...modeles.candidatureRecue(prenom, d.organisation) });
-    return { organisationId: resultat.organisationId, statut: 'soumis' as const, ...suite };
+    return {
+      organisationId: resultat.organisationId,
+      statut: 'soumis' as const,
+      ...suite,
+      ...(approbation ? { approbationTest: { delaiSecondes: approbation.delaiSecondes } } : {}),
+    };
   }
 }

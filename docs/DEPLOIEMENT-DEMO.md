@@ -52,6 +52,8 @@ Les protections du projet n'acceptent les données de test que sur une base loca
    PROXYS_DE_CONFIANCE=2
    SIRA_API_URL=https://hjuste-dev--sira-api.us-east.modal.run
    SIRA_API_KEY=<clé fournie par l'équipe IA pour l'application web>
+   # Phase de test : candidatures Studio approuvées automatiquement après 60 s (à retirer avant le pilote)
+   APPROBATION_STUDIO_AUTO_SECONDES=60
    ```
 
 4. **Networking** > **Generate Domain**, port 3000. `https://<adresse-api>/api/sante` doit répondre `{"statut":"ok","base":"ok"}`.

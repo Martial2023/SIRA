@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -19,7 +19,7 @@ import {
   UserPlus,
   UserRound,
 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { StudioEntityType } from '../../types/care4all';
 import { StudioHeader } from './StudioHeader';
 import { Field, FieldError, ServiceNotice, SubmitButton } from '../forms/Field';
@@ -28,7 +28,7 @@ import { MODE_APERCU, ServiceNonConnecteError, suiteSure } from '../../lib/auth'
 import { CONFIRMATION_TEST_DISPONIBLE, ConfirmationCompteTest } from '../forms/ConfirmationCompteTest';
 import { deposerCandidature, JUSTIFICATIFS, messageErreurCandidature, type ResultatCandidature } from '../../api/candidature';
 import { authApi, messageErreurAuth } from '../../api/auth';
-import { useSession } from '../../lib/session';
+import { useActionsSession, useSession } from '../../lib/session';
 import { etapesSuiviApercu } from '../../apercu/profils';
 import type { StatutVerification } from '../../api/studio/contrats';
 import { studioPath } from '../../routing';
@@ -174,7 +174,9 @@ export const StudioInscription: React.FC<{ profilInitial?: StudioEntityType }> =
             <h1 className={`text-3xl ${theme.styles.sectionTitle}`}>Candidature envoyée</h1>
             <p className="leading-relaxed">
               Votre dossier « {dossier.organisation.trim()} » et ses {fichiers.length} justificatif(s) ont été enregistrés par Care4All.
-              Une personne de l’équipe va les examiner ; l’accès au tableau de bord n’est ouvert qu’après approbation.
+              {resultat.approbationTest
+                ? <>Phase de test : votre organisation sera approuvée automatiquement environ {dureeLisible(resultat.approbationTest.delaiSecondes)} après l’envoi. Connectez-vous : votre tableau de bord s’ouvrira à la fin du décompte.</>
+                : 'Une personne de l’équipe va les examiner ; l’accès au tableau de bord n’est ouvert qu’après approbation.'}
             </p>
             {CONFIRMATION_TEST_DISPONIBLE && resultat.confirmationTest ? (
               <ConfirmationCompteTest
@@ -535,6 +537,13 @@ export const StudioSuivi: React.FC = () => {
   const organisation = session.statut === 'connecte' ? session.utilisateur.organisations[0] : undefined;
   const reel = organisation ? etapesSuiviReelles(organisation.statutVerification) : null;
   const etapes = fictif ?? reel;
+  const naviguer = useNavigate();
+  // Phase de test : à la fin du décompte, l'organisation devient « approuvée » → ouverture directe du tableau de bord.
+  const attendaitApprobation = React.useRef(false);
+  if (organisation?.statutVerification === 'soumis' && organisation.approbationAutoLe) attendaitApprobation.current = true;
+  useEffect(() => {
+    if (attendaitApprobation.current && organisation?.statutVerification === 'approuve') naviguer('/studio/espace', { replace: true });
+  }, [organisation?.statutVerification, naviguer]);
   return (
   <div style={{ backgroundColor: p.bg, color: p.ink }} className="min-h-screen">
     <StudioHeader />
@@ -554,6 +563,9 @@ export const StudioSuivi: React.FC = () => {
           </StaggerItem>
         ))}
       </Stagger>
+      {organisation?.statutVerification === 'soumis' && organisation.approbationAutoLe && (
+        <DecompteApprobation approbationAutoLe={organisation.approbationAutoLe} />
+      )}
       {organisation?.statutVerification === 'approuve' && (
         <Link to="/studio/espace" className="mt-6 inline-flex items-center justify-center min-h-[2.75rem] px-6 rounded-xl font-bold text-white" style={{ backgroundColor: p.primary }}>
           Ouvrir mon espace
@@ -561,6 +573,53 @@ export const StudioSuivi: React.FC = () => {
       )}
     </main>
   </div>
+  );
+};
+
+/** « 1 minute », « 2 minutes », « 30 secondes ». */
+function dureeLisible(secondes: number): string {
+  if (secondes % 60 === 0) return `${secondes / 60} minute${secondes >= 120 ? 's' : ''}`;
+  return `${secondes} secondes`;
+}
+
+/**
+ * PHASE DE TEST : décompte jusqu'à l'approbation automatique décidée par le SERVEUR (date enregistrée au dépôt).
+ * À zéro, la session est relue (le serveur approuve alors l'organisation) puis le tableau de bord s'ouvre.
+ * Le décompte n'est qu'un affichage : il ne peut rien approuver lui-même.
+ */
+const DecompteApprobation: React.FC<{ approbationAutoLe: string }> = ({ approbationAutoLe }) => {
+  const { verifier } = useActionsSession();
+  const echeance = new Date(approbationAutoLe).getTime();
+  const restant = () => Math.max(0, Math.ceil((echeance - Date.now()) / 1000));
+  const [reste, setReste] = useState(restant);
+  useEffect(() => {
+    if (reste > 0) {
+      const t = setTimeout(() => setReste(restant()), 1000);
+      return () => clearTimeout(t);
+    }
+    // Échéance atteinte : relecture de la session ; si le serveur n'a pas encore basculé, nouvel essai 3 s plus tard.
+    void verifier();
+    const t = setInterval(() => void verifier(), 3000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reste]);
+  const minutes = Math.floor(reste / 60);
+  const secondes = String(reste % 60).padStart(2, '0');
+  return (
+    <div className="mt-6 p-5 rounded-2xl border bg-white space-y-2" style={{ borderColor: p.border }} aria-live="polite">
+      <p className="text-sm font-bold uppercase tracking-wide" style={{ color: p.primary }}>Phase de test</p>
+      <p className="leading-relaxed">
+        Pendant la phase de test, les candidatures sont approuvées automatiquement, sans vérification humaine.
+        Votre tableau de bord s’ouvre à la fin du décompte.
+      </p>
+      {reste > 0 ? (
+        <p className="text-3xl font-display font-bold tabular-nums" role="timer" aria-label={`Ouverture dans ${reste} secondes`}>
+          {minutes}:{secondes}
+        </p>
+      ) : (
+        <p className="font-semibold">Ouverture de votre tableau de bord…</p>
+      )}
+    </div>
   );
 };
 

@@ -31,6 +31,7 @@ import { SiraPortrait } from './SiraPortrait';
 import { EditorialIllustration } from './EditorialIllustrations';
 import { HeroVisuel } from './vitrine/HeroVisuel';
 import { HeroCartes } from './vitrine/HeroCartes';
+import { AideInstallation, estInstallee } from './vitrine/AideInstallation';
 import { Care4AllBrand } from './brand/Care4AllBrand';
 import { Reveal, Stagger, StaggerItem, iconHover, liftable, pressable } from './motion/primitives';
 import { motionTokens, theme } from '../theme/theme';
@@ -164,6 +165,11 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
   onTriggerInstallPwa,
 }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  // Bouton d'installation toujours proposé (sauf dans l'application déjà installée) : installation directe quand le
+  // navigateur la permet (Chrome, Edge), sinon étapes à suivre (iPhone, Firefox, invitation pas encore disponible).
+  const [dejaInstallee] = useState(estInstallee);
+  const [aideInstallation, setAideInstallation] = useState(false);
+  const installer = () => (canInstallPwa ? onTriggerInstallPwa() : setAideInstallation(true));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   /** Section visible au centre de l'écran : état actif de la navigation */
@@ -217,6 +223,7 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
 
   return (
     <div style={{ backgroundColor: p.bg, color: p.ink }}>
+      <AideInstallation ouverte={aideInstallation} onFermer={() => setAideInstallation(false)} />
       {/* En-tête de la vitrine (aucun lien vers l'administration ni vers les espaces privés) */}
       <header
         className="sticky top-0 z-30 border-b transition-[background-color,box-shadow,border-color] duration-300"
@@ -470,11 +477,11 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
                   <ArrowRight className="lg:hidden w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
                 </motion.button>
               </motion.div>
-              {canInstallPwa && (
+              {!dejaInstallee && (
                 <motion.button
                   variants={heroItem}
                   type="button"
-                  onClick={onTriggerInstallPwa}
+                  onClick={installer}
                   className="inline-flex w-full sm:w-auto items-center justify-center gap-2 min-h-[2.75rem] px-4 rounded-xl border border-[#D9CFE8] bg-white text-[0.9375rem] font-bold text-[#25232B] shadow-[0_2px_0_#E6DFD3] transition-[border-color,color,background-color] duration-200 hover:border-[#673AB7] hover:text-[#673AB7] active:bg-[#F2ECFA]"
                   {...pressable}
                 >
@@ -655,10 +662,10 @@ export const VitrineView: React.FC<VitrineViewProps> = ({
               >
                 Ouvrir l’application
               </button>
-              {canInstallPwa && (
+              {!dejaInstallee && (
                 <button
                   type="button"
-                  onClick={onTriggerInstallPwa}
+                  onClick={installer}
                   className="px-4 py-2 text-sm font-bold border rounded-xl bg-white"
                   style={{ borderColor: p.border }}
                 >

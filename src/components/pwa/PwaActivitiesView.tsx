@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useBackOr } from '../../routing';
 import { theme } from '../../theme/theme';
 import { useSession } from '../../lib/session';
-import { EtatErreur, EtatVide, SqueletteCarte } from '../ui';
+import { BadgeDemo, EtatErreur, EtatVide, SqueletteCarte } from '../ui';
 import {
   activitesApi,
   CarteActivite,
@@ -250,7 +250,10 @@ export const PwaActivitiesView: React.FC = () => {
           {selectedActivity.demonstration ? (
             <div role="note" className="p-3.5 rounded-xl bg-white border text-sm flex items-start gap-2" style={{ borderColor: p.border }}>
               <AlertCircle className="w-5 h-5 shrink-0" style={{ color: p.primary }} aria-hidden="true" />
-              Activité de démonstration (mode aperçu) : aucune inscription n’est possible ni simulée.
+              <span>
+                <strong>Exemple fictif de démonstration</strong> : cette campagne n’existe pas. Aucune inscription n’est possible ni
+                simulée.
+              </span>
             </div>
           ) : selectedActivity.signalee ? (
             <div role="note" className="p-4 rounded-xl bg-white border text-sm space-y-2" style={{ borderColor: p.border }}>
@@ -374,6 +377,8 @@ export const PwaActivitiesView: React.FC = () => {
                       <span className="text-xs font-bold" style={{ color: p.ink }}>
                         Signalée • source officielle
                       </span>
+                    ) : act.demonstration ? (
+                      <BadgeDemo />
                     ) : null}
                   </div>
 

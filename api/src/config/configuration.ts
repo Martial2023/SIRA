@@ -27,6 +27,12 @@ export interface Configuration {
    */
   confirmationTest?: { delaiSecondes: number; domaines: readonly string[] };
   /**
+   * PHASE DE TEST : une candidature Studio est approuvée automatiquement après ce délai (pas encore d'équipe de
+   * vérification). Activée seulement par APPROBATION_STUDIO_AUTO_SECONDES, jamais en production. Seules les
+   * candidatures déposées pendant que le réglage est actif sont concernées (date enregistrée dans le dossier).
+   */
+  approbationTest?: { delaiSecondes: number };
+  /**
    * Passerelle vers l'agent Sira (API de l'équipe IA). Absente : Sira est annoncée « non connectée », rien n'est simulé.
    * La clé de service ne quitte jamais le serveur Care4All.
    */
@@ -79,6 +85,7 @@ export function chargerConfiguration(env: NodeJS.ProcessEnv = process.env): Conf
     urlApplication: urlApplication(env.URL_APPLICATION?.trim() || originesAutorisees[0], production),
     email: configurationEmail(env, production),
     confirmationTest: configurationConfirmationTest(env, environnement),
+    approbationTest: configurationApprobationTest(env, environnement),
     sira: configurationSira(env, production),
   };
 }
@@ -134,6 +141,15 @@ function configurationConfirmationTest(env: NodeJS.ProcessEnv, environnement: Co
   // Liste fermée : aucune variable ne permet d'ajouter un domaine (pas d'adresse réelle confirmée automatiquement).
   if (env.CONFIRMATION_TEST_DOMAINES) throw new Error('CONFIRMATION_TEST_DOMAINES n’est plus accepté : seuls care4all.test, example.com, example.net et example.org sont éligibles');
   return { delaiSecondes, domaines: DOMAINES_RESERVES };
+}
+
+function configurationApprobationTest(env: NodeJS.ProcessEnv, environnement: Configuration['environnement']): Configuration['approbationTest'] {
+  const valeur = env.APPROBATION_STUDIO_AUTO_SECONDES?.trim();
+  if (!valeur) return undefined;
+  if (environnement === 'production') throw new Error('APPROBATION_STUDIO_AUTO_SECONDES est interdit en production');
+  const delaiSecondes = Number(valeur);
+  if (!Number.isInteger(delaiSecondes) || delaiSecondes < 1 || delaiSecondes > 600) throw new Error('APPROBATION_STUDIO_AUTO_SECONDES : entier de 1 à 600 attendu');
+  return { delaiSecondes };
 }
 
 export const CONFIGURATION = Symbol('CONFIGURATION');

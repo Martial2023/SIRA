@@ -24,6 +24,8 @@ export interface ResultatCandidature {
   emailVerificationEnvoye: boolean;
   /** Développement uniquement : l'adresse de ce compte de test sera confirmée automatiquement par le serveur. */
   confirmationTest?: { delaiSecondes: number };
+  /** Phase de test : l'organisation sera approuvée automatiquement par le serveur après ce délai. */
+  approbationTest?: { delaiSecondes: number };
 }
 
 export function deposerCandidature(d: DemandeCandidature, fichiers: File[]) {

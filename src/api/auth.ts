@@ -28,6 +28,8 @@ export interface AffiliationOrganisation {
   type: TypeOrganisation;
   statutVerification: StatutVerification;
   role: 'proprietaire' | 'editeur' | 'contributeur';
+  /** Phase de test : date de l'approbation automatique prévue par le serveur (dossier encore « soumis »). */
+  approbationAutoLe?: string;
 }
 
 export interface DemandeInscription {

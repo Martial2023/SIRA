@@ -40,6 +40,18 @@ describe('chargerConfiguration', () => {
     expect(() => chargerConfiguration({ ...base, ...SMTP, NODE_ENV: 'production', ORIGINES_AUTORISEES: 'https://a.example', URL_APPLICATION: 'http://a.example' })).toThrow(/HTTPS/);
   });
 
+  describe('approbation automatique des candidatures Studio (phase de test)', () => {
+    const dev = { DATABASE_URL: 'postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb', NODE_ENV: 'development' };
+    it('désactivée par défaut, activée explicitement hors production', () => {
+      expect(chargerConfiguration(dev).approbationTest).toBeUndefined();
+      expect(chargerConfiguration({ ...dev, APPROBATION_STUDIO_AUTO_SECONDES: '60' }).approbationTest).toEqual({ delaiSecondes: 60 });
+    });
+    it('interdite en production ; délai validé', () => {
+      expect(() => chargerConfiguration({ ...dev, ...SMTP, NODE_ENV: 'production', ORIGINES_AUTORISEES: 'https://a.example', APPROBATION_STUDIO_AUTO_SECONDES: '60' })).toThrow(/interdit en production/);
+      expect(() => chargerConfiguration({ ...dev, APPROBATION_STUDIO_AUTO_SECONDES: '0' })).toThrow(/entier/);
+    });
+  });
+
   describe('confirmation automatique des comptes de test', () => {
     const dev = { DATABASE_URL: 'postgresql://u:p@ep-x-pooler.eu-central-1.aws.neon.tech/care4all_db?sslmode=require', NODE_ENV: 'development' };
     it('désactivée par défaut', () => {

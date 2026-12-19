@@ -47,6 +47,9 @@ beforeAll(async () => {
   prisma = new PrismaClient({ datasourceUrl: avecDelaisDeConnexion(process.env.DATABASE_URL) });
   await prisma.$executeRawUnsafe(sqlViderTest(schema));
   await semer(prisma, MOT_DE_PASSE);
+  // Prisma charge api/.env (développement) : ces tests vérifient Sira NON configurée, quelle que soit la machine
+  delete process.env.SIRA_API_URL;
+  delete process.env.SIRA_API_KEY;
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
   app = module.createNestApplication({ bodyParser: false });
   configurerApp(app);

@@ -135,7 +135,11 @@ export class SiraService {
     return createHash('sha256').update(`${this.exiger().cle}:${utilisateurId}`).digest('hex').slice(0, 32);
   }
 
-  private async appeler(chemin: string, init: RequestInit = {}, delaiMs = 30_000): Promise<Response> {
+  /**
+   * `accepter404` : seulement pour une tâche ou une conversation (404 = expirée). Un 404 sans corps JSON vient de
+   * l'hébergeur (service arrêté ou supprimé) : traité comme une indisponibilité.
+   */
+  private async appeler(chemin: string, init: RequestInit = {}, delaiMs = 30_000, accepter404 = false): Promise<Response> {
     const sira = this.exiger();
     let res: Response;
     try {
@@ -154,7 +158,11 @@ export class SiraService {
       throw erreurApi(502, 'SIRA_CLE_REFUSEE', 'Sira est momentanément indisponible.');
     }
     if (res.status === 503) throw erreurApi(503, 'SIRA_REVEIL', 'Sira se réveille : réessayez dans un instant.');
-    if (!res.ok && res.status !== 404) {
+    if (res.status === 404 && !(res.headers.get('content-type') ?? '').includes('json')) {
+      this.journal.error(`Service Sira introuvable (${chemin}) : déploiement arrêté ou adresse SIRA_API_URL erronée`);
+      throw erreurApi(502, 'SIRA_INJOIGNABLE', 'Sira est momentanément indisponible. Réessayez plus tard.');
+    }
+    if (!res.ok && !(res.status === 404 && accepter404)) {
       this.journal.warn(`Sira a répondu ${res.status} (${chemin})`);
       throw erreurApi(502, 'SIRA_ERREUR', 'Sira n’a pas pu traiter la demande. Réessayez dans un instant.');
     }
@@ -228,7 +236,7 @@ export class SiraService {
     const t = this.taches.get(tache);
     // Tâche inconnue ou appartenant à quelqu'un d'autre : même réponse (rien n'est divulgué)
     if (!t || t.utilisateurId !== utilisateurId) throw erreurApi(404, 'INTROUVABLE', 'Demande introuvable ou expirée.');
-    const res = await this.appeler(`/v1/chat/jobs/${encodeURIComponent(tache)}`);
+    const res = await this.appeler(`/v1/chat/jobs/${encodeURIComponent(tache)}`, {}, 30_000, true);
     if (res.status === 404) {
       this.taches.delete(tache);
       return { statut: 'erreur', message: 'La demande a expiré. Renvoyez votre message.' };
@@ -247,7 +255,7 @@ export class SiraService {
   async historique(utilisateurId: string): Promise<MessageHistoriqueSira[]> {
     const session = this.sessions.get(utilisateurId);
     if (!session || !this.config.sira) return [];
-    const res = await this.appeler(`/v1/sessions/${encodeURIComponent(session)}`);
+    const res = await this.appeler(`/v1/sessions/${encodeURIComponent(session)}`, {}, 30_000, true);
     if (res.status === 404) {
       this.sessions.delete(utilisateurId);
       return [];
@@ -261,7 +269,7 @@ export class SiraService {
     const session = this.sessions.get(utilisateurId);
     if (session && this.config.sira) {
       try {
-        await this.appeler(`/v1/sessions/${encodeURIComponent(session)}`, { method: 'DELETE' });
+        await this.appeler(`/v1/sessions/${encodeURIComponent(session)}`, { method: 'DELETE' }, 30_000, true);
       } catch (e) {
         if (e instanceof HttpException) throw e;
       }

@@ -75,7 +75,8 @@ export function versCarte(c: CampagneResume | CampagneDetail): CarteActivite {
     ...(c.gratuit ? {} : { tarif: d.tarif ?? 'Participation payante' }),
     inscriptionsOuvertes: c.inscriptionPossible !== false,
     ...(c.signalee ? { signalee: c.signalee } : {}),
-    demonstration: false,
+    // Organisateur fictif (annuaire de démonstration) : la campagne est affichée « Exemple fictif (démo) »
+    demonstration: c.organisateur.origine === 'demonstration',
   };
 }
 

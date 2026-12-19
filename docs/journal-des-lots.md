@@ -642,3 +642,29 @@ D'après la documentation Swagger de l'API Sira (OpenAPI 1.0.0) et les conseils 
   - sans orientation dans `referrals`, le texte de la réponse cite une structure (« Centre de Santé de la Mère et de l'Enfant, Gbegamey »), en double, présentée comme « structure partenaire » / « ressource Care4All » ;
   - « Bonjour, je suis Sira » répété à chaque message d'une même conversation ;
   - orientations parfois sans rapport (« Et est-ce gratuit ? » → campagnes vaccination, hypertension, moustiquaires).
+
+## Sira : page des langues et panne d'hébergement (19/12/2026)
+
+- Page Sira : retrait des mentions « en cours d'évaluation » / « phase pilote » et des étiquettes « Écrit et vocal » / « Vocal uniquement ». Le fon et l'éwé restent proposés par note vocale (le champ écrit l'indique).
+- Le 18/12 vers 19 h 50, l'API Sira de staging répond 404 « modal-http: workspace … is disabled » sur toutes ses routes : l'espace d'hébergement Modal de l'équipe Sira est désactivé. Essais réels par langue (fr, en, fon, éwé) en attente de sa réactivation.
+- Correctif : un 404 non JSON (hébergeur) est désormais traité comme une indisponibilité (`SIRA_INJOIGNABLE`) au lieu de créer une tâche vide. Test ajouté (12/12 sur `sira.e2e-spec.ts`). Vitest 55/55, build et contrôle public : OK.
+
+## Fiches santé de l'équipe Sira et annuaire de démonstration (19/12/2026)
+
+- **19 fiches santé** ajoutées à `api/prisma/referentiel/contenus-sante.json` (32 au total) : phase de test, affichées « En cours de relecture médicale », chaque source pointe vers la page OMS correspondante (adresses vérifiées).
+- **Annuaire de démonstration** (données FICTIVES de l'équipe Sira : 25 professionnels, 14 structures, 8 campagnes), à la demande de l'équipe, pour les tests :
+  - nouvelle origine `demonstration` (migrations `20261219000000` et `20261219000100`, retour arrière dans `prisma/retour-arriere/`) ;
+  - garde-fous en base : jamais « vérifiée », aucune source officielle, aucun membre, campagnes fermées aux inscriptions ;
+  - aucun contact importé ; jamais servies en production ; exclues de la file de modération Studio ;
+  - affichage : étiquette « Exemple fictif (démo) » sur les cartes de l'annuaire, la fiche (avec avertissement), les campagnes et l'accueil.
+  - Commandes (dans `api/`) : `npm run demo:simuler`, puis `CONFIRMER_IMPORT_DEMO=oui npm run demo:importer` ; retrait complet : `CONFIRMER_IMPORT_DEMO=oui npm run demo:retirer`.
+- **Ordre pour remplir une base** : `npm run db:deploy`, `npm run db:seed`, `CONFIRMER_IMPORT_REFERENTIEL=oui npm run referentiel:importer`, `CONFIRMER_IMPORT_DEMO=oui npm run demo:importer`.
+- **Tests** : `test/demonstration.e2e-spec.ts` (6 tests), `src/api/activites.test.ts` (2 tests). Import essayé deux fois sur la base de test (idempotent).
+
+## Studio : approbation automatique pendant la phase de test (19/12/2026)
+
+- Pas encore d'équipe de vérification : avec `APPROBATION_STUDIO_AUTO_SECONDES=60` (interdit en production), une candidature Studio est approuvée automatiquement 60 s après son dépôt.
+- La date est enregistrée dans le dossier au dépôt (`approbationAutoLe`) : seules les candidatures déposées pendant que le réglage est actif sont concernées. Le serveur approuve à la relecture de la session (note « Approuvée automatiquement (phase de test…) ») ; une décision de la modération prise avant l'échéance l'emporte.
+- Écran « Suivi de candidature » : encadré « Phase de test » avec décompte (1:00 → 0:00), puis ouverture automatique du tableau de bord. Si la personne se connecte après l'échéance, elle arrive directement sur son tableau de bord.
+- À retirer avant le pilote (vérification humaine).
+- Tests : `api/test/approbation-test.e2e-spec.ts` (2), `configuration.spec.ts` (2), `src/components/studio/StudioSuivi.test.tsx` (2).

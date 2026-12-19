@@ -31,6 +31,7 @@ Les protections du projet n'acceptent les données de test que sur une base loca
   npm --prefix api run db:deploy
   npm --prefix api run db:seed
   CONFIRMER_IMPORT_REFERENTIEL=oui npm --prefix api run referentiel:importer
+  CONFIRMER_IMPORT_DEMO=oui npm --prefix api run demo:importer   # annuaire FICTIF de démonstration (facultatif)
   ```
 
   Les comptes de test, dont un modérateur, sont alors sur Internet : gardez le mot de passe aléatoire écrit dans `api/COMPTES-TEST.local.md`. Remettez ensuite les adresses locales dans `api/.env`.
@@ -51,6 +52,8 @@ Les protections du projet n'acceptent les données de test que sur une base loca
    PROXYS_DE_CONFIANCE=2
    SIRA_API_URL=https://dj-alone--sira-api.us-east.modal.run
    SIRA_API_KEY=<clé fournie par l'équipe IA pour l'application web>
+   # Phase de test : candidatures Studio approuvées automatiquement après 60 s (à retirer avant le pilote)
+   APPROBATION_STUDIO_AUTO_SECONDES=60
    ```
 
 4. **Networking** > **Generate Domain**, port 3000. `https://<adresse-api>/api/sante` doit répondre `{"statut":"ok","base":"ok"}`.

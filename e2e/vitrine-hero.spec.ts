@@ -54,6 +54,34 @@ test.describe('Hero — contenu de la maquette', () => {
     }
   });
 
+  test('« Installer l’application » toujours proposé : sans invitation du navigateur, il affiche les étapes à suivre', async ({ page }) => {
+    await page.goto('/');
+    const bouton = page.locator('#top').getByRole('button', { name: /Installer l’application/ });
+    await expect(bouton).toBeVisible();
+    await bouton.click();
+    const aide = page.getByRole('dialog', { name: 'Installer Care4All' });
+    await expect(aide).toBeVisible();
+    await expect(aide.getByText(/Sur ordinateur|Sur Android|Sur iPhone/).first()).toBeVisible();
+    await aide.getByRole('button', { name: 'J’ai compris' }).click();
+    await expect(aide).toBeHidden();
+  });
+
+  test('avec l’invitation du navigateur, le bouton lance l’installation directe', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('h1').waitFor();
+    await page.evaluate(() => {
+      const e = new Event('beforeinstallprompt', { cancelable: true }) as Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> };
+      e.prompt = async () => {
+        (window as unknown as { invitationOuverte: boolean }).invitationOuverte = true;
+      };
+      e.userChoice = Promise.resolve({ outcome: 'accepted' });
+      window.dispatchEvent(e);
+    });
+    await page.locator('#top').getByRole('button', { name: /Installer l’application/ }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { invitationOuverte?: boolean }).invitationOuverte)).toBe(true);
+    await expect(page.getByRole('dialog', { name: 'Installer Care4All' })).toHaveCount(0);
+  });
+
   test('quatre cartes : textes, liens vers les sections, « Échanger » sans lien', async ({ page }) => {
     await page.goto('/');
     const cartes = page.getByRole('list', { name: 'Ce que propose Care4All' });

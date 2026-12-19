@@ -30,3 +30,13 @@ export const Badge: React.FC<{ ton?: TonBadge; icone?: React.ReactNode; classNam
     {children}
   </span>
 );
+
+/** Étiquette des données FICTIVES (annuaire et campagnes de démonstration) : toujours visible, jamais ambiguë. */
+export const BadgeDemo: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <span
+    className={`inline-flex items-center rounded-full bg-[#FCE5EF] px-2 py-0.5 text-[0.6875rem] font-bold text-[#25232B] ${className}`}
+    title="Donnée inventée pour les tests et démonstrations : elle n’existe pas"
+  >
+    Exemple fictif (démo)
+  </span>
+);

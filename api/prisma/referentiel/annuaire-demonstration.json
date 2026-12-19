@@ -1,0 +1,1046 @@
+{
+ "_comment": "DONNÉES FICTIVES DE DÉMONSTRATION (hackathon). Aucun nom, lieu de soins ou contact réel. Remplacer par l'annuaire Care4All via SIRA_DIRECTORY_BASE_URL.",
+ "professionals": [
+  {
+   "id": "pro-001",
+   "name": "Dr Afiavi Hounkpè (démo)",
+   "specialty": "médecine générale",
+   "tags": [
+    "généraliste",
+    "paludisme",
+    "fièvre",
+    "typhoïde",
+    "diarrhée"
+   ],
+   "city": "Cotonou",
+   "district": "Akpakpa",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "fon"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Médecine générale – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-002",
+   "name": "Dr Rodrigue Agossou (démo)",
+   "specialty": "pédiatrie",
+   "tags": [
+    "enfant",
+    "bébé",
+    "vaccination",
+    "malnutrition",
+    "fièvre",
+    "toux"
+   ],
+   "city": "Cotonou",
+   "district": "Cadjèhoun",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "fon",
+    "anglais"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Pédiatrie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-003",
+   "name": "Mme Clarisse Dossou, sage-femme (démo)",
+   "specialty": "gynécologie",
+   "tags": [
+    "grossesse",
+    "CPN",
+    "sage-femme",
+    "accouchement",
+    "planification familiale",
+    "contraception"
+   ],
+   "city": "Cotonou",
+   "district": "Fidjrossè",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "fon"
+   ],
+   "hours": "Lun–sam 7h30–18h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Gynécologie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-004",
+   "name": "Dr Fernand Kiki (démo)",
+   "specialty": "cardiologie",
+   "tags": [
+    "hypertension",
+    "tension",
+    "cœur",
+    "AVC"
+   ],
+   "city": "Cotonou",
+   "district": "Ganhi",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "anglais"
+   ],
+   "hours": "Lun–ven 9h–16h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Cardiologie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-005",
+   "name": "Dr Nadège Ahouansou (démo)",
+   "specialty": "diabétologie",
+   "tags": [
+    "diabète",
+    "sucre",
+    "glycémie",
+    "nutrition"
+   ],
+   "city": "Cotonou",
+   "district": "Gbégamey",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "fon"
+   ],
+   "hours": "Mar–sam 8h–15h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Diabétologie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-006",
+   "name": "M. Gildas Tossou, psychologue clinicien (démo)",
+   "specialty": "santé mentale",
+   "tags": [
+    "stress",
+    "dépression",
+    "anxiété",
+    "deuil",
+    "suicide",
+    "addiction"
+   ],
+   "city": "Cotonou",
+   "district": "Haie Vive",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "anglais",
+    "fon"
+   ],
+   "hours": "Lun–ven 10h–18h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Santé mentale – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-007",
+   "name": "Dr Prisca Sossa (démo)",
+   "specialty": "dermatologie",
+   "tags": [
+    "peau",
+    "bouton",
+    "démangeaison",
+    "eczéma",
+    "mycose"
+   ],
+   "city": "Abomey-Calavi",
+   "district": "Godomey",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "fon"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Dermatologie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-008",
+   "name": "Dr Éric Zinsou (démo)",
+   "specialty": "médecine générale",
+   "tags": [
+    "généraliste",
+    "paludisme",
+    "hypertension",
+    "diabète"
+   ],
+   "city": "Abomey-Calavi",
+   "district": "Zogbadjè",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "fon"
+   ],
+   "hours": "Lun–sam 8h–19h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Médecine générale – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-009",
+   "name": "Dr Mariam Bio Sika (démo)",
+   "specialty": "pédiatrie",
+   "tags": [
+    "enfant",
+    "drépanocytose",
+    "vaccination",
+    "malnutrition"
+   ],
+   "city": "Parakou",
+   "district": "Banikanni",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "bariba",
+    "dendi"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Pédiatrie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-010",
+   "name": "Dr Ismaël Orou Gani (démo)",
+   "specialty": "médecine générale",
+   "tags": [
+    "généraliste",
+    "tuberculose",
+    "VIH",
+    "paludisme"
+   ],
+   "city": "Parakou",
+   "district": "Zongo",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "bariba"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Médecine générale – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-011",
+   "name": "Mme Rachida Adjovi, sage-femme (démo)",
+   "specialty": "gynécologie",
+   "tags": [
+    "grossesse",
+    "CPN",
+    "accouchement",
+    "post-partum",
+    "allaitement"
+   ],
+   "city": "Porto-Novo",
+   "district": "Ouando",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "goun",
+    "fon"
+   ],
+   "hours": "Lun–sam 7h30–18h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Gynécologie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-012",
+   "name": "Dr Hervé Gbaguidi (démo)",
+   "specialty": "ophtalmologie",
+   "tags": [
+    "œil",
+    "yeux",
+    "vue",
+    "lunettes",
+    "conjonctivite"
+   ],
+   "city": "Porto-Novo",
+   "district": "Djègan Kpèvi",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "goun"
+   ],
+   "hours": "Lun–ven 8h–14h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Ophtalmologie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-013",
+   "name": "Dr Bernadette Houngbo (démo)",
+   "specialty": "médecine générale",
+   "tags": [
+    "généraliste",
+    "paludisme",
+    "diarrhée",
+    "hypertension"
+   ],
+   "city": "Bohicon",
+   "district": "Zakpota",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "fon"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Médecine générale – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-014",
+   "name": "Dr Abdou Yarou (démo)",
+   "specialty": "médecine générale",
+   "tags": [
+    "généraliste",
+    "paludisme",
+    "méningite",
+    "malnutrition"
+   ],
+   "city": "Natitingou",
+   "district": "Yokossi",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "ditammari"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Médecine générale – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-015",
+   "name": "Dr Kossi Amegah (démo)",
+   "specialty": "médecine générale",
+   "tags": [
+    "généraliste",
+    "paludisme",
+    "typhoïde",
+    "fièvre"
+   ],
+   "city": "Lomé",
+   "district": "Bè",
+   "country": "TG",
+   "languages": [
+    "français",
+    "éwé",
+    "mina"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Médecine générale – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-016",
+   "name": "Dr Akossiwa Lawson (démo)",
+   "specialty": "pédiatrie",
+   "tags": [
+    "enfant",
+    "bébé",
+    "vaccination",
+    "toux",
+    "diarrhée",
+    "malnutrition"
+   ],
+   "city": "Lomé",
+   "district": "Tokoin",
+   "country": "TG",
+   "languages": [
+    "français",
+    "éwé",
+    "mina",
+    "anglais"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Pédiatrie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-017",
+   "name": "Mme Enyonam Agbeko, sage-femme (démo)",
+   "specialty": "gynécologie",
+   "tags": [
+    "grossesse",
+    "CPN",
+    "accouchement",
+    "contraception",
+    "planification familiale"
+   ],
+   "city": "Lomé",
+   "district": "Adidogomé",
+   "country": "TG",
+   "languages": [
+    "français",
+    "éwé"
+   ],
+   "hours": "Lun–sam 7h30–18h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Gynécologie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-018",
+   "name": "Dr Yao Kpodar (démo)",
+   "specialty": "cardiologie",
+   "tags": [
+    "hypertension",
+    "tension",
+    "cœur"
+   ],
+   "city": "Lomé",
+   "district": "Kodjoviakopé",
+   "country": "TG",
+   "languages": [
+    "français",
+    "éwé",
+    "anglais"
+   ],
+   "hours": "Lun–ven 9h–16h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Cardiologie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-019",
+   "name": "Dr Délali Mensah (démo)",
+   "specialty": "diabétologie",
+   "tags": [
+    "diabète",
+    "sucre",
+    "glycémie"
+   ],
+   "city": "Lomé",
+   "district": "Hédzranawoé",
+   "country": "TG",
+   "languages": [
+    "français",
+    "éwé"
+   ],
+   "hours": "Mar–sam 8h–15h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Diabétologie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-020",
+   "name": "Mme Afi Gbeasor, psychologue (démo)",
+   "specialty": "santé mentale",
+   "tags": [
+    "stress",
+    "dépression",
+    "anxiété",
+    "deuil",
+    "suicide"
+   ],
+   "city": "Lomé",
+   "district": "Nyékonakpoè",
+   "country": "TG",
+   "languages": [
+    "français",
+    "éwé",
+    "anglais"
+   ],
+   "hours": "Lun–ven 10h–18h",
+   "teleconsultation": true,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Santé mentale – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-021",
+   "name": "Dr Essowè Tchalla (démo)",
+   "specialty": "médecine générale",
+   "tags": [
+    "généraliste",
+    "paludisme",
+    "tuberculose",
+    "VIH"
+   ],
+   "city": "Kara",
+   "district": "Tomdè",
+   "country": "TG",
+   "languages": [
+    "français",
+    "kabiyè"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Médecine générale – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-022",
+   "name": "Dr Fousseni Ouro-Agoro (démo)",
+   "specialty": "pédiatrie",
+   "tags": [
+    "enfant",
+    "vaccination",
+    "malnutrition",
+    "méningite"
+   ],
+   "city": "Sokodé",
+   "district": "Komah",
+   "country": "TG",
+   "languages": [
+    "français",
+    "tem"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Pédiatrie – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-023",
+   "name": "Dr Komlan Adzoh (démo)",
+   "specialty": "médecine générale",
+   "tags": [
+    "généraliste",
+    "paludisme",
+    "hypertension",
+    "diabète"
+   ],
+   "city": "Kpalimé",
+   "district": "Nyivémé",
+   "country": "TG",
+   "languages": [
+    "français",
+    "éwé"
+   ],
+   "hours": "Lun–ven 8h–17h, sam 8h–12h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Médecine générale – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-024",
+   "name": "Dr Ama Dzifa Agbodjan (démo)",
+   "specialty": "dentaire",
+   "tags": [
+    "dent",
+    "dents",
+    "gencive",
+    "carie",
+    "douleur dentaire"
+   ],
+   "city": "Lomé",
+   "district": "Bè Kpota",
+   "country": "TG",
+   "languages": [
+    "français",
+    "éwé"
+   ],
+   "hours": "Lun–ven 8h–17h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Dentaire – profil de démonstration Care4All",
+   "demo": true
+  },
+  {
+   "id": "pro-025",
+   "name": "Dr Sènan Assogba (démo)",
+   "specialty": "dentaire",
+   "tags": [
+    "dent",
+    "dents",
+    "gencive",
+    "carie"
+   ],
+   "city": "Cotonou",
+   "district": "Jéricho",
+   "country": "BJ",
+   "languages": [
+    "français",
+    "fon"
+   ],
+   "hours": "Lun–ven 8h–17h",
+   "teleconsultation": false,
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Dentaire – profil de démonstration Care4All",
+   "demo": true
+  }
+ ],
+ "facilities": [
+  {
+   "id": "fac-001",
+   "name": "Centre de santé Les Palmiers (démo)",
+   "type": "centre de santé",
+   "specialty": "médecine générale",
+   "tags": [
+    "urgences",
+    "généraliste",
+    "pédiatrie",
+    "maternité",
+    "vaccination",
+    "TDR paludisme",
+    "laboratoire"
+   ],
+   "city": "Cotonou",
+   "district": "Akpakpa",
+   "country": "BJ",
+   "hours": "24h/24 pour les urgences",
+   "services": "Consultations, urgences, maternité, vaccination, laboratoire",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Centre de santé de démonstration avec permanence 24h/24",
+   "demo": true
+  },
+  {
+   "id": "fac-002",
+   "name": "Clinique Mère-Enfant Atinkpahoun (démo)",
+   "type": "clinique",
+   "specialty": "gynécologie",
+   "tags": [
+    "maternité",
+    "grossesse",
+    "CPN",
+    "accouchement",
+    "pédiatrie",
+    "néonatologie",
+    "planification familiale"
+   ],
+   "city": "Cotonou",
+   "district": "Cadjèhoun",
+   "country": "BJ",
+   "hours": "24h/24",
+   "services": "CPN, accouchements, néonatologie, planification familiale",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Clinique mère-enfant de démonstration",
+   "demo": true
+  },
+  {
+   "id": "fac-003",
+   "name": "Hôpital de zone Sèmè-Littoral (démo)",
+   "type": "hôpital",
+   "specialty": "médecine générale",
+   "tags": [
+    "urgences",
+    "hospitalisation",
+    "chirurgie",
+    "radiologie",
+    "tuberculose",
+    "VIH"
+   ],
+   "city": "Porto-Novo",
+   "district": "Ouando",
+   "country": "BJ",
+   "hours": "24h/24",
+   "services": "Urgences, hospitalisation, chirurgie, imagerie, dépistage VIH et tuberculose",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Hôpital de démonstration de référence pour la zone",
+   "demo": true
+  },
+  {
+   "id": "fac-004",
+   "name": "Centre de santé Arc-en-ciel Calavi (démo)",
+   "type": "centre de santé",
+   "specialty": "médecine générale",
+   "tags": [
+    "généraliste",
+    "pédiatrie",
+    "vaccination",
+    "diarrhée",
+    "laboratoire"
+   ],
+   "city": "Abomey-Calavi",
+   "district": "Zogbadjè",
+   "country": "BJ",
+   "hours": "Lun–sam 7h–20h",
+   "services": "Consultations, vaccination, laboratoire, soins infirmiers",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Centre de santé de quartier de démonstration",
+   "demo": true
+  },
+  {
+   "id": "fac-005",
+   "name": "Hôpital de zone Borgou-Nord (démo)",
+   "type": "hôpital",
+   "specialty": "médecine générale",
+   "tags": [
+    "urgences",
+    "pédiatrie",
+    "drépanocytose",
+    "malnutrition",
+    "maternité",
+    "tuberculose"
+   ],
+   "city": "Parakou",
+   "district": "Banikanni",
+   "country": "BJ",
+   "hours": "24h/24",
+   "services": "Urgences, pédiatrie, maternité, centre de récupération nutritionnelle",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Hôpital de démonstration du nord Bénin",
+   "demo": true
+  },
+  {
+   "id": "fac-006",
+   "name": "Centre de santé Zou-Collines (démo)",
+   "type": "centre de santé",
+   "specialty": "médecine générale",
+   "tags": [
+    "urgences",
+    "maternité",
+    "vaccination",
+    "paludisme"
+   ],
+   "city": "Bohicon",
+   "district": "Zakpota",
+   "country": "BJ",
+   "hours": "24h/24 pour les urgences",
+   "services": "Consultations, maternité, vaccination",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Centre de santé de démonstration",
+   "demo": true
+  },
+  {
+   "id": "fac-007",
+   "name": "Pharmacie de garde Le Baobab (démo)",
+   "type": "pharmacie",
+   "specialty": "pharmacie",
+   "tags": [
+    "pharmacie",
+    "médicaments",
+    "garde",
+    "SRO",
+    "moustiquaire"
+   ],
+   "city": "Cotonou",
+   "district": "Ganhi",
+   "country": "BJ",
+   "hours": "Garde selon le tour de garde",
+   "services": "Délivrance de médicaments, conseil",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Pharmacie de démonstration",
+   "demo": true
+  },
+  {
+   "id": "fac-008",
+   "name": "Centre d'écoute et de santé mentale Espérance (démo)",
+   "type": "centre spécialisé",
+   "specialty": "santé mentale",
+   "tags": [
+    "santé mentale",
+    "dépression",
+    "suicide",
+    "addiction",
+    "écoute"
+   ],
+   "city": "Cotonou",
+   "district": "Haie Vive",
+   "country": "BJ",
+   "hours": "Lun–sam 8h–20h",
+   "services": "Écoute, consultations psychologiques et psychiatriques",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Centre de démonstration ; en cas de danger immédiat, aller aux urgences",
+   "demo": true
+  },
+  {
+   "id": "fac-009",
+   "name": "Centre de santé Agoè-Nyivé (démo)",
+   "type": "centre de santé",
+   "specialty": "médecine générale",
+   "tags": [
+    "urgences",
+    "généraliste",
+    "pédiatrie",
+    "vaccination",
+    "maternité",
+    "laboratoire"
+   ],
+   "city": "Lomé",
+   "district": "Agoè",
+   "country": "TG",
+   "hours": "24h/24 pour les urgences",
+   "services": "Consultations, urgences, maternité, vaccination, laboratoire",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Centre de santé de démonstration",
+   "demo": true
+  },
+  {
+   "id": "fac-010",
+   "name": "Clinique Mère-Enfant Kékéli (démo)",
+   "type": "clinique",
+   "specialty": "gynécologie",
+   "tags": [
+    "maternité",
+    "grossesse",
+    "CPN",
+    "accouchement",
+    "pédiatrie",
+    "planification familiale"
+   ],
+   "city": "Lomé",
+   "district": "Tokoin",
+   "country": "TG",
+   "hours": "24h/24",
+   "services": "CPN, accouchements, pédiatrie, planification familiale",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Clinique mère-enfant de démonstration",
+   "demo": true
+  },
+  {
+   "id": "fac-011",
+   "name": "Hôpital régional Lomé-Commune (démo)",
+   "type": "hôpital",
+   "specialty": "médecine générale",
+   "tags": [
+    "urgences",
+    "hospitalisation",
+    "chirurgie",
+    "cardiologie",
+    "diabète",
+    "tuberculose",
+    "VIH"
+   ],
+   "city": "Lomé",
+   "district": "Bè",
+   "country": "TG",
+   "hours": "24h/24",
+   "services": "Urgences, hospitalisation, spécialités, dépistage VIH et tuberculose",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Hôpital de démonstration de référence",
+   "demo": true
+  },
+  {
+   "id": "fac-012",
+   "name": "Centre de santé Kara-Centre (démo)",
+   "type": "centre de santé",
+   "specialty": "médecine générale",
+   "tags": [
+    "urgences",
+    "maternité",
+    "vaccination",
+    "paludisme",
+    "malnutrition"
+   ],
+   "city": "Kara",
+   "district": "Tomdè",
+   "country": "TG",
+   "hours": "24h/24 pour les urgences",
+   "services": "Consultations, maternité, vaccination, nutrition",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Centre de santé de démonstration",
+   "demo": true
+  },
+  {
+   "id": "fac-013",
+   "name": "Centre de santé Kpalimé-Plateaux (démo)",
+   "type": "centre de santé",
+   "specialty": "médecine générale",
+   "tags": [
+    "généraliste",
+    "vaccination",
+    "maternité",
+    "paludisme"
+   ],
+   "city": "Kpalimé",
+   "district": "Nyivémé",
+   "country": "TG",
+   "hours": "Lun–sam 7h–20h",
+   "services": "Consultations, maternité, vaccination",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Centre de santé de démonstration",
+   "demo": true
+  },
+  {
+   "id": "fac-014",
+   "name": "Pharmacie de garde Le Flamboyant (démo)",
+   "type": "pharmacie",
+   "specialty": "pharmacie",
+   "tags": [
+    "pharmacie",
+    "médicaments",
+    "garde",
+    "SRO",
+    "moustiquaire"
+   ],
+   "city": "Lomé",
+   "district": "Tokoin",
+   "country": "TG",
+   "hours": "Garde selon le tour de garde",
+   "services": "Délivrance de médicaments, conseil",
+   "contact": "Rendez-vous via l'application Care4All",
+   "description": "Pharmacie de démonstration",
+   "demo": true
+  }
+ ],
+ "campaigns": [
+  {
+   "id": "camp-001",
+   "name": "Campagne de vaccination de rattrapage – enfants de 0 à 5 ans (démo)",
+   "tags": [
+    "vaccination",
+    "enfant",
+    "rougeole",
+    "polio",
+    "rattrapage"
+   ],
+   "city": "Cotonou",
+   "country": "BJ",
+   "starts_at": "2026-12-01",
+   "ends_at": "2027-02-28",
+   "where": "Centres de santé participants de Cotonou",
+   "description": "Vaccins de routine gratuits pour les enfants en retard sur leur calendrier. Apporter le carnet de vaccination.",
+   "demo": true
+  },
+  {
+   "id": "camp-002",
+   "name": "Distribution de moustiquaires imprégnées (démo)",
+   "tags": [
+    "paludisme",
+    "moustiquaire",
+    "prévention"
+   ],
+   "city": "Abomey-Calavi",
+   "country": "BJ",
+   "starts_at": "2026-11-15",
+   "ends_at": "2027-01-31",
+   "where": "Mairie et centres de santé d'Abomey-Calavi",
+   "description": "Une moustiquaire imprégnée par ménage inscrit. Venir avec une pièce d'identité.",
+   "demo": true
+  },
+  {
+   "id": "camp-003",
+   "name": "Dépistage gratuit hypertension et diabète (démo)",
+   "tags": [
+    "dépistage",
+    "hypertension",
+    "tension",
+    "diabète",
+    "glycémie"
+   ],
+   "city": "Porto-Novo",
+   "country": "BJ",
+   "starts_at": "2026-12-10",
+   "ends_at": "2027-01-15",
+   "where": "Hôpital de zone Sèmè-Littoral (démo)",
+   "description": "Mesure de la tension et de la glycémie, conseils, orientation si besoin.",
+   "demo": true
+  },
+  {
+   "id": "camp-004",
+   "name": "Semaine de la santé de la mère et de l'enfant (démo)",
+   "tags": [
+    "grossesse",
+    "CPN",
+    "vaccination",
+    "nutrition",
+    "enfant",
+    "vitamine A"
+   ],
+   "city": "Parakou",
+   "country": "BJ",
+   "starts_at": "2027-01-12",
+   "ends_at": "2027-01-18",
+   "where": "Centres de santé de Parakou",
+   "description": "CPN, vaccination, supplémentation en vitamine A, dépistage de la malnutrition.",
+   "demo": true
+  },
+  {
+   "id": "camp-005",
+   "name": "Dépistage VIH gratuit et confidentiel (démo)",
+   "tags": [
+    "VIH",
+    "dépistage",
+    "IST",
+    "sida"
+   ],
+   "city": "Lomé",
+   "country": "TG",
+   "starts_at": "2026-12-01",
+   "ends_at": "2027-03-31",
+   "where": "Hôpital régional Lomé-Commune (démo)",
+   "description": "Test rapide gratuit et confidentiel, résultat le jour même, accompagnement.",
+   "demo": true
+  },
+  {
+   "id": "camp-006",
+   "name": "Campagne de vaccination de rattrapage – enfants (démo)",
+   "tags": [
+    "vaccination",
+    "enfant",
+    "rougeole",
+    "polio",
+    "rattrapage"
+   ],
+   "city": "Lomé",
+   "country": "TG",
+   "starts_at": "2026-12-01",
+   "ends_at": "2027-02-28",
+   "where": "Centres de santé participants de Lomé",
+   "description": "Vaccins de routine gratuits pour les enfants en retard. Apporter le carnet.",
+   "demo": true
+  },
+  {
+   "id": "camp-007",
+   "name": "Dépistage hypertension et diabète (démo)",
+   "tags": [
+    "dépistage",
+    "hypertension",
+    "diabète"
+   ],
+   "city": "Kara",
+   "country": "TG",
+   "starts_at": "2027-01-05",
+   "ends_at": "2027-02-05",
+   "where": "Centre de santé Kara-Centre (démo)",
+   "description": "Mesure gratuite de la tension et de la glycémie.",
+   "demo": true
+  },
+  {
+   "id": "camp-008",
+   "name": "Journées de planification familiale (démo)",
+   "tags": [
+    "planification familiale",
+    "contraception",
+    "sage-femme"
+   ],
+   "city": "Lomé",
+   "country": "TG",
+   "starts_at": "2027-01-20",
+   "ends_at": "2027-01-31",
+   "where": "Clinique Mère-Enfant Kékéli (démo)",
+   "description": "Information et accès aux méthodes de contraception, conseil confidentiel.",
+   "demo": true
+  }
+ ]
+}

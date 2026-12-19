@@ -11,19 +11,22 @@ const insensible = (valeur: string) => ({ contains: valeur, mode: 'insensitive' 
 
 /**
  * Règles de visibilité publiques — définies UNE fois ici et utilisées partout :
- * - organisation : Studio approuvée par la modération, OU référence publique au statut éditorial « publié » ;
- *   dans les deux cas avec une page publiée ;
+ * - organisation : Studio approuvée par la modération, OU référence publique au statut éditorial « publié »,
+ *   OU (hors production) fiche de démonstration publiée ; dans tous les cas avec une page publiée ;
  * - campagne : publiée ET organisateur visible (Studio approuvé ou référence publique publiée) ;
  *   par défaut, uniquement celles qui ne sont pas terminées ;
  * - contenu : publié, donc relu (contrainte en base) — sauf « phase de test » (publié avant relecture,
  *   sources obligatoires), JAMAIS servi en production.
  */
-const ORGANISATEUR_VISIBLE: Prisma.OrganisationWhereInput = {
+export const organisateurVisible = (environnement = process.env.NODE_ENV): Prisma.OrganisationWhereInput => ({
   OR: [
     { origineProfil: 'studio', statutVerification: 'approuve' },
     { origineProfil: 'reference_publique', statutEditorial: 'publie' },
+    // Fiches FICTIVES de démonstration : jamais servies en production (comme les contenus « phase de test »).
+    ...(environnement === 'production' ? [] : [{ origineProfil: 'demonstration' as const, statutEditorial: 'publie' as const }]),
   ],
-};
+});
+const ORGANISATEUR_VISIBLE = organisateurVisible();
 export const ORGANISATION_VISIBLE: Prisma.OrganisationWhereInput = {
   AND: [ORGANISATEUR_VISIBLE, { page: { is: { publieLe: { not: null } } } }],
 };

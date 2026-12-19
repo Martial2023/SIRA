@@ -60,7 +60,11 @@ export type StatutInscription = 'confirmee' | 'annulee' | 'presente' | 'absente'
  *   l'organisation. Elle n'est NI partenaire, NI titulaire d'un compte, NI vérifiée par la modération Studio,
  *   et ne publie pas de campagne : Care4All peut seulement y signaler, avec leur source, des campagnes réelles.
  */
-export type OrigineProfil = 'studio' | 'reference_publique';
+/**
+ * - `demonstration` : fiche FICTIVE (tests et démonstrations) — toujours affichée « Exemple fictif (démo) »,
+ *   jamais vérifiée, sans inscription, jamais servie en production.
+ */
+export type OrigineProfil = 'studio' | 'reference_publique' | 'demonstration';
 
 /** Source publique d'une fiche de référence (site officiel consulté et date de vérification). */
 export interface SourcePublique {

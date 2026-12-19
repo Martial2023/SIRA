@@ -31,6 +31,7 @@ Les protections du projet n'acceptent les données de test que sur une base loca
   npm --prefix api run db:deploy
   npm --prefix api run db:seed
   CONFIRMER_IMPORT_REFERENTIEL=oui npm --prefix api run referentiel:importer
+  CONFIRMER_IMPORT_DEMO=oui npm --prefix api run demo:importer   # annuaire FICTIF de démonstration (facultatif)
   ```
 
   Les comptes de test, dont un modérateur, sont alors sur Internet : gardez le mot de passe aléatoire écrit dans `api/COMPTES-TEST.local.md`. Remettez ensuite les adresses locales dans `api/.env`.

@@ -26,12 +26,15 @@ import { enregistrerLocalite, LOCALITES, lireLocalite } from '../../lib/localite
 import { prenomSession, useSession } from '../../lib/session';
 import { EditorialIllustration } from '../EditorialIllustrations';
 import { Stagger, StaggerItem, liftable, iconHover } from '../motion/primitives';
-import { Badge, BarreRecherche, BoutonIcone, CarteIllustree, EtatErreur, EtatVide, Modale, SqueletteCarte, useToast } from '../ui';
+import { Badge, BadgeDemo as BadgeFictif, BarreRecherche, BoutonIcone, CarteIllustree, EtatErreur, EtatVide, Modale, SqueletteCarte, useToast } from '../ui';
 import { motionTokens } from '../../theme/theme';
 
 const { ease } = motionTokens;
 
 const ICONE_THEME: Record<string, typeof BookOpen> = { capsule: BookOpen, article: BookOpen, video: PlayCircle };
+/** Campagne d'un organisateur fictif (annuaire de démonstration) : la route publique renvoie son origine. */
+const estDemo = (c: CampagneResume) => (c as CampagneResume & { organisateur?: { origine?: string } }).organisateur?.origine === 'demonstration';
+
 const TEINTE_TYPE_CAMPAGNE: Record<CampagneResume['type'], { fond: string; plein: string; icone: typeof Calendar; label: string }> = {
   depistage: { fond: '#DDF5F2', plein: '#16B5B5', icone: Microscope, label: 'Dépistage' },
   collecte_sang: { fond: '#FCE5EF', plein: '#E94E91', icone: Droplets, label: 'Don de sang' },
@@ -259,6 +262,7 @@ export const PwaAccueil: React.FC<{ onChangeTab: (t: PwaTabId) => void; siraUrl:
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-display font-bold leading-snug">{c.titre}</span>
+                          {estDemo(c) && <BadgeFictif className="mt-1" />}
                           <span className="block text-sm text-[#625C6B]">
                             {formatDate(c.debut).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} • {c.ville}
                           </span>
@@ -321,6 +325,7 @@ export const PwaAccueil: React.FC<{ onChangeTab: (t: PwaTabId) => void; siraUrl:
                         </span>
                       </span>
                       <span className="font-display font-bold text-lg leading-snug">{c.titre}</span>
+                      {estDemo(c) && <BadgeFictif className="self-start" />}
                       <span className="mt-auto text-sm font-semibold">
                         {t.label} • {c.ville}
                         {typeof c.placesRestantes === 'number' ? ` • ${c.placesRestantes} places` : ''}

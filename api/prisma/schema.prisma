@@ -45,10 +45,12 @@ enum RoleMembre {
   contributeur
 }
 
-/// Origine d'une fiche : compte Studio, ou référence publique rédigée par Care4All (jamais partenaire).
+/// Origine d'une fiche : compte Studio, référence publique rédigée par Care4All (jamais partenaire), ou fiche
+/// FICTIVE de démonstration (jamais vérifiée, sans membre, sans inscription, jamais servie en production).
 enum OrigineProfil {
   studio
   reference_publique
+  demonstration
 }
 
 enum StatutRevendication {

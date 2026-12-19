@@ -50,7 +50,8 @@ export class ModerationController {
   liste(@Query('statut') statut?: StatutVerification) {
     if (statut && !Object.values(StatutVerification).includes(statut)) throw erreurApi(400, 'VALIDATION', 'Statut inconnu.');
     return this.prisma.organisation.findMany({
-      where: statut ? { statutVerification: statut } : undefined,
+      // Candidatures Studio uniquement : références publiques et fiches de démonstration ont leurs propres circuits.
+      where: { origineProfil: 'studio', ...(statut ? { statutVerification: statut } : {}) },
       select: {
         id: true,
         nom: true,
@@ -90,7 +91,7 @@ export class ModerationController {
   @Patch('organisations/:id')
   async decider(@Param('id', ParseUUIDPipe) id: string, @Body() d: DecisionDto) {
     const org = await this.prisma.organisation.findUnique({ where: { id } });
-    if (!org) throw erreurApi(404, 'INTROUVABLE', 'Organisation introuvable.');
+    if (!org || org.origineProfil !== 'studio') throw erreurApi(404, 'INTROUVABLE', 'Organisation introuvable.');
     return this.prisma.organisation.update({
       where: { id },
       data: { statutVerification: d.statut, noteModeration: d.note ?? null },
@@ -102,7 +103,7 @@ export class ModerationController {
   @ApiOperation({ summary: 'Mettre en avant (ou non) un acteur dans l’annuaire' })
   async mettreEnAvant(@Param('id', ParseUUIDPipe) id: string, @Body() d: MiseEnAvantDto) {
     const org = await this.prisma.organisation.findUnique({ where: { id } });
-    if (!org) throw erreurApi(404, 'INTROUVABLE', 'Organisation introuvable.');
+    if (!org || org.origineProfil !== 'studio') throw erreurApi(404, 'INTROUVABLE', 'Organisation introuvable.');
     return this.prisma.organisation.update({ where: { id }, data: { enAvant: d.enAvant }, select: { id: true, nom: true, enAvant: true } });
   }
 

@@ -5,7 +5,7 @@ import { apiFetch } from '../../api/http';
 import { DOMAINES_ANNUAIRE, type ActeurResume, type FicheOrganisation, type PageResultats, type TypeOrganisation } from '../../api/contrats-publics';
 import { MODE_APERCU, ServiceNonConnecteError } from '../../lib/auth';
 import { theme } from '../../theme/theme';
-import { BarreRecherche, EtatErreur, EtatVide, SqueletteCarte } from '../ui';
+import { BadgeDemo, BarreRecherche, EtatErreur, EtatVide, SqueletteCarte } from '../ui';
 
 const LIBELLES: Record<TypeOrganisation, string> = { ong: 'ONG', expert: 'Expert de santé', structure: 'Structure sanitaire' };
 const FILTRES: { id: TypeOrganisation | 'tous'; label: string }[] = [
@@ -193,6 +193,7 @@ export const PwaAnnuaire: React.FC = () => {
                       <BookOpen className="w-3.5 h-3.5" aria-hidden="true" /> Référence publique
                     </span>
                   )}
+                  {a.origine === 'demonstration' && <BadgeDemo />}
                 </div>
                 <div className="font-display font-bold text-base">{a.nom}</div>
                 {(a.ville || a.pays) && (
@@ -286,9 +287,18 @@ const FicheActeur: React.FC<{ slug: string; onFermer: () => void }> = ({ slug, o
               {fiche.verifie ? ' • Vérifié par Care4All' : ''}
               {fiche.origine === 'reference_publique' ? ' • Fiche de référence publique' : ''}
             </div>
+            {fiche.origine === 'demonstration' && <BadgeDemo />}
             <h2 className="font-display font-bold text-xl">{fiche.nom}</h2>
             {fiche.accroche && <p className="text-sm" style={{ color: p.muted }}>{fiche.accroche}</p>}
           </div>
+          {fiche.origine === 'demonstration' && (
+            <div className="text-xs p-3 rounded-xl border space-y-1" style={{ borderColor: '#F5C2D7', backgroundColor: '#FCE5EF' }} role="note">
+              <p>
+                <strong>Exemple fictif de démonstration.</strong> Cette fiche a été inventée pour tester Care4All : ce professionnel ou
+                cette structure n’existe pas. Ne cherchez pas à le contacter ni à vous y rendre.
+              </p>
+            </div>
+          )}
           {fiche.origine === 'reference_publique' && (
             <div className="text-xs p-3 rounded-xl border bg-white space-y-1" style={{ borderColor: p.border }} role="note">
               <p>

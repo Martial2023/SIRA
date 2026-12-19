@@ -4,7 +4,7 @@
  */
 export { Bouton, BoutonIcone } from './Bouton';
 export type { VarianteBouton, TailleBouton } from './Bouton';
-export { Badge } from './Badge';
+export { Badge, BadgeDemo } from './Badge';
 export type { TonBadge } from './Badge';
 export { Carte, CarteIllustree, TEINTES } from './Cartes';
 export type { Teinte } from './Cartes';

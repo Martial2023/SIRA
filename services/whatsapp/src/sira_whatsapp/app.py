@@ -19,6 +19,7 @@ from sira_whatsapp.config import Settings
 from sira_whatsapp.evolution import EvolutionClient, IncomingMessage, parse_webhook
 from sira_whatsapp.logs import log_event
 from sira_whatsapp.pipeline import Pipeline, Sender
+from sira_whatsapp.voice import FrenchVoice
 
 # Aucune mesure OpenTelemetry de FastAPI : rien ne doit décrire les requêtes reçues.
 _NO_TELEMETRY = {"tracing": False, "metrics": False, "logs": False}
@@ -45,7 +46,8 @@ def create_app(settings: Settings, *, brain: Brain | None = None, sender: Sender
     sender = sender or EvolutionClient(
         settings.evolution_api_url, settings.evolution_api_key, settings.evolution_instance, client
     )
-    pipeline = Pipeline(settings, brain, sender)
+    speak = FrenchVoice(settings.sira_voice_model) if settings.sira_voice_model else None
+    pipeline = Pipeline(settings, brain, sender, speak=speak)
     tasks: set[asyncio.Task] = set()
     expected_secret = settings.webhook_secret.get_secret_value().encode()
 

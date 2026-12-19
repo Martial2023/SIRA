@@ -17,12 +17,13 @@ from typing import Any
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
-from sira_whatsapp.brains.base import BrainError, BrainSafetyNotice
+from sira_whatsapp.brains.base import BrainError, BrainNoSpeech, BrainSafetyNotice, VoiceReply, VoiceRequest
 from sira_whatsapp.contract import BrainRequest, BrainResponse, Card, OutMessage
 from sira_whatsapp.render import MAX_CARDS
 
 COUNTRY = "BJ"
 REQUEST_TIMEOUT = 30.0  # une seule requête HTTP ; l'attente totale est réglée par SIRA_BRAIN_TIMEOUT
+UPLOAD_TIMEOUT = 60.0  # envoi d'une note vocale
 MAX_RETRY_AFTER = 30.0
 _JOB_ID = re.compile(r"[A-Za-z0-9_-]{1,100}")
 
@@ -36,6 +37,10 @@ class _Result(BaseModel):
     emergency: bool = False
     referrals: list[Any] = Field(default_factory=list)
     sources: list[Any] = Field(default_factory=list)
+    reply_pivot: str | None = None  # réponse en français quand `reply` est en fon ou en éwé
+    transcript: str | None = None
+    transcript_translation: str | None = None
+    audio: dict | None = None
 
 
 class _Referral(BaseModel):
@@ -114,8 +119,9 @@ def _to_response(raw: Any) -> BrainResponse:
         return BrainResponse(conversation_id=data.session_id,
                              messages=[OutMessage(type="safety_notice", content="urgence signalée par Sira")])
     messages = []
-    if data.reply.strip():
-        messages.append(OutMessage(type="text", content=data.reply, sources=_source_labels(data.sources)))
+    text = data.reply_pivot or data.reply
+    if text.strip():
+        messages.append(OutMessage(type="text", content=text, sources=_source_labels(data.sources)))
     cards = [c for c in map(_card, data.referrals) if c][:MAX_CARDS]
     if cards:
         messages.append(OutMessage(type="cards", content=[c.model_dump() for c in cards]))
@@ -154,8 +160,8 @@ class SiraApiBrain:
         self._clock = clock
 
     async def _request(self, method: str, path: str, **kwargs) -> httpx.Response:
-        return await self._client.request(method, self._base + path, headers=self._headers,
-                                          timeout=REQUEST_TIMEOUT, **kwargs)
+        kwargs.setdefault("timeout", REQUEST_TIMEOUT)
+        return await self._client.request(method, self._base + path, headers=self._headers, **kwargs)
 
     async def warmup(self) -> None:
         """Réveille les modèles à l'avance. Sans effet visible en cas d'échec."""
@@ -164,12 +170,12 @@ class SiraApiBrain:
         except httpx.HTTPError:
             pass
 
-    async def _submit(self, body: dict) -> httpx.Response:
+    async def _submit(self, path: str, **kwargs) -> httpx.Response:
         try:
-            response = await self._request("POST", "/v1/chat/async", json=body)
+            response = await self._request("POST", path, **kwargs)
             if response.status_code == 503:
                 await self._sleep(_retry_after(response))
-                response = await self._request("POST", "/v1/chat/async", json=body)
+                response = await self._request("POST", path, **kwargs)
         except httpx.HTTPError as exc:
             raise BrainError(f"API Sira injoignable ({type(exc).__name__})") from None
         if response.status_code not in (200, 202):
@@ -177,8 +183,7 @@ class SiraApiBrain:
         return response
 
     async def reply(self, req: BrainRequest) -> BrainResponse:
-        deadline = self._clock() + self._timeout
-        job = _json_object(await self._submit({
+        return _to_response(await self._run("/v1/chat/async", json={
             "message": req.message.content,
             "session_id": req.conversation_id,
             "user_id": req.channel_user_ref,  # référence anonyme (HMAC), jamais le numéro
@@ -186,6 +191,26 @@ class SiraApiBrain:
             "country": COUNTRY,
             "response_mode": "text",
         }))
+
+    async def reply_voice(self, req: VoiceRequest) -> VoiceReply:
+        # En français et en anglais, la voix de Sira est masculine : seul le texte est demandé.
+        mode = "both" if req.language in ("fon", "ewe") else "text"
+        form = {"language": req.language, "user_id": req.channel_user_ref, "channel": "whatsapp", "country": COUNTRY,
+                "response_mode": mode, "voice_language": req.language, "audio_format": "ogg"}
+        if req.conversation_id:
+            form["session_id"] = req.conversation_id
+        result = await self._run("/v1/chat/voice/async", data=form, timeout=UPLOAD_TIMEOUT,
+                                 files={"audio": ("note.ogg", req.audio, req.mime_type)})
+        response = _to_response(result)
+        data = _Result.model_validate(result)
+        audio = (data.audio or {}).get("base64")
+        return VoiceReply(response, (data.transcript_translation or data.transcript or "").strip() or None,
+                          audio if isinstance(audio, str) and audio else None)
+
+    async def _run(self, path: str, **kwargs) -> Any:
+        """Soumet la demande puis attend son résultat."""
+        deadline = self._clock() + self._timeout
+        job = _json_object(await self._submit(path, **kwargs))
         job_id, interval = job.get("job_id"), job.get("poll_interval_s")
         if not isinstance(job_id, str) or not _JOB_ID.fullmatch(job_id):
             raise BrainError("API Sira : tâche invalide")
@@ -203,7 +228,10 @@ class SiraApiBrain:
                 raise BrainError(f"API Sira : statut {response.status_code} pendant le suivi")
             data = _json_object(response)
             if data.get("status") == "done":
-                return _to_response(data.get("result"))
+                return data.get("result")
             if data.get("status") != "pending":
+                error = data.get("error")
+                if isinstance(error, dict) and error.get("code") == "empty_transcript":
+                    raise BrainNoSpeech("API Sira : aucune parole reconnue")
                 raise BrainError("API Sira : la tâche a échoué")
         raise BrainError("API Sira : délai dépassé")

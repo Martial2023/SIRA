@@ -40,13 +40,14 @@ def emergency_reply(kind: EmergencyKind, numbers: list[EmergencyNumber], app_url
     return text.rstrip()
 
 
-def welcome_text() -> str:
+def welcome_text(voice: bool = False) -> str:
+    how = "Écrivez-moi ou envoyez-moi une note vocale 🎙️" if voice else "Posez-moi votre question"
     return (
         "Bonjour, je suis *Sira*, l'assistante santé de Care4All 👋\n"
         "Je peux vous informer sur la prévention et vous aider à trouver une campagne de santé "
         "ou un lieu de santé près de chez vous.\n"
         "_Je ne remplace pas un médecin et je ne pose pas de diagnostic._\n\n"
-        "Posez-moi votre question, par exemple : « Où donner mon sang à Cotonou ? »"
+        f"{how}, par exemple : « Où donner mon sang à Cotonou ? »"
     )
 
 
@@ -61,8 +62,42 @@ def fallback_reply(numbers: list[EmergencyNumber]) -> str:
     )
 
 
-def media_reply(numbers: list[EmergencyNumber]) -> str:
+def voice_hint() -> str:
+    return "_Pour me parler en fon ou en éwé, écrivez-moi simplement « fon » ou « éwé »._"
+
+
+def language_reply(language: str) -> str:
+    if language in ("fon", "ewe"):
+        name = {"fon": "fon", "ewe": "éwé"}[language]
+        return (f"C'est noté 👍 Envoyez-moi vos notes vocales en {name} : je vous répondrai à voix haute en {name}, "
+                "avec le texte en français.\n_Pour revenir au français, écrivez « français »._")
+    name = {"fr": "français", "en": "anglais"}[language]
+    return f"C'est noté 👍 Envoyez-moi vos notes vocales en {name}."
+
+
+def no_speech_reply(numbers: list[EmergencyNumber]) -> str:
     return (
-        "Pour l'instant, je ne peux lire que les messages écrits ✍️. Pouvez-vous m'écrire votre question ?\n"
+        "Désolée, je n'ai pas réussi à écouter votre note vocale. Réessayez dans un endroit calme, "
+        "ou écrivez-moi votre question.\n"
+        f"En cas d'urgence, {_call_help(numbers)} ou rendez-vous au service de santé le plus proche."
+    )
+
+
+def long_note_reply(numbers: list[EmergencyNumber]) -> str:
+    return (
+        "Votre note vocale est un peu longue pour moi. Pouvez-vous la refaire en 2 minutes au maximum ?\n"
+        f"En cas d'urgence, {_call_help(numbers)} ou rendez-vous au service de santé le plus proche."
+    )
+
+
+def media_reply(numbers: list[EmergencyNumber], voice: bool = False) -> str:
+    start = (
+        "Je comprends les messages écrits et les notes vocales, mais pas ce type de message. "
+        "Pouvez-vous m'écrire ou me dire votre question ?"
+        if voice else
+        "Pour l'instant, je ne peux lire que les messages écrits ✍️. Pouvez-vous m'écrire votre question ?"
+    )
+    return (
+        f"{start}\n"
         f"En cas d'urgence, {_call_help(numbers)} ou rendez-vous au service de santé le plus proche."
     )

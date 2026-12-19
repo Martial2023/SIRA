@@ -127,10 +127,10 @@ Le service écoute sur `PORT` (8000 par défaut) et `BIND_HOST` : `127.0.0.1` qu
 
 ## Passer au service d'intelligence
 
-L'API Sira de l'équipe IA est documentée sur <https://hjuste-dev--sira-api.us-east.modal.run/docs>.
+L'API Sira de l'équipe IA est documentée sur <https://dj-alone--sira-api.us-east.modal.run/docs>.
 
 1. Dans `.env`, renseignez :
-   - `SIRA_BRAIN_URL=https://hjuste-dev--sira-api.us-east.modal.run` (l'ancienne adresse finissant par `/v1/chat` marche aussi) ;
+   - `SIRA_BRAIN_URL=https://dj-alone--sira-api.us-east.modal.run` (l'ancienne adresse finissant par `/v1/chat` marche aussi) ;
    - `SIRA_BRAIN_API_KEY`, avec la clé fournie par l'équipe IA. Elle est envoyée dans l'en-tête `X-API-Key`.
 2. Relancez seulement notre service :
 
@@ -176,6 +176,16 @@ Le numéro de téléphone n'est jamais envoyé. Le texte du message peut toutefo
 - Le webhook Meta de l'API (`/v1/channels/whatsapp/webhook`) n'est pas utilisé : le canal WhatsApp passe par ce service. Un même numéro ne peut pas être branché à la fois sur l'API officielle de Meta et sur Evolution.
 - L'API est hébergée sur Modal. Si `/health` renvoie 404 avec « workspace … is disabled », l'espace Modal est désactivé : seul son propriétaire peut le réactiver.
 
+## Notes vocales
+
+- Elles demandent le service d'intelligence (`SIRA_BRAIN_URL`). Sans lui, Sira invite à écrire.
+- Durée maximale : 2 minutes. La réponse arrive par écrit, avec ce que Sira a compris, puis en note vocale.
+- Langue : français par défaut. La personne écrit simplement « fon », « éwé », « anglais » ou « je parle fon » pour en changer. Ce choix suit la conversation et s'oublie avec elle.
+- Voix : en français, une voix féminine locale (Piper « siwis », CC BY 4.0), incluse dans l'image Docker ; aucun texte n'est envoyé à un service de synthèse. En fon et en éwé, la voix de l'API Sira. En anglais, réponse écrite seulement.
+- Hors Docker, la voix française est désactivée tant que `SIRA_VOICE_MODEL` n'indique pas le chemin d'un modèle Piper (`.onnx`, avec son `.onnx.json` à côté) ; la réponse écrite suffit.
+- Les urgences sont aussi cherchées dans la transcription, donc après la réponse de Sira : à l'écrit, l'alerte est immédiate.
+- L'audio n'est ni enregistré sur disque ni journalisé par ce service.
+
 ## Liens vers l'app
 
 `SIRA_APP_URL` contient l'adresse de l'app web, sans `/` final, par exemple `http://localhost:5173`. Si cette variable est vide, aucun lien n'est envoyé.
@@ -220,7 +230,7 @@ Avant toute utilisation réelle :
 
 - **Connexion non officielle.** Baileys imite WhatsApp Web : le numéro peut être banni. Pour un vrai lancement, passer à l'API officielle de Meta (WhatsApp Cloud API) ; seul `evolution.py` serait à remplacer.
 - **Version figée.** Evolution 2.3.8 est la dernière version gratuite ; les versions 2.4.0 et suivantes demandent une licence.
-- **Notes vocales.** Elles reçoivent pour l'instant un message expliquant que Sira ne lit que le texte. L'API Sira sait les traiter (`/v1/chat/voice/async`, en fon et en éwé) : branchement à prévoir.
+- **Notes vocales en fon et en éwé.** La compréhension dépend du modèle de l'API Sira et peut se tromper : la réponse rappelle toujours ce qui a été compris. Comptez jusqu'à 3 minutes au réveil des modèles.
 - **Déploiement.** Pas à pas dans [`DEPLOIEMENT-RAILWAY.md`](DEPLOIEMENT-RAILWAY.md). Sur Railway, les logs d'Evolution contiennent les messages en clair et ne peuvent pas être coupés : réservé à une démo avec des messages de test.
 - **À valider avant un usage réel :** les numéros d'urgence auprès des services concernés, et les expressions et textes d'urgence par un professionnel de santé.
 - **Redémarrage pendant une réponse.** Les réponses en attente sont en mémoire : si le service redémarre, elles sont perdues et la personne doit reposer sa question.

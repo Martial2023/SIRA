@@ -22,6 +22,8 @@ class Conversation:
     conversation_id: str | None = None
     welcomed: bool = False
     last_seen: float = 0.0
+    voice_language: str = "fr"
+    voice_hinted: bool = False
 
 
 class ConversationStore:

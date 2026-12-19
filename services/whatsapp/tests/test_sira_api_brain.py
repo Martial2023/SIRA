@@ -6,7 +6,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from sira_whatsapp.brains.base import BrainError
+from sira_whatsapp.brains.base import BrainError, BrainNoSpeech, VoiceRequest
 from sira_whatsapp.brains.sira_api import SiraApiBrain
 from sira_whatsapp.contract import BrainRequest, InMessage
 from sira_whatsapp.render import has_safety_notice, render
@@ -206,3 +206,37 @@ async def test_warmup_posts_and_never_raises():
     await make(fake)[0].warmup()
     assert str(fake.posts[0].url) == BASE + "/v1/warmup" and fake.posts[0].headers["x-api-key"] == "cle-sira"
     await make(FakeSira([done()], submits=[httpx.ConnectError("x")]))[0].warmup()
+
+
+async def ask_voice(language, poll):
+    fake = FakeSira([poll])
+    brain, _ = make(fake)
+    reply = await brain.reply_voice(VoiceRequest("ref-anonyme", b"son", "audio/ogg", language, "s0"))
+    return reply, fake.posts[0]
+
+
+async def test_french_voice_note_asks_for_text_only():
+    """La voix française de Sira est masculine : elle n'est pas demandée."""
+    reply, post = await ask_voice("fr", done(transcript="comment éviter le palu"))
+    body = post.content.decode("utf-8", "replace")
+    assert str(post.url) == BASE + "/v1/chat/voice/async"
+    for field, value in [("language", "fr"), ("response_mode", "text"), ("session_id", "s0"),
+                         ("user_id", "ref-anonyme"), ("channel", "whatsapp"), ("country", "BJ")]:
+        assert f'name="{field}"\r\n\r\n{value}\r\n' in body
+    assert 'filename="note.ogg"' in body and "son" in body
+    assert (reply.transcript, reply.audio) == ("comment éviter le palu", None)
+    assert render(reply.response, None) == "Buvez de l'eau."
+
+
+async def test_fon_voice_note_gets_fon_audio_and_french_text():
+    reply, post = await ask_voice("fon", done(
+        reply="Nu sin", reply_pivot="Buvez de l'eau.", reply_language="fon", transcript="nu ce",
+        transcript_translation="ma question", audio={"language": "fon", "mime_type": "audio/ogg", "base64": "c29u"}))
+    assert b'name="response_mode"\r\n\r\nboth\r\n' in post.content
+    assert (reply.transcript, reply.audio) == ("ma question", "c29u")
+    assert render(reply.response, None) == "Buvez de l'eau."
+
+
+async def test_voice_without_speech():
+    with pytest.raises(BrainNoSpeech):
+        await ask_voice("fr", {"status": "error", "error": {"code": "empty_transcript", "message": "x"}})

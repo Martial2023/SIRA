@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     sira_brain_timeout: float = Field(default=180.0, gt=0, le=600)
     sira_app_url: str | None = None
     emergency_numbers: str = ""
+    # Voix française des réponses aux notes vocales (modèle Piper). Fourni par l'image Docker ; vide = texte seul.
+    sira_voice_model: str | None = None
     # Écoute du serveur. 127.0.0.1 par défaut (invisible du réseau local) ; l'image Docker met BIND_HOST=::
     # (IPv4 et IPv6, nécessaire sur le réseau privé de Railway). PORT est fourni par Railway.
     bind_host: str = "127.0.0.1"
@@ -41,7 +43,7 @@ class Settings(BaseSettings):
     evolution_host_url: str = "http://localhost:8080"
     sira_webhook_url: str = "http://whatsapp:8000/webhooks/evolution"
 
-    @field_validator("sira_brain_url", "sira_app_url", mode="before")
+    @field_validator("sira_brain_url", "sira_app_url", "sira_voice_model", mode="before")
     @classmethod
     def _empty_to_none(cls, value: str | None) -> str | None:
         if value is None:

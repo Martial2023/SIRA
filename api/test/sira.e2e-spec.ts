@@ -249,6 +249,14 @@ describe('Sira connectée (passerelle NestJS → API Sira)', () => {
     expect(suivi.reponse).toMatchObject({ langue: 'fon', transcription: 'Nɔ ce', transcriptionFr: 'Ma mère', audio: { type: 'audio/mpeg', base64: 'AAAA' } });
   });
 
+  it('note vocale en français : texte seul demandé (la voix française de Sira est masculine), audio en fon', async () => {
+    const mode = () => /name="response_mode"\r\n\r\n(\w+)/.exec(recues.filter((x) => x.chemin === '/v1/chat/voice/async').at(-1)!.corps)?.[1];
+    await citoyen.voix('/api/sira/voix', { langue: 'fr' }, { contenu: Buffer.from('son'), type: 'audio/webm' });
+    expect(mode()).toBe('text');
+    await citoyen.voix('/api/sira/voix', { langue: 'fon' }, { contenu: Buffer.from('son'), type: 'audio/webm' });
+    expect(mode()).toBe('both');
+  });
+
   it('note vocale : refusée sans fichier, hors format ou dans une langue inconnue', async () => {
     expect((await citoyen.voix('/api/sira/voix', { langue: 'fr' })).body.code).toBe('AUDIO_REQUIS');
     expect((await citoyen.voix('/api/sira/voix', { langue: 'fr' }, { contenu: Buffer.from('x'), type: 'text/html' })).body.code).toBe('AUDIO_FORMAT');

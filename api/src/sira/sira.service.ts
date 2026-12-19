@@ -214,7 +214,8 @@ export class SiraService {
     if (session) f.append('session_id', session);
     f.append('user_id', this.pseudonyme(utilisateurId));
     f.append('channel', 'pwa');
-    f.append('response_mode', 'both');
+    // La voix française et anglaise de Sira est masculine : l'application lit le texte avec une voix féminine de l'appareil.
+    f.append('response_mode', o.langue === 'fon' || o.langue === 'ewe' ? 'both' : 'text');
     f.append('voice_language', o.langue);
     f.append('audio_format', 'mp3');
     if (o.pays) f.append('country', o.pays);

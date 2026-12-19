@@ -212,10 +212,19 @@ export function decouperEnPhrases(texte: string, max = 220): string[] {
   return morceaux;
 }
 
-function choisirVoix(code: string): SpeechSynthesisVoice | undefined {
-  const voix = window.speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(code.slice(0, 2)));
-  // Voix locale d'abord : le texte n'est pas envoyé à un service en ligne
-  return voix.find((v) => v.localService && v.lang.toLowerCase() === code.toLowerCase()) ?? voix.find((v) => v.localService) ?? voix[0];
+/** Les navigateurs n'indiquent pas le genre des voix : on le reconnaît aux noms utilisés par Apple, Microsoft et Google. */
+const VOIX_FEMININES = /\b(am[ée]lie|audrey|aur[ée]lie|marie|virginie|julie|hortense|denise|[ée]lo[ïi]se|vivienne|coralie|jacqueline|brigitte|c[ée]line|sylvie|caroline|charlotte|flo|sandy|shelley|grandma|samantha|victoria|karen|moira|tessa|fiona|ava|allison|susan|zoe|kathy|zira|aria|jenny|michelle|hazel|sonia|libby|female|femme|google français|google us english)\b/i;
+const VOIX_MASCULINES = /\b(thomas|nicolas|jacques|daniel|paul|claude|henri|alain|antoine|jean|guillaume|eddy|reed|rocko|grandpa|fred|alex|aaron|arthur|gordon|oliver|ralph|albert|junior|david|mark|george|guy|ryan|james|male|homme)\b/i;
+
+const estMasculine = (v?: SpeechSynthesisVoice) => !!v && !VOIX_FEMININES.test(v.name) && VOIX_MASCULINES.test(v.name);
+
+/** Sira est une femme : voix féminine d'abord, masculine en dernier recours. */
+export function choisirVoix(toutes: SpeechSynthesisVoice[], code: string): SpeechSynthesisVoice | undefined {
+  const langue = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase();
+  // Voix de l'appareil d'abord : le texte n'est pas envoyé à un service en ligne
+  const note = (v: SpeechSynthesisVoice) =>
+    (v.localService ? 8 : 0) + (VOIX_FEMININES.test(v.name) ? 4 : estMasculine(v) ? 0 : 2) + (langue(v) === code.toLowerCase() ? 1 : 0);
+  return toutes.filter((v) => langue(v).startsWith(code.slice(0, 2))).sort((a, b) => note(b) - note(a))[0];
 }
 
 export function useLectureVocale() {
@@ -235,7 +244,7 @@ export function useLectureVocale() {
       window.speechSynthesis.cancel();
       const maSession = ++session.current;
       const code = LANGUES_APPAREIL[langue];
-      const voix = choisirVoix(code);
+      const voix = choisirVoix(window.speechSynthesis.getVoices(), code);
       const morceaux = decouperEnPhrases(texte);
       setLectureId(id);
       morceaux.forEach((m, i) => {
@@ -243,6 +252,7 @@ export function useLectureVocale() {
         u.lang = code;
         if (voix) u.voice = voix;
         u.rate = 0.95;
+        if (estMasculine(voix)) u.pitch = 1.6; // seule voix de l'appareil : rendue plus aiguë
         if (i === morceaux.length - 1) {
           u.onend = () => session.current === maSession && setLectureId(null);
         }
@@ -253,6 +263,11 @@ export function useLectureVocale() {
     },
     [disponible],
   );
+
+  useEffect(() => {
+    // Chrome charge la liste des voix à la première demande : sans cela, la première lecture prendrait la voix par défaut.
+    if (disponible) window.speechSynthesis.getVoices();
+  }, [disponible]);
 
   useEffect(() => () => {
     if (disponible) window.speechSynthesis?.cancel();

@@ -49,7 +49,7 @@ Les protections du projet n'acceptent les données de test que sur une base loca
    ORIGINES_AUTORISEES=https://<projet>.vercel.app
    URL_APPLICATION=https://<projet>.vercel.app
    PROXYS_DE_CONFIANCE=2
-   SIRA_API_URL=https://hjuste-dev--sira-api.us-east.modal.run
+   SIRA_API_URL=https://dj-alone--sira-api.us-east.modal.run
    SIRA_API_KEY=<clé fournie par l'équipe IA pour l'application web>
    ```
 
